@@ -12,6 +12,15 @@ public protocol IdeasAtSignIn: Sendable {
     func sendHeldIdeas() async throws
     /// Nobody ended up signed in, so held captures can go back to waiting.
     func releaseHeldCaptures() async throws
+
+    /// Someone who's signed in signs in again. The session before still works, so nothing may start to leave until
+    /// `resumeSending()`. Comes before the hold.
+    func pauseSending() async
+    /// That sign-in didn't happen: what was held since `pauseSending()` waits again, and what was held before it stays
+    /// held.
+    func releaseCapturesHeldWhilePaused() async throws
+    /// That sign-in is over, however it went.
+    func resumeSending() async
 }
 
 extension SubmissionQueue: IdeasAtSignIn {}
@@ -31,4 +40,10 @@ public struct NoIdeasAtSignIn: IdeasAtSignIn {
     public func sendHeldIdeas() async throws {}
 
     public func releaseHeldCaptures() async throws {}
+
+    public func pauseSending() async {}
+
+    public func releaseCapturesHeldWhilePaused() async throws {}
+
+    public func resumeSending() async {}
 }

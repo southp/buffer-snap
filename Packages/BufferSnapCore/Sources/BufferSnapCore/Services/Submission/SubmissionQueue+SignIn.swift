@@ -19,8 +19,10 @@ extension SubmissionQueue {
         await takeInWaitingMedia()
         let pending = try await store.pendingCaptures()
         if !pending.isEmpty {
+            let ids = Set(pending.map(\.id))
             try await store.closeOpenBatches(planner.batches(of: pending))
-            try await store.setStatus(.failed, failure: .heldAtSignIn, ids: Set(pending.map(\.id)))
+            try await store.setStatus(.failed, failure: .heldAtSignIn, ids: ids)
+            heldWhilePaused?.formUnion(ids)
             subscribers.publish(.capturesChanged)
         }
         forgetAccount()
@@ -50,7 +52,33 @@ extension SubmissionQueue {
     /// Puts held captures back to waiting, for when nobody ended up signed in, such as a cancelled sign-in. Nothing can
     /// leave without a session, and the next sign-in holds them again.
     public func releaseHeldCaptures() async throws {
-        let held = try await heldCaptures()
+        try await release(heldCaptures())
+    }
+
+    /// Starts no new send or upload until `resumeSending()`, whatever asks. Holding what's pending isn't enough when
+    /// someone who's signed in signs in again: the session before still works, so anything saved while Buffer's page is
+    /// open would go with it. A pass under way stops before its next send.
+    public func pauseSending() {
+        heldWhilePaused = []
+        forgetAccount()
+    }
+
+    /// Puts back to waiting what was held since `pauseSending()`, for when the session before goes on. What was held
+    /// earlier stays held: someone may have said "Not Now" about it, and this would send it.
+    public func releaseCapturesHeldWhilePaused() async throws {
+        guard let heldWhilePaused else {
+            return
+        }
+        try await release(heldCaptures().filter { heldWhilePaused.contains($0.id) })
+    }
+
+    /// Sends what's due, and goes on as before `pauseSending()`.
+    public func resumeSending() {
+        heldWhilePaused = nil
+        _ = startDrain()
+    }
+
+    private func release(_ held: [Capture]) async throws {
         guard !held.isEmpty else {
             return
         }
