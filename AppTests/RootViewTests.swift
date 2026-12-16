@@ -13,8 +13,25 @@ struct RootViewTests {
         let environment = Self.environment(auth: MockAuthService())
         let appModel = AppModel(auth: environment.auth)
 
-        let root = RootView(appModel: appModel, environment: environment)
+        let snapIdea = SnapIdeaModel(
+            camera: MockCamera(), inbox: environment.mediaInbox, keepAlive: MockKeepAlive())
+
+        let root = RootView(
+            appModel: appModel, environment: environment, snapIdea: snapIdea, viewfinder: { AnyView(Color.clear) })
         assertScreenSnapshot(of: root, named: "firstLaunch")
+    }
+
+    /// What a press of Snap an Idea opens the app on: the camera, still turning on, and no list.
+    @Test func snapAnIdeaShowsTheCameraInPlaceOfTheList() async throws {
+        let environment = Self.environment(auth: MockAuthService())
+        let snapIdea = SnapIdeaModel(
+            camera: MockCamera(statusOnceStarted: .starting), inbox: environment.mediaInbox, keepAlive: MockKeepAlive())
+        snapIdea.open()
+
+        let root = RootView(
+            appModel: AppModel(auth: environment.auth), environment: environment, snapIdea: snapIdea,
+            viewfinder: { AnyView(Color.clear) })
+        assertScreenSnapshot(of: root, named: "camera")
     }
 
     private static func environment(auth: any AuthService) -> AppEnvironment {

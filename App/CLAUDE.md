@@ -5,7 +5,7 @@ Notes for working on the app's views. Repo-wide rules are in the root `CLAUDE.md
 ## Views
 
 Views live in `App/Views/`. `BufferSnapApp` is the composition root: it builds `AppEnvironment` and owns `AppModel`
-(`@State`), and passes both to `RootView`, which shows the capture list, the only screen.
+(`@State`), and passes both to `RootView`, which shows the capture list, or the camera while Snap an Idea has it open.
 
 - **A screen is a container; a view is stateless.** A `…Screen` (e.g. `CaptureListScreen`) owns its Core model in
   `@State`, loads it (`.task`) and forwards actions to it. It renders through a `…View` that takes plain values plus
@@ -37,6 +37,21 @@ Views live in `App/Views/`. `BufferSnapApp` is the composition root: it builds `
   `TimelineView`), and read `locale`/`calendar` from the environment. That's what keeps snapshots identical on every
   machine and every day. Snapshot tests count from `Capture.samplesReferenceDate`, the date `Capture.samples()` is
   dated against.
+
+## The camera
+
+Snap an Idea's control is the only way to the camera: never add a button for it
+(`docs/decisions/165-camera-from-the-control.md`). `SnapIdeaModel.session` says whether it's open.
+
+- **Every picture goes through `environment.mediaInbox`**, in `SnapIdeaSession`. Never keep one in memory as if it were
+  saved (`docs/decisions/165-camera-session.md`).
+- **Nothing may come up over it,** such as an alert or a permission prompt. Make it wait until `snapIdea.session` is
+  `nil`, as `RootView`'s alerts do.
+- **The simulator has no camera**, so a Debug build draws one (`App/Camera/MockCameraScene.swift`). It works with the
+  control, and `-snapIdea YES` opens it at launch. Add `-mockCamera refused` to see it refused:
+  `xcrun simctl launch "$(just _sim-udid)" me.southp.buffersnap -mockAuth signedIn -snapIdea YES`
+- **`AppleCamera` only runs on an iPhone** (`just device`). Check a change to it there: the first frame, a close-up,
+  the flash, both sides, a picture held sideways, and a video call that takes the camera.
 
 ## UI loop
 

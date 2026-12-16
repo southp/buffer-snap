@@ -9,6 +9,9 @@ struct BufferSnapApp: App {
     @State private var appModel: AppModel
     /// Dictation from the control and the widget, with the app closed. The intents run in this process and call it.
     private let handsFreeDictation: HandsFreeDictationSession
+    /// The camera for Snap an Idea, which the control's intent opens.
+    @State private var snapIdea: SnapIdeaModel
+    private let viewfinder: () -> AnyView
     @Environment(\.scenePhase) private var scenePhase
     /// The account menu's appearance choice, kept on this iPhone (`docs/decisions/144-appearance-setting.md`).
     @AppStorage(Appearance.storageKey) private var storedAppearance: String?
@@ -49,11 +52,15 @@ struct BufferSnapApp: App {
             submissions: environment.submissions,
             appModel: appModel
         )
+        let snapCamera = SnapCamera.make()
+        viewfinder = snapCamera.viewfinder
+        let snapIdea = Self.makeSnapIdea(camera: snapCamera.camera, environment: environment, appModel: appModel)
+        _snapIdea = State(initialValue: snapIdea)
     }
 
     var body: some Scene {
         WindowGroup {
-            RootView(appModel: appModel, environment: environment)
+            RootView(appModel: appModel, environment: environment, snapIdea: snapIdea, viewfinder: viewfinder)
                 .dictationNotice(appModel.dictationNotice, onDismiss: appModel.dismissDictationNotice)
                 // On the window's content, so the sheets and alerts it presents follow it too. Not on `RootView`,
                 // whose snapshot test sets its own appearance.
@@ -84,13 +91,17 @@ struct BufferSnapApp: App {
         }
         // `initial`, as the scene is already active the first time this reads it: without it, a first launch won't ask.
         .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .background {
+                snapIdea.appLeftTheScreen()
+            }
             guard phase == .active else {
                 return
             }
+            snapIdea.appBecameActive()
             Task {
                 // A press can't ask for the mic with the app closed, so opening the app does. Then the first press
-                // works.
-                if Self.asksForPermission {
+                // works. Not over the camera, which asks for itself.
+                if Self.asksForPermission, await !isOpeningTheCamera() {
                     await handsFreeDictation.askForPermissionIfNeeded()
                 }
                 // It may have changed in Settings while the app was away, or just now, in the prompts.
@@ -130,6 +141,15 @@ struct BufferSnapApp: App {
             await session.stop()
         }
         return session
+    }
+
+    /// Whether the app is on screen for Snap an Idea. Before iOS 26 the app opens first, and only then hears why
+    /// (`SnapIdeaIntent`), so this gives it a moment.
+    private func isOpeningTheCamera() async -> Bool {
+        if #unavailable(iOS 26.0) {
+            try? await Task.sleep(for: .seconds(1))
+        }
+        return snapIdea.session != nil
     }
 
     /// The system's prompts would wait forever in a test host and cover a screenshot, so those launch with
