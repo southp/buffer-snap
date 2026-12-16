@@ -39,7 +39,9 @@ struct RootView: View {
                 Task {
                     await appModel.checkSession()
                 }
+                // What was shared while the app was away shows in the list at once, whatever the queue is doing.
                 Task {
+                    await environment.takeInMedia()
                     await environment.submissions.run()
                 }
             case .background:

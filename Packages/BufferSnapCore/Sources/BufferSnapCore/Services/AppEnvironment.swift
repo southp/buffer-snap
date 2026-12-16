@@ -4,6 +4,8 @@ public struct AppEnvironment: Sendable {
     public let captureStore: any CaptureStore
     /// The files behind the captures' pictures and videos.
     public let mediaStore: any MediaStore
+    /// Where the share extension and the camera leave pictures and videos. `takeInMedia()` makes captures of them.
+    public let mediaInbox: any MediaInbox
     public let auth: any AuthService
     /// The one queue, on the one `AuthService`: everything that sends goes through this.
     public let submissions: SubmissionQueue
@@ -16,11 +18,13 @@ public struct AppEnvironment: Sendable {
     /// The account's picture between launches.
     public let avatarStore: any AvatarImageStore
     private let mediaCleaner: MediaCleaningCaptureStore
+    private let mediaIntake: MediaIntake
 
     /// `captureStore` and `mediaStore` belong together: a file that no capture in `captureStore` names gets deleted.
     public init(
         captureStore: any CaptureStore,
         mediaStore: any MediaStore = InMemoryMediaStore(),
+        mediaInbox: any MediaInbox = InMemoryMediaInbox(),
         auth: any AuthService,
         bufferClient: any BufferClient,
         connectivity: any ConnectivityMonitor,
@@ -33,18 +37,37 @@ public struct AppEnvironment: Sendable {
         self.mediaCleaner = mediaCleaner
         self.captureStore = mediaCleaner
         self.mediaStore = mediaStore
+        self.mediaInbox = mediaInbox
+        let mediaIntake = MediaIntake(inbox: mediaInbox, captures: mediaCleaner, media: mediaStore)
+        self.mediaIntake = mediaIntake
         self.auth = auth
         submissions = SubmissionQueue(
             store: mediaCleaner,
             auth: auth,
             client: bufferClient,
-            planner: SubmissionPlanner { batchWindow.window }
+            planner: SubmissionPlanner { batchWindow.window },
+            takeInMedia: { await mediaIntake.takeIn() }
         )
         self.connectivity = connectivity
         self.batchWindow = batchWindow
         self.accountStore = accountStore
         self.avatarDownloader = avatarDownloader
         self.avatarStore = avatarStore
+    }
+
+    /// Makes captures of what's in the inbox, for when the app comes to the foreground or iOS wakes it. The queue does
+    /// the same before each pass, but there's none while Buffer has asked to wait, and one that's still sending would
+    /// keep the list waiting.
+    ///
+    /// Returns when that's done or the caller is cancelled, which stops only the waiting.
+    public func takeInMedia() async {
+        let work = Task {
+            if await mediaIntake.takeIn() {
+                // The list shows them, and the queue waits for their window.
+                await submissions.replan()
+            }
+        }
+        await work.waitUnlessCancelled()
     }
 
     /// Deletes the files no capture needs, for launch: a crash can leave some behind.

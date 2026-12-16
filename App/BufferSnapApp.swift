@@ -18,6 +18,7 @@ struct BufferSnapApp: App {
         let environment = AppEnvironment(
             captureStore: stores.captures,
             mediaStore: stores.media,
+            mediaInbox: stores.inbox,
             auth: Self.makeAuthService(),
             bufferClient: Self.makeBufferClient(),
             connectivity: NetworkPathConnectivityMonitor(),
@@ -63,6 +64,7 @@ struct BufferSnapApp: App {
         // Runs in this process and on this environment's queue, so there's still only one `AuthService`.
         .backgroundTask(.appRefresh(BackgroundSubmission.taskIdentifier)) { [environment] in
             BackgroundSubmission.scheduleWakeUp()
+            await environment.takeInMedia()
             await environment.submissions.run()
             await BackgroundSubmission.scheduleWakeUpForOpenBatch(on: environment.submissions)
         }
@@ -208,9 +210,16 @@ struct BufferSnapApp: App {
         return GraphQLBufferClient(transport: URLSession.forBufferAPI())
     }
 
-    /// The captures in the App Group container, capped so they can't grow forever, and the files behind their pictures
-    /// and videos in the app's own.
-    private static func makeStores() -> (captures: any CaptureStore, media: any MediaStore) {
+    /// What's kept on this iPhone. All of it's on disk or none of it is, as each names what's in another.
+    private struct Stores {
+        let captures: any CaptureStore
+        let media: any MediaStore
+        let inbox: any MediaInbox
+    }
+
+    /// The captures in the App Group container, capped so they can't grow forever, the files behind their pictures and
+    /// videos in the app's own, and the inbox for new ones, in the App Group as the share extension writes there.
+    private static func makeStores() -> Stores {
         do {
             try SharedStorage.removeLegacyCaptures()
         } catch {
@@ -219,14 +228,19 @@ struct BufferSnapApp: App {
         }
         do {
             let captures = JSONFileCaptureStore(fileURL: try SharedStorage.capturesFileURL())
-            return (CappedCaptureStore(base: captures), FileMediaStore())
+            let inbox = FileMediaInbox(directory: try SharedStorage.mediaInboxURL())
+            return Stores(captures: CappedCaptureStore(base: captures), media: FileMediaStore(), inbox: inbox)
         } catch {
             // Still usable, but nothing persists. Only a build without the App Group entitlement gets here,
             // so it's logged, not shown: `docs/decisions/46-in-memory-fallback-stays-silent.md`.
             Logger().error("Can't open the shared capture store: \(error)")
             // The media is in memory too: next to captures that start out empty, every saved file would look unneeded
             // and be deleted.
-            return (CappedCaptureStore(base: InMemoryCaptureStore()), InMemoryMediaStore())
+            return Stores(
+                captures: CappedCaptureStore(base: InMemoryCaptureStore()),
+                media: InMemoryMediaStore(),
+                inbox: InMemoryMediaInbox()
+            )
         }
     }
 }

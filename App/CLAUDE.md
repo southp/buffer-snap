@@ -93,8 +93,15 @@ Only the app reads and writes captures, in one file.
 
 - **The file:** `captures-v2.json` in the App Group container `group.me.southp.buffersnap`. Get its URL from
   `SharedStorage.capturesFileURL()`; never build the path yourself.
-- **The store:** `JSONFileCaptureStore`, wrapped in `CappedCaptureStore`, built once in `BufferSnapApp`. Write through
-  that one: `docs/decisions/46-no-file-coordination.md` relies on there being a single writer.
+- **The store:** `JSONFileCaptureStore`, wrapped in `CappedCaptureStore`, built once in `BufferSnapApp`. `AppEnvironment`
+  wraps that in `MediaCleaningCaptureStore`, which deletes the pictures and videos no capture needs any more. Read and
+  write only through `environment.captureStore`: past it, the clean-up misses files, and
+  `docs/decisions/46-no-file-coordination.md` relies on there being a single writer.
+- **The files behind it:** `environment.mediaStore` keeps pictures and videos in the app's own
+  `Application Support/CaptureMedia/`, not in the App Group (`docs/decisions/159-media-files.md`).
+- **New pictures and videos** wait in `MediaInbox/` in the App Group container, from `SharedStorage.mediaInboxURL()`.
+  Never make a capture of one yourself: `environment.takeInMedia()` does, exactly once
+  (`docs/decisions/171-media-inbox.md`).
 - **A missing file means no captures.** Nothing seeds it.
 - **The mock captures are removed at launch.** The buttons that wrote them are gone, and the app deletes what they left
   (`docs/decisions/41-remove-mock-captures-by-text.md`).
