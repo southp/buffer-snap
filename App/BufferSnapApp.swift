@@ -74,6 +74,14 @@ struct BufferSnapApp: App {
             await environment.takeInMedia()
             await BackgroundSubmission.send(on: environment.submissions)
         }
+        // An upload ended with the app suspended or gone. `init` has already connected to the session, so what's left
+        // is to hear everything, and to use the time for the ideas that were waiting. iOS may freeze the app once this
+        // returns.
+        .backgroundTask(.urlSession(URLSessionConfiguration.uploadsIdentifier)) { [environment] in
+            BackgroundSubmission.scheduleWakeUp()
+            await environment.uploadTransport.collectAnswers()
+            await BackgroundSubmission.send(on: environment.submissions)
+        }
         // `initial`, as the scene is already active the first time this reads it: without it, a first launch won't ask.
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else {
@@ -216,7 +224,8 @@ struct BufferSnapApp: App {
         return GraphQLBufferClient(transport: URLSession.forBufferAPI())
     }
 
-    /// Moves pictures and videos to Buffer. A mocked sign-in has no token for that either, so those uploads go nowhere,
+    /// Moves pictures and videos to Buffer, also without the app. There must only ever be one of these, made at every
+    /// launch: see `URLSessionUploads`. A mocked sign-in has no token for that either, so those uploads go nowhere,
     /// slowly enough to watch (`docs/decisions/44-mock-buffer-launch-argument.md`).
     private static func makeUploadTransport() -> any UploadTransport {
         #if DEBUG
@@ -233,7 +242,7 @@ struct BufferSnapApp: App {
                 return InProcessUploadTransport.mock(answers: answers, delay: 3)
             }
         #endif
-        return InProcessUploadTransport.urlSession(.forUploads())
+        return BackgroundUploadTransport(session: URLSessionUploads(configuration: .backgroundUploads()))
     }
 
     /// What's kept on this iPhone. All of it's on disk or none of it is, as each names what's in another.

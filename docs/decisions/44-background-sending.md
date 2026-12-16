@@ -1,7 +1,8 @@
 ---
 date: 2026-11-05
 issue: 44
-status: accepted
+status: superseded
+superseded_by: 161-background-uploads.md
 ---
 
 # Send from a background refresh, in the app's own process

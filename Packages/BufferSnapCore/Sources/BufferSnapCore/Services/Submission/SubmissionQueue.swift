@@ -85,9 +85,9 @@ public actor SubmissionQueue {
 
     /// Sends what's pending, unless Buffer has asked to wait. A back-off doesn't stop this: only a rate limit does.
     ///
-    /// Returns when the pass ends or the caller is cancelled, and uploads may go on after that: `finishUploads()`
-    /// waits for them. Cancelling only stops the waiting, not the send, because
-    /// a request Buffer may have acted on shouldn't be abandoned just because a background task ran out of time.
+    /// Returns when the pass ends or the caller is cancelled. Uploads may go on after that:
+    /// `finishUploads(within:)` waits for them. Cancelling only stops the waiting, not the send, because a request
+    /// Buffer may have acted on shouldn't be abandoned just because a background task ran out of time.
     public func run() async {
         guard let task = startDrain() else {
             return

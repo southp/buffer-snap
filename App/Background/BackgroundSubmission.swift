@@ -4,10 +4,13 @@ import OSLog
 import UIKit
 
 /// What keeps captures moving when the app isn't on screen. None of this can run on a simulator:
-/// `docs/decisions/44-background-sending.md`.
+/// `docs/decisions/161-background-uploads.md`.
 enum BackgroundSubmission {
     /// Also in `BGTaskSchedulerPermittedIdentifiers` in `App/Info.plist`.
     static let taskIdentifier = "me.southp.buffersnap.submit"
+    /// How long to wait for uploads. iOS gave about 26 seconds after leaving the screen (#170), and the idea itself has
+    /// to fit in there too.
+    private static let uploadTime: TimeInterval = 18
 
     /// Asks iOS to wake the app in the background, at a time of its choosing, but no sooner than `earliest`. Asking
     /// again replaces the last request. A simulator refuses this, and the app works the same without it.
@@ -41,12 +44,14 @@ enum BackgroundSubmission {
         }
     }
 
-    /// Sends what's due, pictures and videos included, for as long as iOS lets it. It asks for the next wake-up before
-    /// it waits for uploads, as a long video may well take all the time there is.
+    /// Sends what's due. A picture usually gets to Buffer in a few seconds, so this waits for uploads a little, and its
+    /// idea still goes. A long video goes on without the app, and iOS wakes it for the rest.
+    ///
+    /// It asks for the next wake-up before it waits, as nothing promises that iOS lets it get to the end.
     static func send(on queue: SubmissionQueue) async {
         await queue.run()
         await scheduleWakeUpForOpenBatch(on: queue)
-        await queue.finishUploads()
+        await queue.finishUploads(within: uploadTime)
         await scheduleWakeUpForOpenBatch(on: queue)
     }
 }

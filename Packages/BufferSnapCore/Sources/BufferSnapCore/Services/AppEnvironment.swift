@@ -9,6 +9,8 @@ public struct AppEnvironment: Sendable {
     public let auth: any AuthService
     /// Uploads pictures and videos. `submissions` tells it what to upload, and what it's doing is asked there too.
     public let mediaUploader: any MediaUploader
+    /// Moves the files to Buffer. `BufferSnapApp` asks it for what came while the app was away.
+    public let uploadTransport: any UploadTransport
     /// The one queue, on the one `AuthService`: everything that sends goes through this.
     public let submissions: SubmissionQueue
     public let connectivity: any ConnectivityMonitor
@@ -48,6 +50,7 @@ public struct AppEnvironment: Sendable {
         let mediaIntake = MediaIntake(inbox: mediaInbox, captures: mediaCleaner, media: mediaStore)
         self.mediaIntake = mediaIntake
         self.auth = auth
+        self.uploadTransport = uploadTransport
         let mediaUploader = BufferMediaUploader(
             store: mediaCleaner,
             media: mediaStore,
