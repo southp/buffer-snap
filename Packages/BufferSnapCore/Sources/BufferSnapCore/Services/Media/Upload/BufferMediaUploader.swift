@@ -9,9 +9,9 @@ import OSLog
 ///
 /// There's one of these, in the app's process, because it asks `AuthService` for tokens: see `AuthService`.
 public actor BufferMediaUploader: MediaUploader {
-    /// Files on their way at the same time, so that a few pictures get past a long video. They're prepared one by one,
-    /// as that can take a lot of memory.
-    public static let maxJobs = 3
+    /// Files on their way at the same time: as many as one idea has, so that a whole idea can be with iOS before it
+    /// freezes the app. They're prepared one by one, as that can take a lot of memory.
+    public static let maxJobs = CaptureBatch.maxAttachments
     /// Rejected tokens in a row before it backs off. Buffer rejecting a brand new token won't change in a moment.
     private static let maxTokenRejections = 2
 

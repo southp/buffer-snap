@@ -92,23 +92,28 @@ struct MediaUploaderTests {
         await server.release("long.mov")
     }
 
-    @Test func noMoreThanThreeGoAtOnce() async throws {
-        let capture = try await fixture.capture("a.jpg", "b.jpg", "c.jpg", "d.jpg")
-        let uploader = fixture.makeUploader(store: InMemoryCaptureStore(seed: [capture]))
-        for name in ["a.jpg", "b.jpg", "c.jpg"] {
+    /// iOS may freeze the app any moment, and sends by itself only what it has.
+    @Test func aWholeIdeaIsHandedOverAtOnceAndNoMore() async throws {
+        let first = try await fixture.capture(
+            "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg", "7.jpg", "8.jpg", "9.jpg", "10.jpg", batch: UUID())
+        let uploader = fixture.makeUploader(
+            store: InMemoryCaptureStore(seed: [first, try await fixture.capture("later.jpg", at: 1)]))
+        let names = (1...10).map { "\($0).jpg" }
+        for name in names {
             await server.hold(name)
         }
 
-        await uploader.upload([fixture.batch], organizationID: "org-1")
-        for name in ["a.jpg", "b.jpg", "c.jpg"] {
+        await uploader.upload([try #require(first.batchID), fixture.batch], organizationID: "org-1")
+        for name in names {
             await server.waitForHeld(name)
         }
-        #expect(await server.names.count == 3)
-        await server.release("b.jpg")
+        #expect(await server.names.count == 10)
+        await server.release("2.jpg")
 
-        #expect(await eventually { await server.names.last == "d.jpg" })
-        await server.release("a.jpg")
-        await server.release("c.jpg")
+        #expect(await eventually { await server.names.last == "later.jpg" })
+        for name in names {
+            await server.release(name)
+        }
     }
 
     /// "Sending 1 of 3", for the list.
