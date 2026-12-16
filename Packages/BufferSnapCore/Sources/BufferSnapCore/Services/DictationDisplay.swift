@@ -14,14 +14,6 @@ public protocol DictationDisplay: AnyObject {
     func dismiss()
 }
 
-/// Keeps the app's process running once the mic is off, when background audio no longer does, so the last words, the
-/// save and the send can finish. The app's is a UIKit background task.
-@MainActor
-public protocol DictationKeepAlive: AnyObject {
-    func begin()
-    func end()
-}
-
 /// The time as `HandsFreeDictationSession` sees it, so tests don't have to wait out the silence or the time limit.
 public protocol DictationClock: Sendable {
     var now: Date { get }
@@ -65,27 +57,5 @@ public final class MockDictationDisplay: DictationDisplay {
 
     public func dismiss() {
         dismissCount += 1
-    }
-}
-
-/// A `DictationKeepAlive` that counts, for tests and previews.
-@MainActor
-public final class MockDictationKeepAlive: DictationKeepAlive {
-    public private(set) var beginCount = 0
-    public private(set) var endCount = 0
-
-    public init() {}
-
-    /// Whether it's holding the process awake now.
-    public var isHolding: Bool {
-        beginCount > endCount
-    }
-
-    public func begin() {
-        beginCount += 1
-    }
-
-    public func end() {
-        endCount += 1
     }
 }

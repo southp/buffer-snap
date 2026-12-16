@@ -111,7 +111,7 @@ struct BufferSnapApp: App {
             speech: speech,
             store: store,
             display: LiveActivityDictationDisplay(),
-            keepAlive: BackgroundTaskKeepAlive(),
+            keepAlive: BackgroundTaskKeepAlive(name: "Dictation"),
             // Sends it if its batch is due, or asks iOS to wake the app when it will be, since the app may never come
             // to the foreground. The session keeps the process awake until this returns.
             onSaved: {

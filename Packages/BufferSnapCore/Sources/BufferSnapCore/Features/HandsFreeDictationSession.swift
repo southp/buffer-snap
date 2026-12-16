@@ -29,7 +29,7 @@ public final class HandsFreeDictationSession {
     private let speech: any SpeechTranscriber
     private let store: any CaptureStore
     private let display: any DictationDisplay
-    private let keepAlive: any DictationKeepAlive
+    private let keepAlive: any KeepAlive
     private let clock: any DictationClock
     private let onSaved: @MainActor () async -> Void
     private let finalWordsTimeout: TimeInterval
@@ -54,7 +54,7 @@ public final class HandsFreeDictationSession {
         speech: any SpeechTranscriber,
         store: any CaptureStore,
         display: any DictationDisplay,
-        keepAlive: any DictationKeepAlive,
+        keepAlive: any KeepAlive,
         clock: any DictationClock = SystemDictationClock(),
         onSaved: @escaping @MainActor () async -> Void = {},
         finalWordsTimeout: TimeInterval = 3
