@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where the app keeps its captures: a file in the App Group container.
+/// Where things are in the App Group container: the app's captures, and the inbox for new pictures and videos.
 public enum SharedStorage {
     /// Thrown when the system has no container for `groupID`, which means the target lacks the App Groups entitlement.
     public struct ContainerUnavailable: Error {}
@@ -19,6 +19,11 @@ public enum SharedStorage {
     /// some with kinds that no longer exist. Bump this name to start over the same way.
     public static func capturesFileURL(inContainer container: URL) -> URL {
         container.appendingPathComponent("captures-v2.json")
+    }
+
+    /// The folder `FileMediaInbox` keeps shares and camera shots in until the app makes captures of them.
+    public static func mediaInboxURL() throws -> URL {
+        try containerURL().appending(path: "MediaInbox", directoryHint: .isDirectory)
     }
 
     /// Deletes the file builds before #40 kept their mock captures in.
