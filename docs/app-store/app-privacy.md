@@ -4,7 +4,21 @@ App Store Connect → the app → **App Privacy**. These match the app's privacy
 the [privacy policy](https://southp.github.io/buffer-snap/privacy/). Why each one:
 [`164-privacy-manifest.md`](../decisions/164-privacy-manifest.md).
 
-**Change these in App Store Connect when 1.2 is submitted:** Photos or Videos is new in it.
+## What to change for 1.2
+
+**One new data type: Photos or Videos.** Everything else stays as it is in App Store Connect.
+
+1. **App Privacy → Data Types → Edit.** Under **User Content**, tick **Photos or Videos**. Leave **Other User Content**
+   ticked, and everything else unticked. Save.
+2. **Set up Photos or Videos:**
+   - How it's used: tick only **App Functionality**
+   - Linked to the user's identity: **Yes**
+   - Used for tracking: **No**
+3. Check that **Other User Content** still has the same three answers.
+4. **Publish.** It changes the product page at once, not when 1.2 goes live, so do it just before submitting. Until 1.2 is
+   live, the page then says a little more than 1.1.1 does, which is fine.
+
+The sections below have every answer, and why.
 
 ## Privacy Policy URL
 
@@ -18,9 +32,9 @@ https://southp.github.io/buffer-snap/privacy/
 
 Why: the text, pictures and videos of each capture leave the iPhone for the user's Buffer account and stay there.
 
-What only stays on the iPhone isn't collected, so it needs no answer here. The privacy policy lists it: a copy of each
-picture and video without its location, a record of each upload with Buffer's answer, and the upload request that iOS keeps until
-it ends ([`161-background-uploads.md`](../decisions/161-background-uploads.md)).
+What only stays on the iPhone isn't collected, so it needs no answer here. The privacy policy lists it: each picture and
+video as it was made until it's sent, a copy of it without its location, a record of each upload with Buffer's answer, and
+the upload request that iOS keeps until it ends ([`161-background-uploads.md`](../decisions/161-background-uploads.md)).
 
 Nor does the small file that BufSnap downloads from its own site after a share, so that iOS starts the app. The request
 says nothing about the person or the share, and BufSnap has no access to GitHub's logs of it
@@ -35,7 +49,7 @@ Tick only these two:
 | Contact Info | all | No | The app never asks for a name, email or phone. Buffer's sign-in page does, on Buffer's side. The app reads the account's name and email from Buffer to show who's signed in, but they stay on the iPhone, so they aren't collected |
 | Health & Fitness | all | No | None |
 | Financial Info | all | No | None |
-| Location | all | No | The app never asks for it, and checks that there's none in a picture or video before sending it |
+| Location | all | No | The app never asks for it. It removes the location from every picture and video, and sends none that still has one |
 | Sensitive Info | | No | None |
 | Contacts | | No | None |
 | **User Content** | **Photos or Videos** | **Yes** | The pictures taken with Snap an Idea, and the pictures and videos shared to BufSnap, sent to Buffer as part of an idea |
