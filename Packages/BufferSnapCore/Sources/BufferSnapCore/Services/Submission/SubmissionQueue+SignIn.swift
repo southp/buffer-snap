@@ -12,15 +12,26 @@ extension SubmissionQueue {
     /// A crash between the two writes leaves it closed and pending, and the next sign-in holds it again.
     ///
     /// What's in the inbox comes first: taken in later, it would be pending, and go to whoever signs in.
+    ///
+    /// Asset IDs belong to the account before, so the hold forgets them in its own write. The uploads stop after it:
+    /// from then on no answer is saved and nothing new starts.
     public func holdPendingCaptures() async throws {
         await takeInWaitingMedia()
         let pending = try await store.pendingCaptures()
-        guard !pending.isEmpty else {
-            return
+        if !pending.isEmpty {
+            try await store.closeOpenBatches(planner.batches(of: pending))
+            try await store.setStatus(.failed, failure: .heldAtSignIn, ids: Set(pending.map(\.id)))
+            subscribers.publish(.capturesChanged)
         }
-        try await store.closeOpenBatches(planner.batches(of: pending))
-        try await store.setStatus(.failed, failure: .heldAtSignIn, ids: Set(pending.map(\.id)))
-        subscribers.publish(.capturesChanged)
+        forgetAccount()
+        await uploader.cancelAll()
+    }
+
+    /// Someone signed in or out, or Buffer ended the session: uploads for the account before stop, and whether this
+    /// one can upload is to be found out. What's uploaded already is forgotten by the hold that comes with a sign-in.
+    public func sessionChanged() async {
+        forgetAccount()
+        await uploader.sessionChanged()
     }
 
     /// How many held ideas a sign-in should ask about. Each batch is one idea, and one with nothing to send isn't

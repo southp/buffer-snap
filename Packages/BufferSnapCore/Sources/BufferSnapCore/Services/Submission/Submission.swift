@@ -23,6 +23,14 @@ public enum SubmissionPlan: Sendable, Equatable {
     /// Nothing goes until this moment, when a batch's window ends.
     case wait(until: Date)
     case nothing
+
+    /// The idea to create now, if that's the plan.
+    var submission: Submission? {
+        guard case .send(let submission) = self else {
+            return nil
+        }
+        return submission
+    }
 }
 
 /// Decides **what** to send next, one batch at a time. `SubmissionQueue` decides how, and its callers decide when to

@@ -19,6 +19,8 @@ struct BufferSnapApp: App {
             captureStore: stores.captures,
             mediaStore: stores.media,
             mediaInbox: stores.inbox,
+            mediaPreparer: FileMediaPreparer(),
+            uploadTransport: Self.makeUploadTransport(),
             auth: Self.makeAuthService(),
             bufferClient: Self.makeBufferClient(),
             connectivity: NetworkPathConnectivityMonitor(),
@@ -65,8 +67,7 @@ struct BufferSnapApp: App {
         .backgroundTask(.appRefresh(BackgroundSubmission.taskIdentifier)) { [environment] in
             BackgroundSubmission.scheduleWakeUp()
             await environment.takeInMedia()
-            await environment.submissions.run()
-            await BackgroundSubmission.scheduleWakeUpForOpenBatch(on: environment.submissions)
+            await BackgroundSubmission.send(on: environment.submissions)
         }
         // `initial`, as the scene is already active the first time this reads it: without it, a first launch won't ask.
         .onChange(of: scenePhase, initial: true) { _, phase in
@@ -208,6 +209,26 @@ struct BufferSnapApp: App {
             }
         #endif
         return GraphQLBufferClient(transport: URLSession.forBufferAPI())
+    }
+
+    /// Moves pictures and videos to Buffer. A mocked sign-in has no token for that either, so those uploads go nowhere,
+    /// slowly enough to watch (`docs/decisions/44-mock-buffer-launch-argument.md`).
+    private static func makeUploadTransport() -> any UploadTransport {
+        #if DEBUG
+            if UserDefaults.standard.string(forKey: "mockAuth") != nil {
+                let answers: [UploadResponse] =
+                    switch UserDefaults.standard.string(forKey: "mockUpload") {
+                    case "refuseFirst":
+                        [UploadResponse(status: 422)]
+                    case "missingScope":
+                        [.missingScope]
+                    default:
+                        []
+                    }
+                return InProcessUploadTransport.mock(answers: answers, delay: 3)
+            }
+        #endif
+        return InProcessUploadTransport.urlSession(.forUploads())
     }
 
     /// What's kept on this iPhone. All of it's on disk or none of it is, as each names what's in another.

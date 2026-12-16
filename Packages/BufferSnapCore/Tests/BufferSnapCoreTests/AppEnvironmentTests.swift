@@ -1,4 +1,5 @@
 import BufferSnapCore
+import Foundation
 import Testing
 
 struct AppEnvironmentTests {
@@ -38,5 +39,32 @@ struct AppEnvironmentTests {
         let environment = AppEnvironment.mock(seed: [])
 
         try await environment.auth.signIn()
+    }
+
+    /// The queue and the uploader have to share the store with the clean-up in front, and the session.
+    @Test func aSharedPictureBecomesAnIdeaThroughTheEnvironment() async throws {
+        let client = MockBufferClient()
+        let inbox = InMemoryMediaInbox()
+        let environment = AppEnvironment(
+            captureStore: InMemoryCaptureStore(),
+            mediaInbox: inbox,
+            uploadTransport: InProcessUploadTransport { _ in .created(assetID: "asset") },
+            auth: MockAuthService(hasSavedSession: true),
+            bufferClient: client,
+            connectivity: MockConnectivityMonitor(),
+            batchWindow: InMemoryBatchWindowSetting(window: BatchWindow.off)
+        )
+        let writer = await inbox.start(from: .share, at: .now)
+        try writer.add(copying: URL(filePath: "/picture.jpg"))
+        try writer.complete(at: .now)
+
+        await environment.submissions.runThroughUploads()
+
+        #expect(await client.createdMedia == [[IdeaMedia(assetID: "asset", kind: .picture)]])
+        let captures = try await environment.captureStore.all()
+        #expect(captures.map(\.status) == [.submitted])
+        // Buffer has it now, so only the thumbnail stays.
+        let file = try #require(captures.first?.media?.first)
+        #expect(await environment.mediaStore.fileURL(for: file) == nil)
     }
 }

@@ -2,7 +2,8 @@ import BufferSnapCore
 import Foundation
 import Testing
 
-/// Nothing can upload media yet (#161), so it waits, with whatever was captured along with it.
+/// What the queue does about media by itself, with an uploader that never gets a file in.
+/// `SubmissionQueueUploadTests` has the two together.
 struct SubmissionQueueMediaTests {
     private let fixture = QueueFixture()
 
@@ -26,18 +27,42 @@ struct SubmissionQueueMediaTests {
 
         #expect(await fixture.server.ideaRequests == 0)
         #expect(await store.all().map(\.status) == [.pending, .pending])
-        // Send now still closed them, as one idea.
+        // It's closed, as one idea.
         #expect(await Set(store.all().map(\.batchID)).count == 1)
     }
 
-    /// With only media waiting, there's nothing to wake up for and no reason to ask Buffer for anything.
-    @Test func picturesAloneAskBufferForNothing() async {
-        let queue = fixture.makeQueue(store: InMemoryCaptureStore(seed: [.pictures(1, at: 0)]), window: 300)
+    /// Closed first, or a capture saved meanwhile could still join it.
+    @Test func duePicturesAreClosedAndHandedOverOnce() async {
+        let due = Capture.pictures(1, at: 0)
+        let open = Capture.pictures(1, at: fixture.clock.now.timeIntervalSinceReferenceDate)
+        let store = InMemoryCaptureStore(seed: [due, open])
+        let uploader = MockMediaUploader()
+        let queue = SubmissionQueue(
+            store: store,
+            auth: StubAuthService(hasSavedSession: true),
+            client: GraphQLBufferClient(transport: fixture.server),
+            uploader: uploader,
+            planner: SubmissionPlanner { 300 },
+            clock: fixture.clock
+        )
 
         await queue.run()
+        await queue.run()
 
-        #expect(await queue.nextWindowEnd == nil)
+        #expect(await uploader.requested == [due.id])
+        #expect(await store.all().map(\.batchID) == [due.id, nil])
+        #expect(await fixture.server.organizationRequests == 1)
+    }
+
+    /// A batch that can't be closed could change between two tries, so nothing of it may leave.
+    @Test func whatCantBeClosedIsntHandedOver() async {
+        let store = FlakyStatusCaptureStore(seed: [.pictures(1, at: 0)])
+        await store.failBatchWrites(true)
+
+        await fixture.makeQueue(store: store).run()
+
         #expect(await fixture.server.organizationRequests == 0)
+        #expect(await fixture.clock.waitForSleep(number: 1) == 5)
     }
 
     @Test func thePlannerPassesOverMedia() {

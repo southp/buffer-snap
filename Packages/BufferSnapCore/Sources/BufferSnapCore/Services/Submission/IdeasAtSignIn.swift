@@ -4,6 +4,8 @@
 public protocol IdeasAtSignIn: Sendable {
     /// Before a sign-in starts, and again once it's done. Throwing stops a sign-in that hasn't started.
     func holdPendingCaptures() async throws
+    /// Someone signed in or out, or Buffer ended the session, so nothing may go on that was for the account before.
+    func sessionChanged() async
     /// How many held ideas to ask about after a sign-in.
     func heldIdeaCount() async throws -> Int
     /// "Send N ideas to this account?" was answered yes.
@@ -19,6 +21,8 @@ public struct NoIdeasAtSignIn: IdeasAtSignIn {
     public init() {}
 
     public func holdPendingCaptures() async throws {}
+
+    public func sessionChanged() async {}
 
     public func heldIdeaCount() async throws -> Int {
         0

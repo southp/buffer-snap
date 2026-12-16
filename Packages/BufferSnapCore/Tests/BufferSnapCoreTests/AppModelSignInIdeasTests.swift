@@ -111,6 +111,45 @@ struct AppModelSignInIdeasTests {
         #expect(await ideas.releaseCount == 1)
     }
 
+    /// What's uploaded for one account is no use to another, so signing in and out both stop it.
+    @Test func signingInAndOutChangesTheSession() async {
+        let ideas = StubIdeasAtSignIn()
+        let model = AppModel(auth: MockAuthService(), ideas: ideas)
+
+        await model.signIn()
+        #expect(await ideas.sessionChangeCount == 1)
+        await model.signOut()
+        #expect(await ideas.sessionChangeCount == 2)
+    }
+
+    /// The person asked for nothing to leave any more, whatever the Keychain says.
+    @Test func aSignOutThatFailsChangesTheSessionToo() async {
+        let ideas = StubIdeasAtSignIn()
+        let auth = StubAuthService(hasSavedSession: true, signOutError: AuthError.storage)
+
+        await AppModel(auth: auth, ideas: ideas).signOut()
+
+        #expect(await ideas.sessionChangeCount == 1)
+    }
+
+    @Test func aSessionBufferEndedIsAChangeToo() async {
+        let ideas = StubIdeasAtSignIn()
+        let auth = StubAuthService(hasSavedSession: true, tokenError: AuthError.sessionExpired)
+
+        await AppModel(auth: auth, ideas: ideas).checkSession()
+
+        #expect(await ideas.sessionChangeCount == 1)
+    }
+
+    @Test func aCancelledSignInChangesNoSession() async {
+        let ideas = StubIdeasAtSignIn()
+        let auth = StubAuthService(signInError: AuthError.cancelled)
+
+        await AppModel(auth: auth, ideas: ideas).signIn()
+
+        #expect(await ideas.sessionChangeCount == 0)
+    }
+
     /// A crash during a sign-in leaves captures held with nobody signed in, so the next foreground puts them back.
     @Test func aForegroundWhileSignedOutReleasesWhatACrashLeftHeld() async {
         let ideas = StubIdeasAtSignIn()

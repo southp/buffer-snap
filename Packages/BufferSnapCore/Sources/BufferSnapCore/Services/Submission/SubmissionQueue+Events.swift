@@ -9,6 +9,10 @@ extension SubmissionQueue {
         case reachabilityChanged
         /// Buffer asked to wait, or the wait is over: `rateLimitedUntil` changed.
         case rateLimitChanged
+        /// A file got to Buffer, or a batch started or stopped uploading: `uploadProgress` changed.
+        case uploadsChanged
+        /// `needsSignInForMedia` changed.
+        case signInForMediaChanged
     }
 
     /// What's happening, from now until the stream's consumer goes away.
