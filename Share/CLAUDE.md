@@ -24,7 +24,7 @@ Keep it that way: what's in `BufferSnapInbox` is tested on macOS in seconds, and
 - **Never load a video into memory or decode a picture.** iOS ends an extension that takes too much, without a word. The
   one exception is a picture that was never a file, which comes as a `UIImage`.
 - **Never log a file's name,** nor an error as it is: log its domain and code (`Logger.share(_:_:)`).
-- **After a change, check what a Release build links** (`docs/decisions/47-privacy-manifest.md`), as this bundle has a
+- **After a change, check what a Release build links** (`docs/decisions/164-privacy-manifest.md`), as this bundle has a
   privacy manifest of its own.
 
 ## Gotchas
