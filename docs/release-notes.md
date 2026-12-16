@@ -5,22 +5,36 @@ What each version of BufSnap brought, newest first, and what's next. Every versi
 
 | Version | Milestone | Status |
 |---|---|---|
-| 1.2 | [Snap](https://github.com/southp/buffer-snap/milestone/6) | 🚧 In progress |
+| 1.2 | [Snap](https://github.com/southp/buffer-snap/milestone/6) | 📦 Ready to submit |
 | 1.1.1 | [Smoother](https://github.com/southp/buffer-snap/milestone/5) | ✅ Live on Nov. 18, 2026 |
 | 1.1 | [Polishing](https://github.com/southp/buffer-snap/milestone/4) | ✅ Live on Nov. 17, 2026 |
 | 1.0 | [v1](https://github.com/southp/buffer-snap/milestone/3) | ✅ Live on Nov. 11, 2026, and entered in Buffer Commit the same day |
 
 ## What's next
 
-- **1.2, Snap:** ideas from pictures and videos, now that
-  [Buffer's API takes media uploads](https://buffer.com/resources/api-media-uploads/).
-  - Share pictures and videos to BufSnap from Photos and other apps
-    ([#164](https://github.com/southp/buffer-snap/issues/164)).
-  - Take pictures with a "Snap an Idea" control ([#165](https://github.com/southp/buffer-snap/issues/165)).
-  - Pictures and a dictation captured close together become one idea.
-  - A guide to all three ways to capture, in place of the one to adding Dictate an Idea
-    ([#166](https://github.com/southp/buffer-snap/issues/166)).
-- The [open issues](https://github.com/southp/buffer-snap/issues).
+The [open issues](https://github.com/southp/buffer-snap/issues).
+
+## 1.2, Snap
+
+Ideas from pictures and videos too, now that
+[Buffer's API takes media uploads](https://buffer.com/resources/api-media-uploads/). There are three ways to capture: say
+it, snap it or share it.
+
+- **Snap an Idea:** a control that opens BufSnap on its camera, for up to 10 pictures at a time
+  ([#165](https://github.com/southp/buffer-snap/issues/165)).
+- **Share pictures and videos to BufSnap** from Photos and other apps
+  ([#164](https://github.com/southp/buffer-snap/issues/164)). iOS starts BufSnap to send them
+  ([#170](https://github.com/southp/buffer-snap/issues/170)).
+- **Pictures and words captured close together become one idea,** with its pictures and videos
+  ([#159](https://github.com/southp/buffer-snap/issues/159), [#161](https://github.com/southp/buffer-snap/issues/161)).
+- **The location is removed** from every picture and video before it's sent, and large ones are made to fit Buffer's
+  limits ([#160](https://github.com/southp/buffer-snap/issues/160)).
+- **Pictures and videos in the list,** with how sending them is going and what would help if one can't be sent
+  ([#163](https://github.com/southp/buffer-snap/issues/163)).
+- **Signing in to Buffer again,** once, the first time a picture or video is sent: sign-ins from before 1.2 can't upload
+  ([#162](https://github.com/southp/buffer-snap/issues/162)).
+- **How to Capture:** a guide to all three ways, in place of the one to adding Dictate an Idea
+  ([#166](https://github.com/southp/buffer-snap/issues/166)).
 
 ## 1.1.1, Smoother
 

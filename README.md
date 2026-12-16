@@ -18,15 +18,19 @@ Inspiration is naughty. They come when you are lifting weights in a gym, eating 
 At least for me, it never comes when I sit still and have all the creation tools at hands. I wish I'd have a quick way to capture the idea, even in its roughest form. Ironically, my iPhone is the only thing that's always with me even when I was tripped over in a hike. That's why I'm exploring this idea.
 
 ## How it works
-The goal is the fewest touches between an idea and Buffer Create.
+The goal is the fewest touches between an idea and Buffer Create. There are three ways to capture one. The last two are new in 1.2:
 
-**Press, speak, done.** Press "Dictate an Idea" on the Action button, in Control Center or in the Lock Screen's bottom buttons, or tap the mic widget on the Home Screen, and say the idea. The app stays closed: the words show live in the Dynamic Island and on the Lock Screen, and it's saved and sent once you press again, tap Stop, or pause for 3 seconds. [Testing on a real iPhone](https://github.com/southp/buffer-snap/issues/57#issuecomment-6715563614) proved it works, and [why it's built this way](docs/decisions/58-dictate-outside-app.md).
+- **Say it:** "Dictate an Idea" listens without opening the app.
+- **Snap it:** "Snap an Idea" opens the app on its camera. Take up to 10 pictures, then tap Done.
+- **Share it:** send pictures and videos to BufSnap from Photos or another app.
+
+Pictures and words captured within 5 minutes of each other become one idea. BufSnap removes the location from every picture and video before sending it.
+
+**Say it: press, speak, done.** Press "Dictate an Idea" on the Action button, in Control Center or in the Lock Screen's bottom buttons, or tap the mic widget on the Home Screen, and say the idea. The app stays closed: the words show live in the Dynamic Island and on the Lock Screen, and it's saved and sent once you press again, tap Stop, or pause for 3 seconds. [Testing on a real iPhone](https://github.com/southp/buffer-snap/issues/57#issuecomment-6715563614) proved it works, and [why it's built this way](docs/decisions/58-dictate-outside-app.md).
 
 Capture starts once the phone is unlocked, which with Face ID is usually just a glance. [Testing on a real iPhone](docs/spikes/locked-capture.md) showed what iOS allows on a locked phone, and [why we don't build on it](docs/decisions/10-unlocked-capture.md).
 
-1. Dictate without opening the app, as above, or from 1.2:
-   - Share pictures and videos to BufSnap from Photos or another app.
-   - Take pictures: "Snap an Idea" in Control Center, on the Action button or on the Lock Screen opens the app on its camera.
+1. Capturing starts outside the app, in one of the three ways above. Both controls go in Control Center, on the Action button or in the Lock Screen's bottom buttons.
 2. The main app provides the following.
    1. Authenticate the API access through a Buffer account, when you want ideas sent. Until then the app is in offline mode: everything stays on this iPhone and capturing works the same.
    2. View what's being captured
@@ -42,10 +46,10 @@ Capture starts once the phone is unlocked, which with Face ID is usually just a 
    | Capture | How | When |
    |---|---|---|
    | Dictated text | Press the control or a widget, speak, press again or pause | 1.0 |
-   | Multiple pictures | One camera session, opened by a control: each shot adds a thumbnail to a strip in the corner, and you end it like a regular camera app | Planned for 1.2 |
+   | Up to 10 pictures at once | Press the "Snap an Idea" control and shoot: each picture joins a strip above the shutter. Then tap Done | 1.2 |
    | Pictures and videos you already have | Share them to BufSnap from Photos or another app | 1.2 |
 
-4. Smart batching: captures with less than 5 minutes between them (configurable) become one Buffer Create idea.
+4. Smart batching: captures with less than 5 minutes between them (configurable) become one Buffer Create idea, pictures and words together. An idea holds up to 10 pictures and videos, so more than that become several.
 5. Submission to Buffer Create is an offline-first experience: After each capture, the app stores the item locally. A background job submits each batch when its window ends, with exponential back-off retries. iOS doesn't guarantee a background wake-up, so a batch may wait until the app next opens, and "Send now" sends it early.
 
 
