@@ -77,10 +77,11 @@ final class FlakySessionStore: SessionStore {
 /// Stands in for `ASWebAuthenticationSession`: gives the URL it was opened with to `respond`, as if the user had
 /// finished on Buffer's page and the redirect page had forwarded the result.
 final class FakeWebAuthenticator: WebAuthenticator {
-    private let respond: @Sendable (URL) throws -> URL
+    private let respond: @Sendable (URL) async throws -> URL
     private let opened = Mutex<[(url: URL, scheme: String)]>([])
 
-    init(respond: @escaping @Sendable (URL) throws -> URL) {
+    /// `respond` can take its time, as a page that stays open does.
+    init(respond: @escaping @Sendable (URL) async throws -> URL) {
         self.respond = respond
     }
 
@@ -105,7 +106,7 @@ final class FakeWebAuthenticator: WebAuthenticator {
 
     func authenticate(url: URL, callbackScheme: String) async throws -> URL {
         opened.withLock { $0.append((url, callbackScheme)) }
-        return try respond(url)
+        return try await respond(url)
     }
 }
 
@@ -116,8 +117,9 @@ extension URL {
 }
 
 /// Buffer's token endpoint, including the rule that matters: a refresh token works once, and using one again revokes
-/// the grant. A test that reuses one sees the rejection the real server would give. The rejection's status and body
-/// are what the real endpoint returned when probed with a bad token.
+/// the grant. Each sign-in is a grant of its own, so a new one leaves the tokens of the last alone. A test that reuses
+/// a token sees the rejection the real server would give. The rejection's status and body are what the real endpoint
+/// returned when probed with a bad token.
 actor FakeBufferServer: HTTPTransport {
     enum Fault: Sendable {
         /// The request never arrives.
@@ -135,9 +137,16 @@ actor FakeBufferServer: HTTPTransport {
     private(set) var requests: [[String: String]] = []
     /// Each request's body as sent.
     private(set) var rawBodies: [String] = []
-    private(set) var isGrantRevoked = false
+    /// Whether any grant has been revoked.
+    var isGrantRevoked: Bool {
+        !revokedGrants.isEmpty
+    }
 
-    private var liveRefreshToken: String?
+    /// The grant of every refresh token so far, used ones included.
+    private var grants: [String: Int] = [:]
+    private var revokedGrants: Set<Int> = []
+    private var liveRefreshTokens: Set<String> = []
+    private var grantsMade = 0
     private var tokensIssued = 0
     private var fault: Fault?
     private var omittedFields: Set<String> = []
@@ -146,13 +155,13 @@ actor FakeBufferServer: HTTPTransport {
 
     /// Starts as if the user had signed in earlier, and returns the session that left them with.
     func grantSession(expiresAt: Date) -> AuthSession {
-        let tokens = issueTokens()
+        let tokens = issueTokens(for: newGrant())
         return AuthSession(accessToken: tokens.access, refreshToken: tokens.refresh, expiresAt: expiresAt)
     }
 
     /// As if the user had revoked the app in Buffer's settings: every refresh token is dead from now on.
     func revokeGrant() {
-        isGrantRevoked = true
+        revokedGrants.formUnion(grants.values)
     }
 
     /// Makes the next request fail as `fault` says.
@@ -217,20 +226,30 @@ actor FakeBufferServer: HTTPTransport {
     private func respond(to fields: [String: String]) -> (Data, URLResponse) {
         switch fields["grant_type"] {
         case "authorization_code" where fields["code"] == Self.validCode:
-            return success()
-        case "refresh_token" where !isGrantRevoked && fields["refresh_token"] == liveRefreshToken:
-            return success()
+            return success(for: newGrant())
         case "refresh_token":
-            // Reuse detection: the grant is gone, new tokens included.
-            isGrantRevoked = true
-            return invalidGrant()
+            let token = fields["refresh_token"] ?? ""
+            guard let grant = grants[token] else {
+                return invalidGrant()
+            }
+            guard liveRefreshTokens.remove(token) != nil, !revokedGrants.contains(grant) else {
+                // Reuse detection: the grant is gone, new tokens included.
+                revokedGrants.insert(grant)
+                return invalidGrant()
+            }
+            return success(for: grant)
         default:
             return invalidGrant()
         }
     }
 
-    private func success() -> (Data, URLResponse) {
-        let tokens = issueTokens()
+    private func newGrant() -> Int {
+        grantsMade += 1
+        return grantsMade
+    }
+
+    private func success(for grant: Int) -> (Data, URLResponse) {
+        let tokens = issueTokens(for: grant)
         var json: [String: Any] = [
             "access_token": tokens.access,
             "refresh_token": tokens.refresh,
@@ -251,10 +270,11 @@ actor FakeBufferServer: HTTPTransport {
         return Self.response(status: 400, body: Data(body.utf8))
     }
 
-    private func issueTokens() -> (access: String, refresh: String) {
+    private func issueTokens(for grant: Int) -> (access: String, refresh: String) {
         tokensIssued += 1
         let refresh = "refresh-\(tokensIssued)"
-        liveRefreshToken = refresh
+        grants[refresh] = grant
+        liveRefreshTokens.insert(refresh)
         return ("access-\(tokensIssued)", refresh)
     }
 
