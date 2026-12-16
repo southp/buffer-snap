@@ -21,6 +21,20 @@ enum MediaThumbnail {
         return image.flatMap(encoded)
     }
 
+    /// The picture in a saved thumbnail, or `nil` if the data isn't one. Decoded here rather than when it's first
+    /// drawn, which would be on the main thread.
+    static func decoded(_ data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
+            return nil
+        }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
     /// Scaled down while decoding, so a large picture never sits in memory whole, and turned the right way up.
     private static func picture(at url: URL) -> CGImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else {
