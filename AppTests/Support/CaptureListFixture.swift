@@ -19,6 +19,7 @@ func listScreen(
     avatarImage: Data? = nil,
     clearableIdeaCount: Int = 0,
     permissionNotice: DictationNotice? = nil,
+    combinesCaptures: Bool = true,
     uploads: [CaptureBatch.ID: UploadProgress] = [:],
     thumbnail: @escaping @MainActor (CaptureMedia) -> ThumbnailLoader.Thumbnail = SampleThumbnail.thumbnail
 ) -> some View {
@@ -51,6 +52,7 @@ func listScreen(
             appearance: .system,
             onChooseAppearance: { _ in },
             onShowCaptureGuide: {},
+            combinesCaptures: combinesCaptures,
             appVersion: AppVersion(version: "1.1", build: "42"),
             reportProblemURL: ProjectLinks.reportProblem,
             sourceCodeURL: ProjectLinks.sourceCode,

@@ -3,10 +3,12 @@ import SwiftUI
 
 /// The capture list's container: owns `CaptureListModel`, loads it on appearing, on returning to the foreground and
 /// when a send changes something, forwards deletes, resends, "Send now", Sync now and a confirmed Clear Submitted to
-/// it, and passes sign-out up to whoever owns the session. It owns the list's `ThumbnailLoader` too.
+/// it, and passes sign-out up to whoever owns the session. It owns the list's `ThumbnailLoader` too, and
+/// `BatchingSettingsModel`, so that the empty list and the guide follow the setting.
 /// Everything it shows is drawn by the stateless `CaptureListView`.
 struct CaptureListScreen: View {
     @State private var model: CaptureListModel
+    @State private var batching: BatchingSettingsModel
     @State private var thumbnails: ThumbnailLoader
     @State private var isShowingBatchingSettings = false
     @State private var isShowingCaptureGuide = false
@@ -14,8 +16,6 @@ struct CaptureListScreen: View {
     @AppStorage(Appearance.storageKey) private var storedAppearance: String?
     @Environment(\.scenePhase) private var scenePhase
 
-    private let submissions: SubmissionQueue
-    private let batchWindow: any BatchWindowSetting
     /// What the sign-in row shows, or `nil` while someone is signed in.
     private let signInPrompt: AppModel.SignInPrompt?
     /// Who's signed in, if Buffer has said.
@@ -47,9 +47,8 @@ struct CaptureListScreen: View {
         onSignInAgain: @escaping () -> Void
     ) {
         _model = State(initialValue: CaptureListModel(store: store, submissions: submissions))
+        _batching = State(initialValue: BatchingSettingsModel(setting: batchWindow, submissions: submissions))
         _thumbnails = State(initialValue: ThumbnailLoader(store: mediaStore))
-        self.submissions = submissions
-        self.batchWindow = batchWindow
         self.signInPrompt = signInPrompt
         self.account = account
         self.avatarImage = avatarImage
@@ -110,6 +109,7 @@ struct CaptureListScreen: View {
                 onShowCaptureGuide: {
                     isShowingCaptureGuide = true
                 },
+                combinesCaptures: batching.combinesCaptures,
                 appVersion: appVersion,
                 reportProblemURL: ProjectLinks.reportProblem,
                 sourceCodeURL: ProjectLinks.sourceCode,
@@ -124,10 +124,10 @@ struct CaptureListScreen: View {
             )
         }
         .navigationDestination(isPresented: $isShowingBatchingSettings) {
-            BatchingSettingsScreen(setting: batchWindow, submissions: submissions)
+            BatchingSettingsScreen(model: batching)
         }
         .sheet(isPresented: $isShowingCaptureGuide) {
-            CaptureGuideScreen(batchWindow: batchWindow.window)
+            CaptureGuideScreen(batchWindow: batching.window)
         }
         .task {
             await model.loadAndFollowChanges()
