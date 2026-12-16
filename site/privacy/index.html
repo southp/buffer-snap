@@ -22,7 +22,7 @@
 <section class="card">
 <h2>What stays on your iPhone</h2>
 <ul>
-  <li><strong>Your captures,</strong> as text, pictures and videos, until you delete them or the app removes older ones to save space. They're kept in files only BufSnap can read. Once a picture or video is in Buffer, BufSnap deletes its copy and keeps only a small picture of it for its list. Nothing is ever saved to Photos.</li>
+  <li><strong>Your captures,</strong> as text, pictures and videos, until you delete them or the app removes older ones to save space. They're kept in files only BufSnap can read. Once a picture or video is in Buffer, BufSnap deletes its copy and keeps only a small picture of it for its list. Nothing is ever saved to Photos. If you back up your iPhone, your captures are in that backup. Until a picture or video is sent, so is BufSnap's copy of it, with its location if it has one.</li>
   <li><strong>What sending a picture or video takes,</strong> only on this iPhone and left out of backups: a copy of it without its location, and a small record of its upload with Buffer's answer. BufSnap deletes both once the idea is sent, or if you delete it first. iOS sends it even while BufSnap is closed, so it keeps the upload request, with a sign-in token that works for about an hour, until the upload ends.</li>
   <li><strong>Your Buffer sign-in tokens,</strong> in the iOS Keychain, only on this iPhone, until you sign out. They never move to another device, even through a backup. The one exception is the upload request above.</li>
   <li><strong>Your Buffer account's name and email,</strong> in the iOS Keychain in the same way, until you sign out, so the app can show which account your ideas go to, even offline.</li>
@@ -56,7 +56,7 @@
 <section class="card">
 <h2>What goes to Apple</h2>
 <p>BufSnap uses Apple's speech recognition to turn your voice into text, in your iPhone's language. Depending on your iPhone and that language, this happens on the device or your audio is sent to Apple to be recognized. Apple's <a href="https://www.apple.com/legal/privacy/">privacy policy</a> applies. BufSnap can't dictate without it, so if you'd rather not use it, don't allow speech recognition.</p>
-<p>BufSnap asks for permission to use the microphone and speech recognition the first time you open it. Asking doesn't start listening. You can turn either off in iOS Settings at any time.</p>
+<p>BufSnap asks for permission to use the microphone and speech recognition the first time you open it, or the next time if you first opened it to take pictures. Asking doesn't start listening. You can turn either off in iOS Settings at any time.</p>
 </section>
 
 <section class="card">
@@ -65,7 +65,7 @@
 <p>Apart from speech recognition, that sign-in page, the small file after a share (above) and your profile picture (below), Buffer is the only place BufSnap connects to, always over an encrypted connection. It sends:</p>
 <ul>
   <li><strong>The text of your captures,</strong> as ideas in your Buffer account. Captures made close together are combined into one idea.</li>
-  <li><strong>The pictures you take, and the pictures and videos you share to BufSnap,</strong> as part of those ideas. BufSnap sends a copy without the details a camera adds, such as the iPhone's model, and checks that there's no location in it. <strong>Buffer stores each one at a web address that anyone who has it can open,</strong> without signing in. BufSnap never shows or shares that address.</li>
+  <li><strong>The pictures you take, and the pictures and videos you share to BufSnap,</strong> as part of those ideas. BufSnap <strong>removes the location</strong> from each one before sending it, then checks that it's gone. If it isn't, BufSnap doesn't send it. The other details a camera adds, such as the iPhone's model, are removed too, except from pictures in the WebP and AVIF formats, which an iPhone's camera doesn't make. <strong>Buffer stores each one at a web address that anyone who has it can open,</strong> without signing in. BufSnap never shows or shares that address.</li>
   <li><strong>Your sign-in tokens,</strong> to prove it's allowed to, and to renew them.</li>
 </ul>
 <p>It reads only your account's name, email and profile picture, to show which account your ideas go to, and its organizations, to know where to save ideas. The name, email and picture are shown only on this iPhone and never sent anywhere. Buffer's <a href="https://buffer.com/legal#privacy-policy">privacy policy</a> covers what happens from there.</p>
