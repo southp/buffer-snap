@@ -21,7 +21,8 @@ public struct Capture: Identifiable, Codable, Sendable, Equatable {
     public enum Failure: String, Codable, Sendable, CaseIterable {
         /// Buffer refused the idea, and asking again the same way won't change that.
         case refused
-        /// Buffer kept failing with errors that may pass, `SubmissionQueue.maxServerFailures` times.
+        /// Buffer kept failing with errors that may pass, `SubmissionQueue.maxServerFailures` times, for the idea or
+        /// for one of its files.
         case serverTrouble
         /// Held back when a sign-in started, as it may belong to someone else:
         /// `docs/decisions/44-hold-captures-at-sign-in.md`.

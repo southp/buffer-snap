@@ -61,10 +61,7 @@ public actor BufferMediaUploader: MediaUploader {
     // MARK: - What's asked of it
 
     public func canStart(_ batchIDs: [Capture.BatchID]) -> Bool {
-        guard !needsNewSignIn else {
-            return false
-        }
-        return !batchIDs.allSatisfy(self.batchIDs.contains) || waits.hasBackoffs(at: clock.now)
+        !needsNewSignIn && (!batchIDs.allSatisfy(self.batchIDs.contains) || waits.hasBackoffs(at: clock.now))
     }
 
     public func upload(_ batchIDs: [Capture.BatchID], organizationID: String) {
@@ -81,7 +78,7 @@ public actor BufferMediaUploader: MediaUploader {
     public func cancelAll() async {
         batchIDs = []
         organizationID = nil
-        waits.endBackoffs()
+        waits.stop()
         for id in jobs.keys {
             cancel(id)
         }
@@ -290,8 +287,7 @@ extension BufferMediaUploader {
                     return
                 }
                 try Task.checkCancellation()
-                let request = BufferUpload.request(
-                    for: copy, organizationID: organizationID, accessToken: accessToken)
+                let request = BufferUpload.request(for: copy, organizationID: organizationID, accessToken: accessToken)
                 try await transport.start(UploadRequest(id: new, request: request, file: copy.url))
                 // A cancel that came just before it started had nothing to stop.
                 try Task.checkCancellation()
@@ -341,7 +337,9 @@ extension BufferMediaUploader {
             Logger.submission.notice("Uploads are rate limited for \(delay, privacy: .public)s")
         case .serverTrouble:
             // This file's alone: the others may well work.
-            waits.wait(for: file.fileName, endsEarly: true, at: clock.now)
+            guard waits.serverFailed(file.fileName, at: clock.now) else {
+                return await save(.failed(fileName: file.fileName, uploadID: uploadID, failure: .serverTrouble))
+            }
         }
         return true
     }
@@ -351,8 +349,11 @@ extension BufferMediaUploader {
             let isSaved = try await store.record(change)
             waits.succeeded()
             tokenRejections = 0
-            if isSaved, case .failed = change {
-                subscribers.publish(.batchFailed)
+            if case .failed(let fileName, _, _) = change {
+                waits.forget(fileName)
+                if isSaved {
+                    subscribers.publish(.batchFailed)
+                }
             }
             return true
         } catch {

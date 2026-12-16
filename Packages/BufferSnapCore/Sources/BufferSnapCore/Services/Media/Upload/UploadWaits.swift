@@ -12,6 +12,8 @@ struct UploadWaits {
     /// Until when one file doesn't.
     private struct Wait {
         var failures = 0
+        /// How many of those were answers from a server in trouble.
+        var serverFailures = 0
         var until = Date.distantPast
         var endsEarly = true
     }
@@ -69,6 +71,14 @@ struct UploadWaits {
         return delay
     }
 
+    /// Buffer answered an upload of this file with an error that may pass. Says whether it may go again, once its wait
+    /// is over: not after `SubmissionQueue.maxServerFailures` of them, as each try can be 100 MB of mobile data.
+    mutating func serverFailed(_ fileName: String, at now: Date) -> Bool {
+        wait(for: fileName, endsEarly: true, at: now)
+        files[fileName]?.serverFailures += 1
+        return files[fileName].map { $0.serverFailures < SubmissionQueue.maxServerFailures } ?? true
+    }
+
     /// `endsEarly` is whether `endBackoffs()` ends it too.
     mutating func wait(for fileName: String, endsEarly: Bool, at now: Date) {
         var wait = files[fileName] ?? Wait()
@@ -93,9 +103,20 @@ struct UploadWaits {
         }
     }
 
+    /// The file failed for good, so a Resend starts counting again.
+    mutating func forget(_ fileName: String) {
+        files[fileName] = nil
+    }
+
     /// Forgets every file but these.
     mutating func keepOnly(_ fileNames: Set<String>) {
         files = files.filter { fileNames.contains($0.key) }
+    }
+
+    /// Nothing is being uploaded any more, so only a wait that Buffer asked for still counts.
+    mutating func stop() {
+        endBackoffs()
+        files = [:]
     }
 
     /// Starts over, for another session: its limits are its own.
