@@ -57,4 +57,7 @@ public protocol UploadTransport: Sendable {
     func response(to id: UUID) async throws -> UploadResponse
     /// Forgets an upload and its answer, and stops it if it's still going. Does nothing if it isn't known.
     func discard(_ id: UUID) async
+    /// Returns once the answers that came while the app was away are known, for when iOS starts the app to hear them.
+    /// Until this returns, iOS mustn't be told that the app is done.
+    func collectAnswers() async
 }
