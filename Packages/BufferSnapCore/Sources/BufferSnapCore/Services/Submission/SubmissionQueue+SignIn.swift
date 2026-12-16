@@ -49,7 +49,7 @@ extension SubmissionQueue {
     }
 
     private func heldBatches() async throws -> [CaptureBatch] {
-        planner.batches(of: try await heldCaptures()).filter { $0.text != nil }
+        planner.batches(of: try await heldCaptures()).filter(\.hasContent)
     }
 
     /// Nobody is signed in, so nothing can leave, and that isn't a failure of any kind. Batches still close by the

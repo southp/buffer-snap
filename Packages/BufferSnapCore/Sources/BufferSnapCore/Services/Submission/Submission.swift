@@ -41,9 +41,12 @@ public struct SubmissionPlanner: Sendable {
     }
 
     /// The next idea to create from `pending`, or how long nothing should go for.
+    ///
+    /// Batches with media are passed over, text and all, until something can upload it (#161): sending the text alone
+    /// would lose the pictures. They stay pending, and don't hold up what's behind them.
     public func plan(pending: [Capture], now: Date) -> SubmissionPlan {
         var nextWindowEnd: Date?
-        for batch in batches(of: pending) {
+        for batch in batches(of: pending) where batch.media.isEmpty {
             switch batch.state {
             case .open(let sendsAt) where sendsAt > now:
                 nextWindowEnd = min(sendsAt, nextWindowEnd ?? sendsAt)

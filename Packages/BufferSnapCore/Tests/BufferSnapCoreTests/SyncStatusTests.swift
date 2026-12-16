@@ -103,7 +103,7 @@ struct SyncStatusTests {
         #expect(status(waiting, rateLimitedUntil: until, at: until) == .waiting(count: 1, nextSendAt: nil))
     }
 
-    /// A picture can't go yet (`docs/decisions/10-capture-kinds.md`), so it isn't waiting for anything.
+    /// A `.photo` without media has nothing to send, so it isn't waiting for anything.
     @Test func whatCantBecomeAnIdeaIsntWaiting() {
         let photo = Capture(kind: .photo, createdAt: Date(timeIntervalSinceReferenceDate: 0))
 
