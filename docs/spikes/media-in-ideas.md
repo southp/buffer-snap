@@ -15,7 +15,7 @@ What needs an iPhone is in [#170](https://github.com/southp/buffer-snap/issues/1
 
 | Question | Answer |
 |---|---|
-| How many attachments can an idea take? | 10, 11 and 30 were all saved. Buffer's help center reportedly says 10, so more may not work in its own editor |
+| How many attachments can an idea take? | 10, 11 and 30 were all saved, so there's no error past a limit to handle. Buffer's help center reportedly says 10, so more may not work in its own editor |
 | Pictures and video together? | ✅ A HEIC and a `.mov` |
 | Several videos, or a GIF with them? | ✅ Two videos and a GIF |
 | Media with no text? | ✅ With `text` left out |
@@ -63,5 +63,22 @@ no code of its own.
 ## How this was tested
 
 Each file went up with the single request in [Buffer's guide](https://developers.buffer.com/guides/hosting-media.md), then
-into `createIdea` as `content.media: [{ id, type }]`. The stored files were downloaded from `source` and their metadata
+into `createIdea`, with one `media` entry per file:
+
+```graphql
+mutation {
+  createIdea(
+    input: {
+      organizationId: "<organization>"
+      content: { text: "A test", media: [{ id: "<asset>", type: image }, { id: "<asset>", type: video }] }
+    }
+  ) {
+    __typename
+    ... on Idea { content { media { type } } }
+    ... on MutationError { message }
+  }
+}
+```
+
+The stored files were downloaded from `source` and their metadata
 read back. The API has no way to delete an idea, so the test ideas are removed by hand in Buffer Create.
