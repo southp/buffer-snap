@@ -15,4 +15,13 @@ struct FileMediaStoreTests {
             #expect(!directory.hasPrefix(group.standardizedFileURL.path(percentEncoded: false)))
         }
     }
+
+    /// iOS may empty Caches while an upload that goes on without the app is still reading a copy.
+    @Test func theCopiesToUploadArentInCaches() {
+        let directory = FileMediaPreparer().directory.standardizedFileURL.path(percentEncoded: false)
+
+        #expect(directory.hasPrefix(URL.applicationSupportDirectory.standardizedFileURL.path(percentEncoded: false)))
+        // The clean-up of the captures' files deletes whatever it doesn't know.
+        #expect(!directory.hasPrefix(FileMediaStore().directory.standardizedFileURL.path(percentEncoded: false)))
+    }
 }

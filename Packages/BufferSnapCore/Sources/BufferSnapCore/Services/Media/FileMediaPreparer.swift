@@ -7,15 +7,18 @@ import UniformTypeIdentifiers
 /// The `MediaPreparer` for real files. `docs/decisions/160-always-remove-location.md` says why each format goes the way
 /// it does.
 ///
-/// Each copy gets a folder of its own in Caches, as it can always be made again. Files are read from disk as the copy
-/// is written. Only a picture that's encoded again has its pixels in memory.
+/// Each copy gets a folder of its own in the app's Application Support: iOS may empty Caches while the app isn't
+/// running, and an upload may still be reading a copy then (`docs/decisions/161-uploads-apart-from-the-queue.md`). They
+/// stay out of backups, as they can always be made again. Files are read from disk as the copy is written. Only a
+/// picture that's encoded again has its pixels in memory.
 public struct FileMediaPreparer: MediaPreparer {
-    private let directory: URL
+    /// The folder the copies are in. Nothing else goes in it, as `discardAll()` deletes it.
+    public let directory: URL
     private let limits: MediaSizeLimits
     private let videoExporter: any VideoExporter
 
     public init(
-        directory: URL = .cachesDirectory.appending(path: "PreparedMedia", directoryHint: .isDirectory),
+        directory: URL = .applicationSupportDirectory.appending(path: "PreparedMedia", directoryHint: .isDirectory),
         limits: MediaSizeLimits = .buffer,
         videoExporter: any VideoExporter = AVVideoExporter()
     ) {
@@ -33,6 +36,10 @@ public struct FileMediaPreparer: MediaPreparer {
                 withIntermediateDirectories: true,
                 attributes: [.protectionKey: FileMediaStore.protection]
             )
+            var parent = directory
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try parent.setResourceValues(values)
             let media = try await prepare(file, in: folder)
             try Task.checkCancellation()
             return media
