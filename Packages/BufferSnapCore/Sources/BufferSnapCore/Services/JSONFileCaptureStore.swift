@@ -18,8 +18,8 @@ public actor JSONFileCaptureStore: CaptureStore {
         try read().sorted { $0.createdAt > $1.createdAt }
     }
 
-    public func add(_ capture: Capture) throws {
-        try write(read() + [capture])
+    public func add(_ captures: [Capture]) throws {
+        try write(read() + captures)
     }
 
     public func delete(id: Capture.ID) throws {

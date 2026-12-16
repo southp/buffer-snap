@@ -175,7 +175,7 @@ struct ReadOnlyCaptureStore: CaptureStore {
         captures
     }
 
-    func add(_ capture: Capture) async throws {
+    func add(_ captures: [Capture]) async throws {
         throw TestError()
     }
 
@@ -202,7 +202,7 @@ struct UnreadableCaptureStore: CaptureStore {
         throw TestError()
     }
 
-    func add(_ capture: Capture) async throws {
+    func add(_ captures: [Capture]) async throws {
         throw TestError()
     }
 
@@ -248,8 +248,8 @@ actor SwitchableCaptureStore: CaptureStore {
         return await base.all()
     }
 
-    func add(_ capture: Capture) async throws {
-        await base.add(capture)
+    func add(_ captures: [Capture]) async throws {
+        await base.add(captures)
     }
 
     func delete(id: Capture.ID) async throws {
@@ -292,9 +292,9 @@ actor HookedCaptureStore: CaptureStore {
         await base.all()
     }
 
-    func add(_ capture: Capture) async throws {
+    func add(_ captures: [Capture]) async throws {
         await onAdd?()
-        await base.add(capture)
+        await base.add(captures)
     }
 
     func delete(id: Capture.ID) async throws {
