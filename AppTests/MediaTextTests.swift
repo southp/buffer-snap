@@ -4,7 +4,7 @@ import Testing
 
 @testable import BufferSnap
 
-/// The words for a capture's media, which VoiceOver reads, and a video's length.
+/// The words for a capture's media, which VoiceOver reads, for a video's length, and for how far an upload is.
 struct MediaTextTests {
     private let english = Locale(identifier: "en_US")
 
@@ -22,6 +22,19 @@ struct MediaTextTests {
         let media = kinds.map { CaptureMedia(fileName: "a", kind: $0, byteCount: 1) }
 
         #expect(MediaCounts(of: media).text(locale: english) == text)
+    }
+
+    /// It names the file that's on its way, not how many have arrived.
+    @Test(arguments: [
+        (0, 5, "Sending 1 of 5"),
+        (1, 5, "Sending 2 of 5"),
+        (4, 5, "Sending 5 of 5"),
+        (5, 5, "Sending 5 of 5"),
+        (0, 1, "Sending…"),
+        (1, 1, "Sending…"),
+    ])
+    func saysHowFarAnUploadIs(done: Int, total: Int, text: String) {
+        #expect(String(localized: UploadProgress(done: done, total: total).title) == text)
     }
 
     @Test(arguments: [

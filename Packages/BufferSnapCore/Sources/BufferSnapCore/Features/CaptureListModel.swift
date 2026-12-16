@@ -30,6 +30,8 @@ public final class CaptureListModel {
     public private(set) var isOffline = false
     /// Until when Buffer asked the queue to wait, as of the last load, or `nil` if it didn't.
     public private(set) var rateLimitedUntil: Date?
+    /// How far the files of each batch that's uploading right now are, as of the last load. One that waits isn't here.
+    public private(set) var uploadProgress: [CaptureBatch.ID: UploadProgress] = [:]
     /// Whether a Sync now is running.
     public private(set) var isSyncing = false
     /// What went wrong last, until the next try of the same kind works.
@@ -53,10 +55,11 @@ public final class CaptureListModel {
         SyncStatus(batches: batches, isOffline: isOffline, rateLimitedUntil: rateLimitedUntil, now: now)
     }
 
-    /// Reads every capture from the store, and whether the queue is offline or rate limited.
+    /// Reads every capture from the store, whether the queue is offline or rate limited, and how far its uploads are.
     public func load() async {
         isOffline = await submissions.isOffline
         rateLimitedUntil = await submissions.rateLimitedUntil
+        uploadProgress = await submissions.uploadProgress
         do {
             captures = try await store.all().sorted { $0.createdAt > $1.createdAt }
             clearProblem(.couldNotLoad)
@@ -66,8 +69,8 @@ public final class CaptureListModel {
         }
     }
 
-    /// Loads, then again each time a send changes a capture's status or whether Buffer can be reached, until the
-    /// calling task is cancelled.
+    /// Loads, then again each time a send changes a capture's status, how far an upload is or whether Buffer can be
+    /// reached, until the calling task is cancelled.
     public func loadAndFollowChanges() async {
         // Listen first, so a change while loading isn't missed.
         let events = submissions.events()

@@ -17,6 +17,7 @@ func listScreen(
     avatarImage: Data? = nil,
     clearableIdeaCount: Int = 0,
     permissionNotice: DictationNotice? = nil,
+    uploads: [CaptureBatch.ID: UploadProgress] = [:],
     thumbnail: @escaping @MainActor (CaptureMedia) -> ThumbnailLoader.Thumbnail = SampleThumbnail.thumbnail
 ) -> some View {
     let batches = Array(CaptureBatch.batches(of: captures, window: 5 * 60).reversed())
@@ -35,6 +36,7 @@ func listScreen(
             problem: problem,
             thumbnail: thumbnail,
             onShowMedia: { _ in },
+            uploads: uploads,
             onSyncNow: {},
             onDelete: { _ in },
             onSendNow: {},

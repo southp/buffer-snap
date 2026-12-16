@@ -65,6 +65,7 @@ struct CaptureListScreen: View {
                 problem: model.problem,
                 thumbnail: thumbnails.thumbnail,
                 onShowMedia: thumbnails.load,
+                uploads: model.uploadProgress,
                 onSyncNow: {
                     Task {
                         await model.syncNow()
