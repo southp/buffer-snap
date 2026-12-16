@@ -268,6 +268,16 @@ struct PictureFilePreparationTests {
         #expect(try Data(contentsOf: original) == before)
     }
 
+    /// Each is as large as the original, and can be made again.
+    @Test func copiesStayOutOfBackups() async throws {
+        defer { fixtures.remove() }
+
+        _ = try await preparer().prepare(try fixtures.cameraPicture("picture.jpg", type: .jpeg))
+
+        let values = try copies.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        #expect(values.isExcludedFromBackup == true)
+    }
+
     @Test func discardingDeletesOneCopyOrAllOfThem() async throws {
         defer { fixtures.remove() }
         let original = try fixtures.cameraPicture("picture.jpg", type: .jpeg)
