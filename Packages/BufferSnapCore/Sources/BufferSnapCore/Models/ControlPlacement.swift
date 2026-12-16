@@ -56,10 +56,11 @@ public enum ControlPlacement: CaseIterable, Hashable, Identifiable, Sendable {
         case .lockScreen:
             [
                 GuideStep("Touch and hold the Lock Screen.", sketch: .touchAndHoldLockScreen),
-                GuideStep("Tap Customize, then Lock Screen.", sketch: .tapCustomizeThenLockScreen),
+                GuideStep("Tap Customize, then Lock Screen if iOS asks.", sketch: .tapCustomize),
                 GuideStep("Tap − on one of the bottom buttons.", sketch: .removeABottomButton),
                 GuideStep(
-                    "Tap + in its place and choose \(control.name).", sketch: .addABottomButton, control: control),
+                    "Tap + in its place, choose \(control.name), then tap Done.", sketch: .addABottomButton,
+                    control: control),
             ]
         case .actionButton:
             [

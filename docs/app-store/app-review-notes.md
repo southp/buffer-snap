@@ -23,7 +23,7 @@ Your name, phone and email, which only Apple sees.
 
 ## Notes
 
-Paste this into **Notes**. It's 3,949 characters, under the 4,000-character limit.
+Paste this into **Notes**. It's 3,945 characters, under the 4,000-character limit.
 
 ```
 BufSnap sends ideas to a Buffer account. Capturing works without one, but sending needs one, so please use the demo account above.
@@ -42,7 +42,7 @@ DICTATING WITHOUT OPENING THE APP
 5. Add the "Dictate an Idea" control, in any of these places:
    - Control Center: swipe down from the top-right corner, tap + at the top left, tap "Add a Control", and search for "Dictate an Idea".
    - Action button (iPhone 15 Pro and later): Settings → Action Button → Controls → Choose a Control → "Dictate an Idea".
-   - Lock Screen: touch and hold the Lock Screen → Customize → Lock Screen, remove a bottom button, tap +, and choose "Dictate an Idea".
+   - Lock Screen: touch and hold the Lock Screen → Customize, remove a bottom button, tap +, choose "Dictate an Idea", and tap Done.
    Or add a widget: touch and hold the Home Screen → Edit → Add Widget → BufSnap → "Dictate an Idea".
    The app shows these steps too: account menu (the round button at the top right) → "How to Add Dictate an Idea", or "Show Me How" on the empty list.
 6. Press the control or the widget and speak. The app stays closed: a Live Activity shows the words. It stops when you press again, tap Stop, pause for 3 seconds, or after 60 seconds, then shows "Saved".

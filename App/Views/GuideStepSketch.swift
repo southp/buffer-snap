@@ -51,15 +51,16 @@ struct GuideStepSketch: View {
                 SketchLockScreen()
                 touch(x: 25, y: 50)
             }
-        case .tapCustomizeThenLockScreen:
-            HStack(spacing: 8) {
-                SketchPhone(width: 32, height: 56, fill: Theme.sun) {
+        case .tapCustomize:
+            // The Lock Screen, drawn back, with Customize under it.
+            VStack(spacing: 8) {
+                SketchPhone(width: 32, height: 52, fill: Theme.sun) {
                     SketchLockScreen(scale: 0.64, ink: Theme.onColor)
-                    touch(x: 16, y: 34)
                 }
-                SketchPhone(width: 32, height: 56) {
-                    SketchTiles(rows: 2, top: 12, size: 8, spacing: 4)
-                }
+                SketchPill(width: 36)
+                    .overlay(alignment: .topLeading) {
+                        touch(x: 31, y: 7)
+                    }
             }
         case .removeABottomButton:
             SketchPhone {

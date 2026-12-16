@@ -25,7 +25,7 @@ public struct GuideStep: Sendable {
         /// Control Center and the Action button end the same way.
         case searchForTheControl
         case touchAndHoldLockScreen
-        case tapCustomizeThenLockScreen
+        case tapCustomize
         case removeABottomButton
         case addABottomButton
         case openActionButtonSettings
@@ -45,7 +45,7 @@ public struct GuideStep: Sendable {
                 .swipeLeft
             case .touchAndHoldLockScreen, .touchAndHoldHomeScreen:
                 .touchAndHold
-            case .tapPlusAtTopLeft, .tapAddAControl, .searchForTheControl, .tapCustomizeThenLockScreen,
+            case .tapPlusAtTopLeft, .tapAddAControl, .searchForTheControl, .tapCustomize,
                 .removeABottomButton, .addABottomButton, .openActionButtonSettings, .tapChooseAControl,
                 .tapEditThenAddWidget, .chooseBufSnap, .addTheWidget:
                 .tap

@@ -39,13 +39,13 @@ struct ControlPlacementTests {
         #expect(
             texts(of: .lockScreen) == [
                 "Touch and hold the Lock Screen.",
-                "Tap Customize, then Lock Screen.",
+                "Tap Customize, then Lock Screen if iOS asks.",
                 "Tap − on one of the bottom buttons.",
-                "Tap + in its place and choose Dictate an Idea.",
+                "Tap + in its place, choose Dictate an Idea, then tap Done.",
             ])
         #expect(
             sketches(of: .lockScreen) == [
-                .touchAndHoldLockScreen, .tapCustomizeThenLockScreen, .removeABottomButton, .addABottomButton,
+                .touchAndHoldLockScreen, .tapCustomize, .removeABottomButton, .addABottomButton,
             ])
     }
 
@@ -124,7 +124,7 @@ struct ControlPlacementTests {
                 .tapAddAControl: .tap,
                 .searchForTheControl: .tap,
                 .touchAndHoldLockScreen: .touchAndHold,
-                .tapCustomizeThenLockScreen: .tap,
+                .tapCustomize: .tap,
                 .removeABottomButton: .tap,
                 .addABottomButton: .tap,
                 .openActionButtonSettings: .tap,
