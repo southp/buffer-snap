@@ -25,31 +25,40 @@ Hands-free ideas for Buffer
 ## Promotional text (version page, ≤170, can change without a review)
 
 ```
-Press once, say the idea, and it's in Buffer. BufSnap turns your voice into Buffer ideas from Control Center, the Action button or a widget, without opening the app.
+Say it, snap it or share it, and it's on its way to Buffer. Pictures and words you capture close together become one idea, ready to turn into a post.
 ```
 
-165 characters. It's the first thing under the screenshots, so it says what the app does. #95's "Free and open source"
+149 characters. It's the first thing under the screenshots, so it says what the app does. #95's "Free and open source"
 line was turned down here for not saying that, and it stays in the description.
 
 ## Description (version page, ≤4000)
 
 ```
-Ideas don't wait for you to sit down. They show up mid-workout, on a walk, with your hands full. BufSnap gets them into Buffer before they're gone: press once, say the idea, done.
+Ideas don't wait for you to sit down. They show up mid-workout, on a walk, with your hands full. BufSnap gets them into Buffer before they're gone: say it, snap it or share it.
 
-PRESS, SPEAK, DONE
-Add "Dictate an Idea" to Control Center, the Action button or the Lock Screen's bottom buttons, or put the Dictate widget on your Home Screen. Press it and start talking. The app stays closed: your words show up live on the Lock Screen and in the Dynamic Island, and BufSnap saves them when you press again, tap Stop or pause for 3 seconds.
+SAY IT
+Press "Dictate an Idea" and start talking. The app stays closed: your words show up live on the Lock Screen and in the Dynamic Island. Press again, tap Stop or pause for 3 seconds, and it's saved.
 
-STRAIGHT TO BUFFER
-Every idea goes to the Ideas in your Buffer account, ready to turn into a post. Ideas you capture a few minutes apart are combined into one, so a train of thought stays together. You choose how long that window is, or turn it off.
+SNAP IT
+Press "Snap an Idea" and BufSnap opens on its camera. Take up to 10 pictures and tap Done. They go to Buffer and aren't saved to your Photos.
+
+SHARE IT
+Already have the picture or the video? Select it in Photos or another app, tap Share, then BufSnap.
+
+PICTURES AND WORDS, ONE IDEA
+Snap a picture, then say what it's about. What you capture within 5 minutes of each other becomes one idea in your Buffer account, ready to turn into a post. You choose how long that time is, or turn it off.
+
+ONE PRESS AWAY
+Add Dictate an Idea and Snap an Idea to Control Center, the Action button or the Lock Screen's bottom buttons. Dictate an Idea is a Home Screen widget too. BufSnap shows you how, step by step.
 
 WORKS OFFLINE
-No signal? Captures are kept on your iPhone and sent when you're back online. Anything that couldn't be sent waits in the app, where you can send it again or delete it.
+No signal? Captures are kept on your iPhone and sent once you're back online. iOS decides when BufSnap may send in the background, so it can take a while. To send at once, open the app and tap Send now.
 
 ONE LIST
-Open the app to see everything you've captured and whether it has reached Buffer yet.
+Open the app to see everything you've captured and whether it has reached Buffer yet. If something couldn't be sent, it says what would help.
 
 PRIVATE BY DESIGN
-No account of ours, no servers, no analytics, no ads, no tracking. BufSnap talks only to Buffer, and speech is recognized by Apple. Audio is never recorded or kept.
+No account of ours, no servers of ours, no analytics, no ads, no tracking. BufSnap removes the location from every picture and video before sending it. Apple's speech recognition turns your voice into text, and no recording is kept. Your ideas go only to your Buffer account.
 
 FREE AND OPEN SOURCE
 BufSnap is free, with no in-app purchases, and its code is open (MIT). Take a look, report a problem or suggest an idea: github.com/southp/buffer-snap
@@ -57,11 +66,32 @@ BufSnap is free, with no in-app purchases, and its code is open (MIT). Take a lo
 Capturing works without an account, and sending ideas to Buffer needs a Buffer account. BufSnap isn't made by Buffer.
 ```
 
-1547 characters. The "Free and open source" section ships with 1.1, since the description belongs to a version.
+2,046 characters. Written for 1.2: until then it spoke only of dictating. A description belongs to a version, so it goes live
+with 1.2. Not promised, because the app can't: recording video, editing, and sending at a set time with the app closed.
 
 ## What's New in This Version (version page, ≤4000, from 1.1)
 
 Write a new one for each version, about what users will notice, not how it's built. Paste the newest one.
+
+### 1.2
+
+```
+Now there are three ways to capture an idea: say it, snap it or share it.
+
+• Snap it: the new Snap an Idea opens BufSnap on its camera with one press. Take up to 10 pictures, then tap Done. Add it to Control Center, the Action button or the Lock Screen.
+• Share it: send pictures and videos to BufSnap from Photos and other apps.
+• Pictures and words become one idea when you capture them within 5 minutes of each other. Snap a picture, then say what it's about.
+• BufSnap removes the location from every picture and video before sending it.
+• The list shows your pictures and videos, how sending them is going, and what would help if one can't be sent.
+• How to Capture, in the account menu, shows all three ways step by step.
+
+ALREADY SIGNED IN? BufSnap asks you to sign in to Buffer again the first time you send a picture or video, because Buffer needs your OK for those. Ideas with only text keep sending as before.
+
+Ideas are sent by themselves, but iOS decides when, so it can take a while. To send at once, open BufSnap and tap Send now.
+```
+
+1,045 characters. For 1.2 (#167), from the Snap milestone's issues that users can notice: #160, #161, #162, #163, #164,
+#165 and #166.
 
 ### 1.1.1
 
@@ -75,7 +105,7 @@ Write a new one for each version, about what users will notice, not how it's bui
 ```
 
 735 characters. For 1.1.1 (#134), from the Smoother milestone's closed issues that users can notice: #92, #108, #144, #56,
-#109 and #106.
+#109 and #106. Already submitted, like 1.1 below: kept as examples.
 
 ### 1.1
 
@@ -88,16 +118,17 @@ Write a new one for each version, about what users will notice, not how it's bui
 • Handwritten titles are no longer clipped, and the empty list no longer overlaps the notices above it.
 ```
 
-702 characters. For 1.1 (#107), from the Polishing milestone's closed issues. Already submitted: kept as an example.
+702 characters. For 1.1 (#107), from the Polishing milestone's closed issues.
 
 ## Keywords (version page, ≤100, comma-separated, no spaces after commas)
 
 ```
-dictate,voice,idea,capture,note,social media,content,creator,inspiration,speech,action button,memo
+dictate,voice,photo,video,camera,share,capture,note,social media,content,creator,inspiration,memo
 ```
 
-98 characters. Words in the name and subtitle are already indexed, so "Buffer" isn't repeated here, and Apple discourages
-other companies' names in keywords.
+97 characters. Words in the name and subtitle are already indexed, so "Buffer" and "ideas" aren't repeated here, and Apple
+discourages other companies' names in keywords. 1.2 adds photo, video, camera and share, in place of idea (now only in the
+subtitle), speech and action button.
 
 ## Category (App Information)
 
