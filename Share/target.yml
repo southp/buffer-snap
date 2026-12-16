@@ -1,0 +1,18 @@
+# Throwaway: the share extension for the #170 spike.
+targets:
+  BufferSnapShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Share
+        excludes:
+          - "target.yml"
+      - path: Spike
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: me.southp.buffersnap.share
+        CODE_SIGN_ENTITLEMENTS: Share/BufferSnapShare.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Share/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: BufSnap Spike
+        TARGETED_DEVICE_FAMILY: "1"

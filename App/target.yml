@@ -21,9 +21,11 @@ targets:
       # theme, its color sets and its fonts with their licenses, which each bundle needs its own copy of
       # (docs/decisions/84-paper-and-ink.md).
       - path: Shared
+      - path: Spike
     dependencies:
       - package: BufferSnapCore
       - target: BufferSnapWidget
+      - target: BufferSnapShare
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.southp.buffersnap
@@ -34,7 +36,8 @@ targets:
         # and fetch for background refresh) with its task identifiers, and UIAppFonts, which have no INFOPLIST_KEY_
         # settings; the rest is generated.
         INFOPLIST_FILE: App/Info.plist
-        INFOPLIST_KEY_CFBundleDisplayName: BufSnap
+        INFOPLIST_KEY_CFBundleDisplayName: BufSnap Spike
+        INFOPLIST_KEY_NSCameraUsageDescription: "The spike times how long the camera takes to open. It saves no pictures."
         # Skips the export-compliance prompt on every TestFlight build.
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "BufSnap listens only while you dictate an idea, to turn what you say into text. No recording is kept."

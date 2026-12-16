@@ -5,6 +5,7 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>me.southp.buffersnap.submit</string>
+		<string>me.southp.buffersnap.spike</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>

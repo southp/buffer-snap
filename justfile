@@ -638,3 +638,22 @@ _sim-udid:
         echo "created simulator '$sim_name' on $runtime" >&2
     fi
     echo "$udid"
+
+# Throwaway, for #170: build for an iPhone with `just device`'s signing, without installing anything.
+spike-device-build:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    key_path="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8}"
+    key_path="${key_path/#\~/$HOME}"
+    just gen
+    xcodebuild build \
+        -project {{project}} \
+        -scheme {{scheme}} \
+        -configuration Debug \
+        -destination "generic/platform=iOS" \
+        -derivedDataPath {{derived_data}} \
+        -allowProvisioningUpdates \
+        -authenticationKeyPath "$key_path" \
+        -authenticationKeyID "$ASC_KEY_ID" \
+        -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+        | xcbeautify

@@ -13,7 +13,7 @@ public enum BufferOAuth {
     public static let callbackScheme = "buffersnap"
 
     /// `offline_access` is what makes Buffer return a refresh token.
-    public static let scopes = "ideas:write account:read offline_access"
+    public static let scopes = "ideas:write account:read assets:write offline_access"
 
     static let tokenEndpoint = url("https://auth.buffer.com/token")
 
