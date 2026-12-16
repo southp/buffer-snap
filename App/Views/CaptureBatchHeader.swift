@@ -65,7 +65,8 @@ struct CaptureBatchHeader: View {
             Text("Not sent: Buffer kept failing")
         case .heldAtSignIn:
             Text("Held at sign-in")
-        case nil:
+        // Nothing fails for its media yet. #163 says what would help.
+        case .unreadableMedia, .locationNotRemoved, .mediaTooLarge, .videoTooLong, nil:
             Text("Not sent")
         }
     }
@@ -79,7 +80,7 @@ struct CaptureBatchHeader: View {
             Text("Resend will likely fail again.")
         case .heldAtSignIn:
             Text("Saved before this sign-in. Resend sends it to the account signed in now.")
-        case .serverTrouble, nil:
+        case .serverTrouble, .unreadableMedia, .locationNotRemoved, .mediaTooLarge, .videoTooLong, nil:
             nil
         }
     }
