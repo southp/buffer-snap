@@ -15,6 +15,8 @@ struct CaptureBatchHeader: View {
     /// Called when the user asks to send a failed batch again.
     let onResend: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @ViewBuilder
     var body: some View {
         if isSignedIn {
@@ -87,7 +89,13 @@ struct CaptureBatchHeader: View {
         action: LocalizedStringKey? = nil,
         _ perform: @escaping () -> Void = {}
     ) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        // Beside the action, the largest text would have room for a few letters a line.
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        let layout =
+            isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        return layout {
             VStack(alignment: .leading, spacing: 2) {
                 title
                 if let detail {
@@ -96,7 +104,9 @@ struct CaptureBatchHeader: View {
                 }
             }
             .foregroundStyle(Theme.muted)
-            Spacer(minLength: 8)
+            if !isStacked {
+                Spacer(minLength: 8)
+            }
             if let action {
                 // Borderless, or a tap anywhere in the header would count.
                 Button(action, action: perform)

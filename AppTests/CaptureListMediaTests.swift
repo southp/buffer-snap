@@ -65,6 +65,24 @@ struct CaptureListMediaTests {
         assertScreenSnapshot(of: row, named: "largest")
     }
 
+    /// At the largest size, what would help has the whole width, and Resend goes below it.
+    @Test func largestFailure() throws {
+        var tooLong = capture([.video], minutesAgo: 62, length: 1_510, status: .failed, batch: UUID())
+        tooLong.failure = .videoTooLong
+        let batch = try #require(CaptureBatch.batches(of: [tooLong], window: 300).first)
+        let header = CaptureBatchHeader(
+            batch: batch,
+            now: Capture.samplesReferenceDate,
+            onSendNow: {},
+            onResend: {}
+        )
+        .padding(.horizontal, Theme.cardMargin + 6)
+        .frame(maxHeight: .infinity)
+        .background(Theme.paper)
+        .dynamicTypeSize(.accessibility5)
+        assertScreenSnapshot(of: header, named: "largestFailure")
+    }
+
     /// Being uploaded: the header counts the files, and there's nothing left to tap. A note beside it reads as ever.
     @Test func uploading() {
         let uploading = UUID()
