@@ -10,7 +10,7 @@ struct HandsFreeDictationPermissionTests {
             speech: speech,
             store: InMemoryCaptureStore(),
             display: MockDictationDisplay(),
-            keepAlive: MockDictationKeepAlive(),
+            keepAlive: MockKeepAlive(),
             clock: ManualDictationClock()
         )
     }

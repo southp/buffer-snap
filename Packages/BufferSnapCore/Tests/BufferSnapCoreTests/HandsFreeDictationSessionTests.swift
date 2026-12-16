@@ -9,7 +9,7 @@ struct HandsFreeDictationSessionTests {
     private let speech: MockSpeechTranscriber
     private let store: any CaptureStore
     private let display = MockDictationDisplay()
-    private let keepAlive = MockDictationKeepAlive()
+    private let keepAlive = MockKeepAlive()
     private let clock = ManualDictationClock()
     private let sends = Counter()
 

@@ -6,7 +6,7 @@ import Testing
 struct HandsFreeDictationSendingTests {
     private let speech = MockSpeechTranscriber()
     private let display = MockDictationDisplay()
-    private let keepAlive = MockDictationKeepAlive()
+    private let keepAlive = MockKeepAlive()
     private let clock = ManualDictationClock()
 
     /// Sending can outlast the outcome on screen, and iOS must not suspend the app halfway through a request.
@@ -51,7 +51,7 @@ struct HandsFreeDictationSignedOutTests {
             speech: speech,
             store: store,
             display: display,
-            keepAlive: MockDictationKeepAlive(),
+            keepAlive: MockKeepAlive(),
             clock: ManualDictationClock(),
             onSaved: {
                 await queue.run()
