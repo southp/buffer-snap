@@ -1,41 +1,35 @@
 import BufferSnapCore
 import SwiftUI
 
-/// The top-level screen, and the only one: the capture list.
+/// The top-level screen: the capture list, or the camera while Snap an Idea has it open.
 struct RootView: View {
     let appModel: AppModel
     let environment: AppEnvironment
+    let snapIdea: SnapIdeaModel
+    /// What the camera sees.
+    let viewfinder: () -> AnyView
 
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        NavigationStack {
-            CaptureListScreen(
-                store: environment.captureStore,
-                mediaStore: environment.mediaStore,
-                submissions: environment.submissions,
-                batchWindow: environment.batchWindow,
-                signInPrompt: appModel.signInPrompt,
-                account: appModel.account,
-                avatarImage: appModel.avatarImage,
-                onSignIn: {
-                    Task {
-                        await appModel.signIn()
-                    }
-                },
-                onSignOut: {
-                    Task {
-                        await appModel.signOut()
-                    }
-                },
-                permissionNotice: appModel.permissionNotice,
-                signInAgainPrompt: appModel.signInAgainPrompt(isMediaWaiting:),
-                onSignInAgain: {
-                    Task {
-                        await appModel.signInAgain()
-                    }
-                }
-            )
+        // One or the other, never the camera over the list: a launch by the control then never draws the list first,
+        // and whatever the list had open, such as a sheet, closes.
+        Group {
+            if let session = snapIdea.session {
+                SnapIdeaScreen(
+                    session: session,
+                    onDone: {
+                        Task {
+                            await snapIdea.done()
+                        }
+                    },
+                    viewfinder: viewfinder
+                )
+                // A session of its own for each press.
+                .id(session.id)
+            } else {
+                list
+            }
         }
         // Ink for the system's own controls, such as the back button. Accents are set where they're drawn.
         .tint(Theme.ink)
@@ -67,6 +61,11 @@ struct RootView: View {
                 await appModel.checkSession()
             }
         }
+        .alert("Your last picture wasn't saved", isPresented: isSayingAPictureIsLost) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("BufSnap closed before it was done, or your iPhone is full. The ones before it are in the list.")
+        }
         .alert(ideasQuestion, isPresented: isAskingAboutIdeas) {
             Button("Send") {
                 Task {
@@ -83,9 +82,52 @@ struct RootView: View {
         }
     }
 
-    /// Answered only through the alert's buttons, which clear it.
+    private var list: some View {
+        NavigationStack {
+            CaptureListScreen(
+                store: environment.captureStore,
+                mediaStore: environment.mediaStore,
+                submissions: environment.submissions,
+                batchWindow: environment.batchWindow,
+                signInPrompt: appModel.signInPrompt,
+                account: appModel.account,
+                avatarImage: appModel.avatarImage,
+                onSignIn: {
+                    Task {
+                        await appModel.signIn()
+                    }
+                },
+                onSignOut: {
+                    Task {
+                        await appModel.signOut()
+                    }
+                },
+                permissionNotice: appModel.permissionNotice,
+                signInAgainPrompt: appModel.signInAgainPrompt(isMediaWaiting:),
+                onSignInAgain: {
+                    Task {
+                        await appModel.signInAgain()
+                    }
+                }
+            )
+        }
+    }
+
+    /// Not over the camera, where it would be in the way of the next one.
+    private var isSayingAPictureIsLost: Binding<Bool> {
+        Binding(
+            get: { snapIdea.hasLostPicture && snapIdea.session == nil },
+            set: { isPresented in
+                if !isPresented && snapIdea.session == nil {
+                    snapIdea.dismissLostPicture()
+                }
+            }
+        )
+    }
+
+    /// Answered only through the alert's buttons, which clear it. It waits while the camera is open.
     private var isAskingAboutIdeas: Binding<Bool> {
-        Binding(get: { appModel.ideasToConfirm != nil }, set: { _ in })
+        Binding(get: { appModel.ideasToConfirm != nil && snapIdea.session == nil }, set: { _ in })
     }
 
     /// Names the account if Buffer has said who it is, as the sign-in sheet may have been for someone else's.

@@ -6,6 +6,7 @@ import WidgetKit
 struct SnapperWidgetBundle: WidgetBundle {
     var body: some Widget {
         DictateIdeaControl()
+        SnapIdeaControl()
         DictateWidget()
         DictationLiveActivity()
     }

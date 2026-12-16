@@ -23,7 +23,7 @@ The goal is the fewest touches between an idea and Buffer Create.
 
 Capture starts once the phone is unlocked, which with Face ID is usually just a glance. [Testing on a real iPhone](docs/spikes/locked-capture.md) showed what iOS allows on a locked phone, and [why we don't build on it](docs/decisions/10-unlocked-capture.md).
 
-1. Dictate without opening the app, as above. It's the only way to capture.
+1. Dictate without opening the app, as above, or from 1.2 take pictures: "Snap an Idea" in Control Center, on the Action button or on the Lock Screen opens the app on its camera.
 2. The main app provides the following.
    1. Authenticate the API access through a Buffer account, when you want ideas sent. Until then the app is in offline mode: everything stays on this iPhone and capturing works the same.
    2. View what's being captured
@@ -34,7 +34,7 @@ Capture starts once the phone is unlocked, which with Face ID is usually just a 
    4. There will be no sync to Buffer Create. That's not the purpose of this app.
    5. The app keeps at most 500 captures, dropping the oldest ones already sent to Buffer first. An unsent one is never
       dropped ([why](docs/decisions/46-storage-limit.md)).
-3. What can be captured. Nothing is captured inside the app: someone who has to open an app to type can open Buffer and type there.
+3. What can be captured. Every capture starts outside the app: someone who has to open an app to type can open Buffer and type there.
 
    | Capture | How | When |
    |---|---|---|

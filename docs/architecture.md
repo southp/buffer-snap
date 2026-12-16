@@ -5,28 +5,31 @@ frameworks, so `just test-core` tests it on macOS in seconds without a simulator
 SwiftUI shells over it.
 
 - **Features** are `@Observable @MainActor` view models (`AppModel`, `CaptureListModel`, `BatchingSettingsModel`):
-  they hold the state and the actions on it. `ThumbnailLoader` holds the thumbnails the list is showing. Dictating outside the app, the only way to capture, is
-  `HandsFreeDictation`, a pure state machine, run by `HandsFreeDictationSession`.
+  they hold the state and the actions on it. `ThumbnailLoader` holds the thumbnails the list is showing. Dictating
+  outside the app is `HandsFreeDictation`, a pure state machine, run
+  by `HandsFreeDictationSession`. Snap an Idea is `SnapIdeaModel`, which opens and ends a `SnapIdeaSession`, one per
+  time the camera is open.
 - **Services** are `Sendable` protocols with `async throws` methods (`CaptureStore`, `AuthService`,
   `SpeechTranscriber`, `BufferClient`, `ConnectivityMonitor`, `BatchWindowSetting`, `MediaStore`, `MediaInbox`,
-  `MediaPreparer`, `MediaUploader`, `UploadTransport`). Each one starts with a mock or
+  `MediaPreparer`, `MediaUploader`, `UploadTransport`, `Camera`). Each one starts with a mock or
   in-memory implementation, and a real one replaces it later without touching the models. `JSONFileCaptureStore`,
   `OAuthAuthService`, `GraphQLBufferClient`, `NetworkPathConnectivityMonitor`, `FileMediaStore`, `FileMediaInbox`,
   `FileMediaPreparer`, `BufferMediaUploader` and `BackgroundUploadTransport` are the real ones so far.
   `SubmissionQueue` and `MediaIntake` are actors on top of them. `AppleSpeechTranscriber` lives in the app rather than Core, because
-  `AVAudioSession` doesn't exist on macOS, where Core's tests run.
+  `AVAudioSession` doesn't exist on macOS, where Core's tests run. `AppleCamera` does too, for the same reason.
 - **`AppEnvironment`** bundles the services. `BufferSnapApp` builds it once, as the composition root, and is the
   only place that picks which implementations run.
 - **Models** are plain `Sendable` values (`Capture`, `CaptureMedia`, `AppVersion`). `ProjectLinks` holds where the app's help and code
   live. `DictationPlacement` lists where Dictate an Idea can go and the steps to put it there, each with a sketch and
   the gesture it acts out, which the How to Add guide shows. `Appearance` is how the app looks (System, Light or
   Dark), with each choice's name and symbol for the account menu, and reads a stored choice back.
-- **Views** (`App/Views/`) only render. `RootView` shows the capture list, signed in or not, and it's the only screen.
+- **Views** (`App/Views/`) only render. `RootView` shows the capture list, signed in or not, or the camera while Snap an Idea has it open.
   Signing in is a row on the list. A screen feeds a stateless view (`CaptureListView`) plain values and closures, and
   `CaptureListScreen` owns its feature model. Conventions: [`App/CLAUDE.md`](../App/CLAUDE.md).
-- **The widget** (`Widget/`) is a WidgetKit extension: the "Dictate an Idea" control and the "Dictate an Idea" widget.
-  Both run `DictateIdeaIntent` (`Shared/`, compiled into both the app and the widget), which dictates without opening
-  the app, and the extension draws its Live Activity. Conventions: [`Widget/CLAUDE.md`](../Widget/CLAUDE.md).
+- **The widget** (`Widget/`) is a WidgetKit extension: the "Dictate an Idea" control and widget, and the "Snap an
+  Idea" control. The first two run `DictateIdeaIntent` (`Shared/`, compiled into both the app and the widget), which
+  dictates without opening the app, and the extension draws its Live Activity. The last runs `SnapIdeaIntent`, which
+  opens the app on its camera. Conventions: [`Widget/CLAUDE.md`](../Widget/CLAUDE.md).
 
 Why: [`5-spm-core.md`](decisions/5-spm-core.md), [`5-core-ui-import-lint.md`](decisions/5-core-ui-import-lint.md).
 
@@ -37,10 +40,11 @@ Arrows point from a layer to what it uses.
 ```mermaid
 flowchart TD
     subgraph shells["UI shells (SwiftUI)"]
-        App["App: BufferSnapApp → RootView<br/>(CaptureListScreen, BatchingSettingsScreen)"]
-        Widget["Widget: DictateWidget, DictateIdeaControl"]
-        Intent["Shared: DictateIdeaIntent"]
+        App["App: BufferSnapApp → RootView<br/>(CaptureListScreen, BatchingSettingsScreen, SnapIdeaScreen)"]
+        Widget["Widget: DictateWidget, DictateIdeaControl, SnapIdeaControl"]
+        Intent["Shared: DictateIdeaIntent, SnapIdeaIntent"]
         AppleSpeech["App: AppleSpeechTranscriber"]
+        AppleCamera["App: AppleCamera"]
     end
 
     subgraph core["BufferSnapCore (no UI imports)"]
@@ -48,6 +52,7 @@ flowchart TD
         subgraph features["Features"]
             AppModel["AppModel"]
             Session["HandsFreeDictationSession"]
+            SnapIdea["SnapIdeaModel → SnapIdeaSession"]
             CaptureListModel["CaptureListModel"]
             Thumbnails["ThumbnailLoader"]
             BatchingSettings["BatchingSettingsModel"]
@@ -67,11 +72,13 @@ flowchart TD
             Uploader["MediaUploader"]
             Transport["UploadTransport"]
             Preparer["MediaPreparer"]
+            Camera["Camera"]
         end
         Queue["SubmissionQueue (planner, back-off)"]
         Intake["MediaIntake"]
         subgraph impls["Implementations"]
             InMemory["InMemoryCaptureStore"]
+            MockCamera["MockCamera"]
             MockAuth["MockAuthService"]
             MockSpeech["MockSpeechTranscriber"]
             FileStore["JSONFileCaptureStore"]
@@ -106,6 +113,8 @@ flowchart TD
     AppModel -->|permission only| SpeechTranscriber
     Session --> CaptureStore
     Session --> SpeechTranscriber
+    SnapIdea --> Camera
+    SnapIdea --> MediaInbox
     CaptureListModel --> CaptureStore
     CaptureListModel --> Queue
     Thumbnails -->|"a row at a time"| MediaStore
@@ -149,6 +158,8 @@ flowchart TD
     App -->|"SystemWebAuthenticator (needs a window)"| OAuth
     MockSpeech -->|implements| SpeechTranscriber
     AppleSpeech -->|implements| SpeechTranscriber
+    MockCamera -->|implements| Camera
+    AppleCamera -->|implements| Camera
     services --> Capture
 ```
 
@@ -441,8 +452,8 @@ on screen, and keeps only the last 120:
 ### The inbox
 
 The share extension and the camera never touch the captures. Each share or camera session is a folder in `MediaInbox/` in
-the App Group container, and `MediaIntake`, in the app's process, makes captures of it. Nothing writes there yet: the
-extension is #164 and the camera #165.
+the App Group container, and `MediaIntake`, in the app's process, makes captures of it. The camera writes there, and the share
+extension will (#164).
 
 ```mermaid
 sequenceDiagram
@@ -496,6 +507,36 @@ An export that iOS stops throws `interrupted` instead, and the capture stays pen
 [`160-always-remove-location.md`](decisions/160-always-remove-location.md),
 [`160-hundred-megabytes-per-video.md`](decisions/160-hundred-megabytes-per-video.md).
 
+### The camera
+
+```mermaid
+sequenceDiagram
+    participant Control as Snap an Idea control
+    participant Intent as SnapIdeaIntent (in the app's process)
+    participant Model as SnapIdeaModel
+    participant Session as SnapIdeaSession
+    participant Camera as AppleCamera
+    participant Inbox as MediaInboxWriter
+    Control->>Intent: Press
+    Intent->>Model: open(), before the app is on screen
+    Model->>Session: A new one, so RootView shows the camera
+    Session->>Camera: permission, start()
+    loop Each picture
+        Session->>Camera: takePicture(flash:)
+        Camera-->>Session: HEIC, without a location
+        Session->>Inbox: add(), then its thumbnail shows in the strip
+    end
+    Note over Model,Session: Done, or the app goes to the background
+    Model->>Session: Wait for the picture under way
+    Session->>Inbox: complete(at:)
+    Model->>Camera: stop()
+    Model->>Model: onSaved: take in the inbox, then send or schedule, as after a dictation
+```
+
+`SnapIdeaModel` keeps the process awake from the end of a session until what it saved is on its way. Every way a session
+can end, and what becomes of its pictures: [`165-camera-session.md`](decisions/165-camera-session.md). Why the app opens
+for this: [`165-camera-from-the-control.md`](decisions/165-camera-from-the-control.md).
+
 ## Dictating without opening the app
 
 ```mermaid
@@ -528,7 +569,7 @@ The `audio` background mode keeps the app running while it listens, and a backgr
 from the stop until the outcome is gone and the capture is on its way. Why:
 [`58-dictate-outside-app.md`](decisions/58-dictate-outside-app.md).
 
-The microphone and speech recognition can only be asked for with the app on screen, so `askForPermissionIfNeeded()` asks when the app opens, until both are decided.
+The microphone and speech recognition can only be asked for with the app on screen, so `askForPermissionIfNeeded()` asks when the app opens on the list, until both are decided. It doesn't over the camera, which asks for its own permission.
 
 When only the app can say what went wrong, `press()` returns `.needsTheApp` with a reason: `.liveActivitiesOff` when
 there was no Live Activity to show the press on ([`69-no-live-activity-no-mic.md`](decisions/69-no-live-activity-no-mic.md)),

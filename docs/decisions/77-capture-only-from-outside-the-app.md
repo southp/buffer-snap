@@ -1,7 +1,8 @@
 ---
 date: 2026-11-09
 issue: 77
-status: accepted
+status: superseded
+superseded_by: 165-camera-from-the-control.md
 ---
 
 # Capture only from outside the app, and the list is the only screen
