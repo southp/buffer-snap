@@ -8,10 +8,10 @@ SwiftUI shells over it.
   they hold the state and the actions on it. Dictating outside the app, the only way to capture, is
   `HandsFreeDictation`, a pure state machine, run by `HandsFreeDictationSession`.
 - **Services** are `Sendable` protocols with `async throws` methods (`CaptureStore`, `AuthService`,
-  `SpeechTranscriber`, `BufferClient`, `ConnectivityMonitor`, `BatchWindowSetting`, `MediaStore`). Each one starts with a mock or
+  `SpeechTranscriber`, `BufferClient`, `ConnectivityMonitor`, `BatchWindowSetting`, `MediaStore`, `MediaInbox`). Each one starts with a mock or
   in-memory implementation, and a real one replaces it later without touching the models. `JSONFileCaptureStore`,
-  `OAuthAuthService`, `GraphQLBufferClient`, `NetworkPathConnectivityMonitor` and `FileMediaStore` are the real ones so far.
-  `SubmissionQueue` is an actor on top of them. `AppleSpeechTranscriber` lives in the app rather than Core, because
+  `OAuthAuthService`, `GraphQLBufferClient`, `NetworkPathConnectivityMonitor`, `FileMediaStore` and `FileMediaInbox` are the real ones so far.
+  `SubmissionQueue` and `MediaIntake` are actors on top of them. `AppleSpeechTranscriber` lives in the app rather than Core, because
   `AVAudioSession` doesn't exist on macOS, where Core's tests run.
 - **`AppEnvironment`** bundles the services. `BufferSnapApp` builds it once, as the composition root, and is the
   only place that picks which implementations run.
@@ -60,8 +60,10 @@ flowchart TD
             AvatarStore["AvatarImageStore"]
             AvatarDownloader["AvatarDownloader"]
             MediaStore["MediaStore"]
+            MediaInbox["MediaInbox"]
         end
         Queue["SubmissionQueue (planner, back-off)"]
+        Intake["MediaIntake"]
         subgraph impls["Implementations"]
             InMemory["InMemoryCaptureStore"]
             MockAuth["MockAuthService"]
@@ -70,6 +72,7 @@ flowchart TD
             Capped["CappedCaptureStore (wraps a store)"]
             Cleaning["MediaCleaningCaptureStore (wraps a store)"]
             MediaImpls["FileMediaStore, InMemoryMediaStore"]
+            InboxImpls["FileMediaInbox, InMemoryMediaInbox"]
             OAuth["OAuthAuthService → KeychainSessionStore"]
             GraphQL["GraphQLBufferClient, MockBufferClient"]
             Path["NetworkPathConnectivityMonitor, MockConnectivityMonitor"]
@@ -110,6 +113,12 @@ flowchart TD
     Cleaning -->|implements| CaptureStore
     Cleaning -->|"deletes files no capture needs"| MediaStore
     MediaImpls -->|implements| MediaStore
+    InboxImpls -->|implements| MediaInbox
+    Env --> Intake
+    Queue -->|"before each pass"| Intake
+    Intake --> MediaInbox
+    Intake --> MediaStore
+    Intake --> Cleaning
     MockAuth -->|implements| AuthService
     OAuth -->|implements| AuthService
     GraphQL -->|implements| BufferClient
@@ -225,6 +234,7 @@ flowchart LR
         Timer["Back-off or rate limit ends, or a batch's window"]
     end
     subgraph queue["SubmissionQueue: one pass at a time"]
+        TakeIn["Take in the inbox"]
         Read["Read pending captures"]
         Planner["What: SubmissionPlanner.plan"]
         Close["Close the batch: store its batchID"]
@@ -232,7 +242,7 @@ flowchart LR
         Read --> Planner -->|"send"| Close --> Send
         Send -->|next| Read
     end
-    when --> Read
+    when --> TakeIn --> Read
     Send -->|"Submitted or Failed"| Store[("CaptureStore")]
     Send -.->|"capturesChanged"| List["CaptureListModel"]
     Send -.->|"sessionLost"| Check["AppModel.checkSession()"]
@@ -289,11 +299,11 @@ captures among real ones in `captures-v2.json`, and the app deletes just those a
 
 A capture made by a camera session or a share has `media`: a list of `CaptureMedia`, each naming one file in the
 `MediaStore`. `FileMediaStore` keeps the files in the app's own Application Support, each with a small thumbnail that has
-none of the file's metadata. Nothing in the app creates one yet: the inbox for the share sheet and the camera is #171.
+none of the file's metadata. They come through the inbox below.
 
 ```mermaid
 flowchart LR
-    Source["A picture or video"] -->|"MediaStore.add(copying:)"| Files[("CaptureMedia/<br/>file + thumbnail")]
+    Source["A file in the inbox"] -->|"MediaStore.add(copying:)"| Files[("CaptureMedia/<br/>file + thumbnail")]
     Files -->|"CaptureMedia"| Save["captureStore.add(_:)"]
     Save -->|"claim(_:)"| Files
     Change["Delete, Clear Submitted,<br/>sent, launch"] --> CleanUp["MediaCleaningCaptureStore.cleanUp()"]
@@ -304,6 +314,40 @@ There's one clean-up. `AppEnvironment` puts `MediaCleaningCaptureStore` in front
 every send goes through it. An unsent capture keeps its files and thumbnails, and a sent one only its thumbnails. A file
 whose capture is still to be saved is out of its reach, and if the captures can't be read, it deletes nothing:
 [`159-media-files.md`](decisions/159-media-files.md).
+
+### The inbox
+
+The share extension and the camera never touch the captures. Each share or camera session is a folder in `MediaInbox/` in
+the App Group container, and `MediaIntake`, in the app's process, makes captures of it. Nothing writes there yet: the
+extension is #164 and the camera #165.
+
+```mermaid
+sequenceDiagram
+    participant Writer as MediaInboxWriter (extension or camera)
+    participant Inbox as MediaInbox/ID/
+    participant Intake as MediaIntake (app)
+    participant Media as MediaStore
+    participant Store as captureStore
+    Writer->>Inbox: start(): entry.json
+    loop Each file
+        Writer->>Inbox: add(): 1.jpg.partial, renamed to 1.jpg once whole
+    end
+    Writer->>Inbox: complete(at:): entry.json
+    Intake->>Inbox: closeReady(): rename to ID.closed, then list the files
+    Intake->>Media: add(copying:) each file
+    Intake->>Store: add(_:) one capture per 10 files, in one write
+    Intake->>Inbox: remove(): rename to ID.done, then delete
+```
+
+A crash at any step leaves either the folder or the captures, and the captures' IDs come from the folder's, so the next
+try makes exactly what's missing. A folder that was never completed is taken in with the whole files it has: a camera
+session's once the app has been relaunched, and a share's after an hour. Why, and what each step prevents:
+[`171-media-inbox.md`](decisions/171-media-inbox.md). More files than one idea holds become several captures:
+[`171-split-a-big-share.md`](decisions/171-split-a-big-share.md).
+
+`AppEnvironment.takeInMedia()` runs when the app comes to the foreground and on a background refresh. The queue takes in
+the inbox too, before each pass and before it holds captures for a sign-in, so a dictation that wakes the app brings along
+a picture shared just before it.
 
 ## Dictating without opening the app
 

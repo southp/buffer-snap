@@ -10,7 +10,10 @@ extension SubmissionQueue {
     ///
     /// What's open closes first, in its own write, so a held batch stays together and nothing saved later can join it.
     /// A crash between the two writes leaves it closed and pending, and the next sign-in holds it again.
+    ///
+    /// What's in the inbox comes first: taken in later, it would be pending, and go to whoever signs in.
     public func holdPendingCaptures() async throws {
+        await takeInWaitingMedia()
         let pending = try await store.pendingCaptures()
         guard !pending.isEmpty else {
             return

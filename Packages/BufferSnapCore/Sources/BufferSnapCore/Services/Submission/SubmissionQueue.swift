@@ -36,6 +36,7 @@ public actor SubmissionQueue {
     let clock: any SubmissionClock
     private let backoff: SubmissionBackoff
     private let jitter: @Sendable () -> TimeInterval
+    let takeInMedia: @Sendable () async -> Bool
 
     private var drainTask: Task<Void, Never>?
     private var isRunRequested = false
@@ -57,6 +58,7 @@ public actor SubmissionQueue {
     private var organizationID: String?
     private var tokenRejections = 0
 
+    /// `takeInMedia` adds what's waiting in the inbox to `store`, and says whether there was any.
     public init(
         store: any CaptureStore,
         auth: any AuthService,
@@ -65,7 +67,8 @@ public actor SubmissionQueue {
         clock: any SubmissionClock = SystemSubmissionClock(),
         backoff: SubmissionBackoff = SubmissionBackoff(),
         // The guide's "little jitter": clients waiting out the same limit shouldn't all come back at the same instant.
-        jitter: @escaping @Sendable () -> TimeInterval = { .random(in: 0...5) }
+        jitter: @escaping @Sendable () -> TimeInterval = { .random(in: 0...5) },
+        takeInMedia: @escaping @Sendable () async -> Bool = { false }
     ) {
         self.store = store
         self.auth = auth
@@ -74,6 +77,7 @@ public actor SubmissionQueue {
         self.clock = clock
         self.backoff = backoff
         self.jitter = jitter
+        self.takeInMedia = takeInMedia
     }
 
     /// Sends what's pending, unless Buffer has asked to wait. A back-off doesn't stop this: only a rate limit does.
@@ -163,11 +167,13 @@ public actor SubmissionQueue {
     private func drain() async {
         organizationID = nil
         tokenRejections = 0
+        await takeInWaitingMedia()
         var step = Step.keepGoing
         while step == .keepGoing {
             step = await sendNextHandlingFailures()
             if step.isDoneForNow, isRunRequested {
                 isRunRequested = false
+                await takeInWaitingMedia()
                 step = .keepGoing
             }
         }
