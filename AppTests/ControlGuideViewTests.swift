@@ -4,11 +4,11 @@ import Testing
 
 @testable import BufferSnap
 
-/// The How to Add guide, one place picked per test, rendered full-screen to
+/// The guide's page about a control, one place picked per test, rendered full-screen to
 /// AppTests/__Snapshots__/ControlGuideViewTests/: light, dark, and at xxxLarge, where the steps grow and the
 /// picker's names wrap.
 ///
-/// Wrapped in a `NavigationStack`, as `ControlGuideScreen` shows it, so Done renders. The sketches are still, as
+/// Wrapped in a `NavigationStack`, as `CaptureGuideScreen` shows it, so Done renders. The sketches are still, as
 /// with Reduce Motion on: a moving sketch would make each PNG depend on when it was taken
 /// (`docs/decisions/109-snapshots-draw-the-still.md`).
 @MainActor
@@ -30,6 +30,14 @@ struct ControlGuideViewTests {
         assertGuide(showing: .homeScreen, named: "homeScreen")
     }
 
+    /// Snap an Idea has the same steps with its own name and symbol, and no Home Screen to pick.
+    @Test func snapAnIdea() {
+        let page = guide(.lockScreen, for: .snapAnIdea)
+        assertScreenSnapshot(of: page, named: "snapAnIdea")
+        assertScreenSnapshot(of: page, named: "snapAnIdea-dark", appearance: .dark)
+        assertScreenSnapshot(of: guide(.controlCenter, for: .snapAnIdea), named: "snapAnIdea-controlCenter")
+    }
+
     private func assertGuide(
         showing placement: ControlPlacement,
         named name: String,
@@ -46,10 +54,10 @@ struct ControlGuideViewTests {
             testName: testName, line: line)
     }
 
-    private func guide(_ placement: ControlPlacement) -> some View {
+    private func guide(_ placement: ControlPlacement, for control: CaptureControl = .dictateAnIdea) -> some View {
         NavigationStack {
             ControlGuideView(
-                control: .dictateAnIdea, placement: placement, animatesSketches: false, onChoose: { _ in }, onDone: {})
+                control: control, placement: placement, animatesSketches: false, onChoose: { _ in }, onDone: {})
         }
         .tint(Theme.ink)
     }

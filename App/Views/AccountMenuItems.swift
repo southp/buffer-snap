@@ -3,8 +3,8 @@ import SwiftUI
 
 /// What the toolbar's `person` chip menu holds, one section per group, top to bottom:
 /// 1. The account header: the name and email of who's signed in, not tappable. Only once Buffer has said who it is.
-/// 2. Settings and guides: Batching, then Appearance, a submenu that checks System, Light or Dark, then How to Add
-///    Dictate an Idea, which opens the guide.
+/// 2. Settings and guides: Batching, then Appearance, a submenu that checks System, Light or Dark, then How to
+///    Capture, which opens the guide to saying it, snapping it and sharing it.
 /// 3. Help: Report a Problem, which opens the support page's report section, and Source Code on GitHub.
 /// 4. Sign Out, only while someone is signed in. In a menu, so one stray tap can't sign anyone out: coming back
 ///    takes a full sign-in.
@@ -28,8 +28,8 @@ struct AccountMenuItems: View {
     let appearance: Appearance
     /// Called when the user chooses an appearance.
     let onChooseAppearance: (Appearance) -> Void
-    /// Called when the user asks how to add Dictate an Idea.
-    let onShowAddDictationGuide: () -> Void
+    /// Called when the user asks how to capture.
+    let onShowCaptureGuide: () -> Void
     /// Called when the user signs out.
     let onSignOut: () -> Void
 
@@ -54,7 +54,7 @@ struct AccountMenuItems: View {
                 Label("Appearance", systemImage: "circle.lefthalf.filled")
             }
             .pickerStyle(.menu)
-            Button("How to Add Dictate an Idea", systemImage: "questionmark.circle", action: onShowAddDictationGuide)
+            Button("How to Capture", systemImage: "questionmark.circle", action: onShowCaptureGuide)
         }
         Section {
             Link(destination: reportProblemURL) {

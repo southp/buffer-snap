@@ -9,7 +9,7 @@ struct CaptureListScreen: View {
     @State private var model: CaptureListModel
     @State private var thumbnails: ThumbnailLoader
     @State private var isShowingBatchingSettings = false
-    @State private var isShowingAddDictationGuide = false
+    @State private var isShowingCaptureGuide = false
     /// The account menu's appearance choice. `BufferSnapApp` reads the same key and applies it to the window.
     @AppStorage(Appearance.storageKey) private var storedAppearance: String?
     @Environment(\.scenePhase) private var scenePhase
@@ -107,8 +107,8 @@ struct CaptureListScreen: View {
                 onChooseAppearance: { appearance in
                     storedAppearance = appearance.rawValue
                 },
-                onShowAddDictationGuide: {
-                    isShowingAddDictationGuide = true
+                onShowCaptureGuide: {
+                    isShowingCaptureGuide = true
                 },
                 appVersion: appVersion,
                 reportProblemURL: ProjectLinks.reportProblem,
@@ -126,8 +126,8 @@ struct CaptureListScreen: View {
         .navigationDestination(isPresented: $isShowingBatchingSettings) {
             BatchingSettingsScreen(setting: batchWindow, submissions: submissions)
         }
-        .sheet(isPresented: $isShowingAddDictationGuide) {
-            ControlGuideScreen(control: .dictateAnIdea)
+        .sheet(isPresented: $isShowingCaptureGuide) {
+            CaptureGuideScreen(batchWindow: batchWindow.window)
         }
         .task {
             await model.loadAndFollowChanges()

@@ -1,9 +1,9 @@
 import BufferSnapCore
 import SwiftUI
 
-/// How to put Dictate an Idea somewhere one press dictates: a picker of the places (`ControlPlacement`), then that
-/// place's numbered steps, each with a sketch that acts out its gesture. iOS has no API that adds it for an app, so
-/// this shows how (`docs/decisions/98-show-how-to-add-the-control.md`).
+/// The guide's page about a control: how to put it somewhere one press captures. A picker of its places
+/// (`ControlPlacement`), then that place's numbered steps, each with a sketch that acts out its gesture. iOS has no API
+/// that adds it for an app, so this shows how (`docs/decisions/98-show-how-to-add-the-control.md`).
 ///
 /// Stateless: `ControlGuideScreen` holds which place is picked, and whether the sketches move.
 struct ControlGuideView: View {
@@ -21,8 +21,8 @@ struct ControlGuideView: View {
     var body: some View {
         List {
             Section {
-                ScreenTitle("Add Dictate an Idea")
-                GuideIntro(text: Text("Put it where one press starts dictating, without opening BufSnap."))
+                ScreenTitle(control.name)
+                GuideIntro(text: Text(control.introduction))
                 PlacementPicker(placements: control.placements, selection: placement, onChoose: onChoose)
                     .guideRow(top: 0, bottom: 4, horizontal: Theme.cardMargin)
             }
@@ -35,7 +35,7 @@ struct ControlGuideView: View {
                 }
             }
         }
-        .paperInkScreen(title: "Add Dictate an Idea")
+        .paperInkScreen(title: control.name)
         .toolbar {
             ChipToolbarItem(placement: .topBarTrailing) {
                 Button("Done", action: onDone)
@@ -45,25 +45,24 @@ struct ControlGuideView: View {
     }
 }
 
-/// The guide's container: holds which place is picked, starting with Control Center, keeps the sketches still with
-/// Reduce Motion on, and closes the sheet.
+/// The page's container: holds which place is picked, starting with Control Center, and keeps the sketches still with
+/// Reduce Motion on.
 struct ControlGuideScreen: View {
     let control: CaptureControl
-    @State private var placement = ControlPlacement.allCases[0]
+    /// Called when the user is done with the guide.
+    let onDone: () -> Void
+
+    @State private var placement = ControlPlacement.controlCenter
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            ControlGuideView(
-                control: control,
-                placement: placement,
-                animatesSketches: !reduceMotion,
-                onChoose: { placement = $0 },
-                onDone: { dismiss() }
-            )
-        }
-        .tint(Theme.ink)
+        ControlGuideView(
+            control: control,
+            placement: placement,
+            animatesSketches: !reduceMotion,
+            onChoose: { placement = $0 },
+            onDone: onDone
+        )
     }
 }
 

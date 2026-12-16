@@ -18,6 +18,8 @@ What each version of BufSnap brought, newest first, and what's next. Every versi
     ([#164](https://github.com/southp/buffer-snap/issues/164)).
   - Take pictures with a "Snap an Idea" control ([#165](https://github.com/southp/buffer-snap/issues/165)).
   - Pictures and a dictation captured close together become one idea.
+  - A guide to all three ways to capture, in place of the one to adding Dictate an Idea
+    ([#166](https://github.com/southp/buffer-snap/issues/166)).
 - The [open issues](https://github.com/southp/buffer-snap/issues).
 
 ## 1.1.1, Smoother

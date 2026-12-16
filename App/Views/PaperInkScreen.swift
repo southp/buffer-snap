@@ -4,7 +4,7 @@ extension View {
     /// A Paper & Ink screen: paper behind the list, ink controls, and the title drawn by `ScreenTitle` in the list
     /// rather than by the navigation bar, which can't set it in Caveat and still grow it with Dynamic Type. The title
     /// stays set, for the back button and VoiceOver.
-    func paperInkScreen(title: LocalizedStringKey) -> some View {
+    func paperInkScreen(title: LocalizedStringResource) -> some View {
         self
             .listStyle(.grouped)
             .listSectionSpacing(14)
@@ -12,7 +12,7 @@ extension View {
             // A grouped list leaves room above its first section, which would push the title away from the toolbar.
             .contentMargins(.top, 0, for: .scrollContent)
             .paperBackground()
-            .navigationTitle(title)
+            .navigationTitle(Text(title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(removing: .title)
             .toolbarBackground(Theme.paper, for: .navigationBar)
@@ -21,9 +21,9 @@ extension View {
 
 /// A screen's title, in Caveat, as the first row of its list.
 struct ScreenTitle: View {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
 
-    init(_ title: LocalizedStringKey) {
+    init(_ title: LocalizedStringResource) {
         self.title = title
     }
 

@@ -13,6 +13,19 @@ public enum BatchWindow {
     public static let off: TimeInterval = 0
     public static let standard: TimeInterval = 5 * 60
     public static let options: [TimeInterval] = [off, 1 * 60, 2 * 60, standard, 10 * 60, 15 * 60]
+
+    /// What `window` does to captures made close together, for the guide. It names the time that's set, in `locale`,
+    /// and promises nothing while batching is off.
+    public static func explanation(of window: TimeInterval, locale: Locale) -> LocalizedStringResource {
+        guard window > off else {
+            return """
+                Batching is off, so each capture becomes its own idea. Turn it on in the account menu to combine \
+                pictures and words.
+                """
+        }
+        let time = Duration.seconds(window).formatted(.units(allowed: [.minutes], width: .wide).locale(locale))
+        return "Pictures and words captured within \(time) of each other become one idea."
+    }
 }
 
 /// A `BatchWindowSetting` that lasts as long as it does, for tests and previews.
