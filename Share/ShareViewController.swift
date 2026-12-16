@@ -44,12 +44,18 @@ final class ShareViewController: UIViewController {
         label.text = "Saved \(saved) of \(providers.count)"
         try? await Task.sleep(for: .seconds(1))
         // Last, so it has as little time as possible to finish while this extension still runs.
-        if SpikeOption.alsoTransfersLater {
+        if SpikeOption.alsoTransfersLater.isOn {
             SpikeWakeTransfer(.later, shared: start).start()
         }
         SpikeWakeTransfer(.now, shared: start).start()
         SpikeLog.write("share: closing")
         extensionContext?.completeRequest(returningItems: nil)
+        if SpikeOption.extensionQuits.isOn {
+            // Long enough for the sheet to close, so the app sharing the picture doesn't see a crash.
+            try? await Task.sleep(for: .milliseconds(500))
+            SpikeLog.write("share: quitting itself")
+            exit(0)
+        }
     }
 
     private func copy(_ provider: NSItemProvider, index: Int, to folder: URL) async -> Bool {

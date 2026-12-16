@@ -35,6 +35,7 @@ struct SpikeScreen: View {
                     Toggle("Also send the 95 MB video when iOS wakes the app", isOn: $model.sendsVideoOnWake)
                     Toggle("E. The app asks to be woken too", isOn: $model.keepsStandingRequest)
                     Toggle("F. Also a transfer 5 minutes after a share", isOn: $model.alsoTransfersLater)
+                    Toggle("G. The extension quits itself", isOn: $model.extensionQuits)
                 }
                 Section("App") {
                     Button("Quit the app (not a force-quit)") {

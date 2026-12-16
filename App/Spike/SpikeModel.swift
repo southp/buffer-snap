@@ -27,9 +27,14 @@ final class SpikeModel {
         }
     }
     /// Has the extension also start a transfer for the end of the window.
-    var alsoTransfersLater = SpikeOption.alsoTransfersLater {
+    var alsoTransfersLater = SpikeOption.alsoTransfersLater.isOn {
         didSet {
-            SpikeOption.alsoTransfersLater = alsoTransfersLater
+            SpikeOption.alsoTransfersLater.set(alsoTransfersLater)
+        }
+    }
+    var extensionQuits = SpikeOption.extensionQuits.isOn {
+        didSet {
+            SpikeOption.extensionQuits.set(extensionQuits)
         }
     }
     /// What to start once the app has left the screen.

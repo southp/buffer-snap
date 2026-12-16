@@ -130,25 +130,28 @@ final class SpikeWakeTransfer: NSObject, URLSessionDownloadDelegate {
 }
 
 /// Choices made in the app that the extension has to know, as empty files in the App Group.
-enum SpikeOption {
-    static var alsoTransfersLater: Bool {
-        get {
-            laterFlag.map { FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) } ?? false
+enum SpikeOption: String {
+    case alsoTransfersLater = "also-later"
+    /// iOS only starts the app if the extension is gone, and it may keep one in memory after it closes.
+    case extensionQuits = "extension-quits"
+
+    var isOn: Bool {
+        flag.map { FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) } ?? false
+    }
+
+    func set(_ isOn: Bool) {
+        guard let flag else {
+            return
         }
-        set {
-            guard let laterFlag else {
-                return
-            }
-            if newValue {
-                try? Data().write(to: laterFlag)
-            } else {
-                try? FileManager.default.removeItem(at: laterFlag)
-            }
+        if isOn {
+            try? Data().write(to: flag)
+        } else {
+            try? FileManager.default.removeItem(at: flag)
         }
     }
 
-    private static var laterFlag: URL? {
-        SpikeFolder.root?.appending(path: "also-later")
+    private var flag: URL? {
+        SpikeFolder.root?.appending(path: rawValue)
     }
 }
 
