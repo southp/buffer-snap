@@ -42,6 +42,8 @@ struct SketchGestureTouch<Revealed: View>: View {
             CGSize(width: 0, height: 24)
         case .swipeLeft:
             CGSize(width: -22, height: 0)
+        case .dragUp:
+            CGSize(width: 0, height: -32)
         case .tap, .touchAndHold:
             .zero
         }
@@ -108,7 +110,7 @@ enum TouchKeyframes {
         }
     }
 
-    /// A tap presses the dot and lets go; a touch and hold presses it until it lifts.
+    /// A tap presses the dot and lets go; a touch and hold and a drag press it until it lifts.
     @KeyframeTrackContentBuilder<CGFloat>
     private static func scale(_ gesture: GuideStep.Gesture) -> some KeyframeTrackContent<CGFloat> {
         CubicKeyframe(1, duration: 0.3)
@@ -118,7 +120,7 @@ enum TouchKeyframes {
             CubicKeyframe(0.8, duration: 0.15)
             CubicKeyframe(1, duration: 0.2)
             LinearKeyframe(1, duration: 1.45)
-        case .touchAndHold:
+        case .touchAndHold, .dragUp:
             LinearKeyframe(1, duration: 0.2)
             CubicKeyframe(0.85, duration: 0.15)
             LinearKeyframe(0.85, duration: 1.35)
@@ -141,7 +143,7 @@ enum TouchKeyframes {
             LinearKeyframe(TouchPose.lifted.ringScale, duration: 0.5)
             CubicKeyframe(1, duration: 1)
             LinearKeyframe(1, duration: 0.8)
-        case .swipeDown, .swipeLeft:
+        case .swipeDown, .swipeLeft, .dragUp:
             LinearKeyframe(TouchPose.lifted.ringScale, duration: 2.3)
         }
         LinearKeyframe(TouchPose.lifted.ringScale, duration: 0.5)
@@ -160,12 +162,12 @@ enum TouchKeyframes {
             CubicKeyframe(0.6, duration: 1)
             LinearKeyframe(0.6, duration: 0.8)
             LinearKeyframe(0, duration: 0.5)
-        case .swipeDown, .swipeLeft:
+        case .swipeDown, .swipeLeft, .dragUp:
             LinearKeyframe(0, duration: 2.8)
         }
     }
 
-    /// A swipe moves the touch, then takes it back once it's lifted and unseen.
+    /// A swipe moves the touch, then takes it back once it's lifted and unseen. A drag does too, once it has pressed.
     @KeyframeTrackContentBuilder<CGFloat>
     private static func travel(_ gesture: GuideStep.Gesture) -> some KeyframeTrackContent<CGFloat> {
         switch gesture {
@@ -173,6 +175,11 @@ enum TouchKeyframes {
             LinearKeyframe(0, duration: 0.5)
             CubicKeyframe(1, duration: 0.8)
             LinearKeyframe(1, duration: 1)
+            LinearKeyframe(0, duration: 0.5)
+        case .dragUp:
+            LinearKeyframe(0, duration: 0.7)
+            CubicKeyframe(1, duration: 1.1)
+            LinearKeyframe(1, duration: 0.5)
             LinearKeyframe(0, duration: 0.5)
         case .tap, .touchAndHold:
             LinearKeyframe(0, duration: 2.8)

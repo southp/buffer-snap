@@ -127,6 +127,43 @@ struct GuideStepSketch: View {
                 SketchPill(width: 36, fill: Theme.tomato).position(x: 25, y: 66)
                 touch(x: 37, y: 70)
             }
+        case .tapShare:
+            SketchPhone {
+                SketchTiles(rows: 3, top: 14, columns: 3, size: 11, spacing: 3)
+                SketchRoundButton(systemName: "square.and.arrow.up", diameter: 18).position(x: 14, y: 67)
+                touch(x: 22, y: 60)
+            }
+        case .shareToBufSnap:
+            SketchPhone {
+                SketchShareSheet(apps: [.bufSnap, .other, .other])
+                touch(x: 18, y: 61)
+            }
+        case .swipeToMore:
+            SketchPhone {
+                SketchShareSheet(apps: [.other, .other, .more])
+                SketchArrow(systemName: "arrow.left").position(x: 20, y: 70)
+                // As in `swipeToControls`, the still has only the arrow.
+                if isAnimated {
+                    touch(x: 40, y: 56)
+                }
+            }
+        case .editTheApps:
+            SketchPhone {
+                SketchListRows(top: 38, highlighted: nil).opacity(0.35)
+                SketchPill(width: 20, height: 11).position(x: 36, y: 18)
+                touch(x: 41, y: 23)
+            }
+        case .addBufSnapToTheFavorites:
+            SketchPhone {
+                SketchListRows(top: 22, highlighted: 1, showsAppIcon: true, editing: .add)
+                touch(x: 13, y: 43)
+            }
+        case .dragBufSnapToTheTop:
+            SketchPhone {
+                SketchListRows(top: 22, highlighted: 2, showsAppIcon: true, editing: .move)
+                SketchArrow(systemName: "arrow.up").position(x: 25, y: 70)
+                touch(x: 41, y: 54)
+            }
         }
     }
 

@@ -22,20 +22,12 @@ struct ControlGuideView: View {
         List {
             Section {
                 ScreenTitle("Add Dictate an Idea")
-                Text("Put it where one press starts dictating, without opening BufSnap.")
-                    .font(.inter(.body))
-                    .foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .plainRow(top: 2, bottom: 12)
+                GuideIntro(text: Text("Put it where one press starts dictating, without opening BufSnap."))
                 PlacementPicker(placements: control.placements, selection: placement, onChoose: onChoose)
-                    .plainRow(top: 0, bottom: 4, horizontal: Theme.cardMargin)
+                    .guideRow(top: 0, bottom: 4, horizontal: Theme.cardMargin)
             }
             Section {
-                let steps = placement.steps(for: control)
-                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                    GuideStepRow(number: index + 1, step: step, isAnimated: animatesSketches)
-                        .cardRow(CardPart(index: index, count: steps.count))
-                }
+                GuideStepRows(steps: placement.steps(for: control), animatesSketches: animatesSketches)
             } header: {
                 if let requirement = placement.requirement {
                     Pill(text: Text(requirement), fill: Theme.sun)
@@ -150,41 +142,5 @@ private struct PlacementPicker: View {
         case .homeScreen:
             "apps.iphone"
         }
-    }
-}
-
-/// One step: its sketch, with its number on the corner, and what to do. VoiceOver reads the number and the text.
-private struct GuideStepRow: View {
-    let number: Int
-    let step: GuideStep
-    let isAnimated: Bool
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            ZStack(alignment: .topLeading) {
-                GuideStepSketch(step: step, isAnimated: isAnimated)
-                    .padding([.top, .leading], 8)
-                Badge(diameter: 26) {
-                    Text(number, format: .number)
-                        .font(.inter(.footnote, weight: .heavy))
-                }
-            }
-            Text(step.text)
-                .font(.inter(.body))
-                .foregroundStyle(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-extension View {
-    /// A row of the guide drawn straight on the paper, lined up with the title.
-    fileprivate func plainRow(top: CGFloat, bottom: CGFloat, horizontal: CGFloat = Theme.cardMargin + 4) -> some View {
-        self
-            .listRowInsets(EdgeInsets(top: top, leading: horizontal, bottom: bottom, trailing: horizontal))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
     }
 }
