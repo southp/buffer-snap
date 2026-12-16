@@ -12,6 +12,7 @@ struct RootView: View {
         NavigationStack {
             CaptureListScreen(
                 store: environment.captureStore,
+                mediaStore: environment.mediaStore,
                 submissions: environment.submissions,
                 batchWindow: environment.batchWindow,
                 signInPrompt: appModel.signInPrompt,

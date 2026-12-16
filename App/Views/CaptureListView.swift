@@ -17,6 +17,10 @@ struct CaptureListView: View {
     let isSyncing: Bool
     /// What the list couldn't do last, if anything.
     let problem: CaptureListModel.Problem?
+    /// What to draw for each picture or video right now.
+    let thumbnail: (CaptureMedia) -> ThumbnailLoader.Thumbnail
+    /// Called with a capture's pictures and videos when its row comes on screen, to load their thumbnails.
+    let onShowMedia: ([CaptureMedia]) async -> Void
     /// Called when the user asks to send everything that can go.
     let onSyncNow: () -> Void
     /// Called when the user deletes a capture.
@@ -103,7 +107,7 @@ struct CaptureListView: View {
                 Section {
                     let captures = batch.newestFirst
                     ForEach(Array(captures.enumerated()), id: \.element.id) { index, capture in
-                        CaptureRow(capture: capture, now: now)
+                        CaptureRow(capture: capture, now: now, thumbnail: thumbnail, onShowMedia: onShowMedia)
                             .cardRow(CardPart(index: index, count: captures.count))
                             .swipeActions {
                                 Button("Delete", systemImage: "trash", role: .destructive) {

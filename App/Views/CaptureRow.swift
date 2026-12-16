@@ -1,43 +1,97 @@
 import BufferSnapCore
 import SwiftUI
 
-/// One capture in the list: its kind's symbol, its text (or kind name), how long ago it was made, and its status.
+/// One capture in the list: its kind's symbol, its text (or what it holds), how long ago it was made, its status, and
+/// its pictures and videos.
 struct CaptureRow: View {
     let capture: Capture
     /// The moment "5 minutes ago" counts from. Passed in rather than read from the clock, so snapshots are stable.
     let now: Date
+    /// What to draw for each picture or video right now.
+    let thumbnail: (CaptureMedia) -> ThumbnailLoader.Thumbnail
+    /// Called with the capture's media when the row comes on screen.
+    let onShowMedia: ([CaptureMedia]) async -> Void
 
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: capture.kind.symbolName)
-                .font(.inter(.subheadline, weight: .semibold))
-                .foregroundStyle(Theme.muted)
-                .accessibilityLabel(capture.kind.displayName)
-                // Without text, the title already is the kind's name; don't read it twice.
-                .accessibilityHidden(title == capture.kind.displayName)
-            VStack(alignment: .leading, spacing: 4) {
-                // In full: it's the only place to check what was heard before it reaches Buffer.
-                Text(title)
-                    .font(.inter(.body))
-                    .foregroundStyle(Theme.ink)
-                Text(relativeTimestamp)
-                    .font(.inter(.footnote))
-                    .foregroundStyle(Theme.muted)
+        Group {
+            // Beside the symbol and the status, the largest text would have room for a few letters a line.
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        symbol
+                        description
+                    }
+                    strip
+                    CaptureStatusBadge(status: capture.status)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    symbol
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            description
+                            Spacer(minLength: 8)
+                            CaptureStatusBadge(status: capture.status)
+                        }
+                        strip
+                    }
+                }
             }
-            Spacer(minLength: 8)
-            CaptureStatusBadge(status: capture.status)
         }
         .accessibilityElement(children: .combine)
     }
 
+    private var symbol: some View {
+        Image(systemName: symbolName)
+            .font(.inter(.subheadline, weight: .semibold))
+            .foregroundStyle(Theme.muted)
+            .accessibilityLabel(contents)
+            // Without text, the title already says what's in it; don't read it twice.
+            .accessibilityHidden(title == contents)
+    }
+
+    private var description: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            // In full: it's the only place to check what was heard before it reaches Buffer.
+            Text(title)
+                .font(.inter(.body))
+                .foregroundStyle(Theme.ink)
+            Text(relativeTimestamp)
+                .font(.inter(.footnote))
+                .foregroundStyle(Theme.muted)
+        }
+    }
+
+    @ViewBuilder
+    private var strip: some View {
+        if let media = capture.media, !media.isEmpty {
+            CaptureMediaStrip(media: media, thumbnail: thumbnail, onAppear: onShowMedia)
+        }
+    }
+
     private var title: String {
         guard let text = capture.text, !text.isEmpty else {
-            return capture.kind.displayName
+            return contents
         }
         return text
+    }
+
+    private var counts: MediaCounts {
+        MediaCounts(of: capture.media ?? [])
+    }
+
+    /// What's in the capture besides its text: "3 pictures, 1 video", or its kind's name.
+    private var contents: String {
+        counts.isEmpty ? capture.kind.displayName : counts.text(locale: locale)
+    }
+
+    private var symbolName: String {
+        counts.isOnlyVideos ? "video" : capture.kind.symbolName
     }
 
     private var relativeTimestamp: String {
@@ -88,7 +142,7 @@ extension Capture.Kind {
         case .text:
             "textformat"
         case .photo:
-            "camera"
+            "photo"
         }
     }
 

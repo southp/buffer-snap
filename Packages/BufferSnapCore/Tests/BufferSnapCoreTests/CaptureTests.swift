@@ -79,6 +79,15 @@ struct CaptureTests {
         #expect(Set(samples.map(\.id)).count == samples.count)
     }
 
+    /// Every picture, GIF and video has a name of its own, or two would share a thumbnail.
+    @Test func samplesCoverEveryKindOfMedia() {
+        let media = Capture.samples().flatMap { $0.media ?? [] }
+
+        #expect(Set(media.map(\.kind)) == Set(CaptureMedia.Kind.allCases))
+        #expect(Set(media.map(\.id)).count == media.count)
+        #expect(Capture.samples().allSatisfy { $0.kind != .photo || $0.media?.isEmpty == false })
+    }
+
     @Test func samplesAreNewestFirstAndBeforeNow() {
         let now = Date(timeIntervalSince1970: 2_000_000_000)
         let dates = Capture.samples(relativeTo: now).map(\.createdAt)
