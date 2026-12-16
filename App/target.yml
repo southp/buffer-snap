@@ -37,6 +37,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: BufSnap
         # Skips the export-compliance prompt on every TestFlight build.
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_NSCameraUsageDescription: "BufSnap takes pictures when you press Snap an Idea, to send them to your Buffer account as an idea."
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "BufSnap listens only while you dictate an idea, to turn what you say into text. No recording is kept."
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "BufSnap turns what you say into text with Apple's speech recognition, which may send the audio to Apple. BufSnap doesn't keep it."
         # The Live Activity of a dictation started from the control or the widget.

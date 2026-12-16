@@ -1,0 +1,112 @@
+import BufferSnapCore
+import SwiftUI
+import UIKit
+
+/// The pictures taken so far, the newest in view. Only one that's saved shows itself. Tapping it asks whether to remove
+/// it, as a slip of the thumb next to the shutter mustn't lose a picture.
+struct SnapShotStrip: View {
+    let shots: [SnapIdeaSession.Shot]
+    let isEnabled: Bool
+    /// Called once the user has confirmed.
+    let onRemove: (SnapIdeaSession.Shot.ID) -> Void
+
+    /// The picture being asked about, the only state here.
+    @State private var removing: SnapIdeaSession.Shot.ID?
+    @ScaledMetric(relativeTo: .body) private var scaledSide: CGFloat = 60
+
+    /// Grows with the text, up to what leaves room for the viewfinder.
+    private var side: CGFloat {
+        min(scaledSide, 88)
+    }
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(Array(shots.enumerated()), id: \.element.id) { index, shot in
+                    tile(shot, number: index + 1)
+                }
+            }
+            .padding(.horizontal, Theme.cardMargin)
+            .frame(height: side)
+        }
+        .defaultScrollAnchor(.trailing)
+        .defaultScrollAnchor(shots.count > 4 ? .trailing : .center, for: .alignment)
+        .frame(height: side)
+        // To the edges of the screen, so it doesn't look cut off inside its margins.
+        .padding(.horizontal, -Theme.cardMargin)
+    }
+
+    @ViewBuilder
+    private func tile(_ shot: SnapIdeaSession.Shot, number: Int) -> some View {
+        switch shot.state {
+        case .saving:
+            framed {
+                ProgressView()
+                    .tint(Theme.ink)
+            }
+            .accessibilityElement()
+            .accessibilityLabel("Picture \(number) of \(shots.count), saving")
+        case .saved(let thumbnail):
+            Button {
+                removing = shot.id
+            } label: {
+                framed {
+                    picture(thumbnail)
+                }
+            }
+            .buttonStyle(.plain)
+            .disabled(!isEnabled)
+            .accessibilityLabel("Picture \(number) of \(shots.count)")
+            .accessibilityHint("Asks whether to remove it")
+            // On the picture rather than the strip, so it points at the one it's about.
+            .confirmationDialog(
+                "Remove this picture?", isPresented: isConfirming(shot.id), titleVisibility: .visible
+            ) {
+                Button("Remove", role: .destructive) {
+                    onRemove(shot.id)
+                }
+                Button("Keep", role: .cancel) {}
+            } message: {
+                Text("It's deleted from this iPhone, and won't be in your idea.")
+            }
+        }
+    }
+
+    private func isConfirming(_ id: SnapIdeaSession.Shot.ID) -> Binding<Bool> {
+        Binding(
+            get: { removing == id },
+            set: { isPresented in
+                if !isPresented && removing == id {
+                    removing = nil
+                }
+            }
+        )
+    }
+
+    @ViewBuilder
+    private func picture(_ thumbnail: Data?) -> some View {
+        if let image = thumbnail.flatMap(UIImage.init(data:)) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+        } else {
+            Image(systemName: "photo")
+                .font(.inter(.body))
+                .foregroundStyle(Theme.ink)
+        }
+    }
+
+    private func framed(@ViewBuilder _ content: () -> some View) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        return Theme.surface
+            .frame(width: side, height: side)
+            .overlay {
+                content()
+            }
+            .clipShape(shape)
+            .overlay {
+                shape.strokeBorder(Theme.ink, lineWidth: Theme.borderWidth)
+            }
+            .contentShape(shape)
+    }
+}

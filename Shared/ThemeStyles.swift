@@ -114,10 +114,23 @@ struct PaperInkButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     @ScaledMetric(relativeTo: .body) private var iconChipDiameter: CGFloat = 38
 
+    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
-        styled(configuration.label)
+        let button = styled(configuration.label)
             .foregroundStyle(kind == .primary ? Theme.onColor : Theme.ink)
-            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.45)
+        if !isEnabled && hasShadow {
+            // Faded as one, or the shadow would show through the chip.
+            button
+                .compositingGroup()
+                .opacity(0.45)
+        } else {
+            button
+                .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.45)
+        }
+    }
+
+    private var hasShadow: Bool {
+        kind == .chip || kind == .iconChip
     }
 
     @ViewBuilder
