@@ -20,6 +20,8 @@ status: accepted
 | A press while the last session ends | A new session, which gets the camera once the last one is done with it |
 | The iPhone is full | The thumbnail goes, and the screen says so. Done stays on the camera if the last picture fails, or if the session can't be marked complete |
 | The last picture fails after leaving | An alert says so when the app is back, as nobody was there to see it |
+| A sign-in | What earlier sessions still have is handed over first, so it's held and asked about like everything else that waits (`68-ideas-at-sign-in.md`). It can't go to another account by itself |
+| A press while Buffer's sign-in page is open | The page stays on top, with the camera ready under it. What's taken belongs to whoever is signed in at Done |
 | The session can't be marked complete after leaving | Tried again each time the app comes to the foreground. The inbox leaves a session alone while the app that started it runs |
 
 **The thumbnail is made from the file in the inbox**, so it can't show a picture that isn't there. Until then there's a spinner.

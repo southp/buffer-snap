@@ -136,6 +136,60 @@ struct SnapIdeaInterruptionTests {
         #expect(await camera.startCount == 0)
     }
 
+    // MARK: Signing in
+
+    /// They're from before the sign-in, which may be someone else's, so they mustn't go there by themselves.
+    @Test func picturesStillToBeHandedOverAreHeldAtASignIn() async throws {
+        try await SnapIdeaFixture.run { fixture in
+            let session = try await fixture.open()
+            await fixture.take(1, in: session)
+            fixture.disk.fail([.complete])
+            fixture.model.appLeftTheScreen()
+            await fixture.settle()
+            fixture.disk.fail([])
+            let appModel = AppModel(auth: fixture.environment.auth, ideas: fixture.environment.submissions)
+
+            await fixture.model.finishEarlierSessions()
+            await appModel.signIn()
+
+            #expect(try await fixture.environment.captureStore.all().map(\.failure) == [.heldAtSignIn])
+            #expect(appModel.ideasToConfirm == 1)
+        }
+    }
+
+    @Test func aSignInWaitsForASessionThatsStillClosing() async throws {
+        try await SnapIdeaFixture.run { fixture in
+            let session = try await fixture.open()
+            await fixture.shutter.hold(1)
+            session.takePicture()
+            fixture.model.appLeftTheScreen()
+
+            async let finished: Void = fixture.model.finishEarlierSessions()
+            await fixture.shutter.release(1)
+            await finished
+
+            #expect(try await fixture.captured() == [["1"]])
+        }
+    }
+
+    /// Such as when Snap an Idea is pressed while Buffer is still answering a sign-in. What's shot before Done is
+    /// nobody's yet, and from then on it's whoever is signed in.
+    @Test func aSignInDuringASessionLeavesItAlone() async throws {
+        try await SnapIdeaFixture.run { fixture in
+            let session = try await fixture.open()
+            await fixture.take(1, in: session)
+            let appModel = AppModel(auth: fixture.environment.auth, ideas: fixture.environment.submissions)
+
+            await appModel.signIn()
+            await fixture.take(1, in: session)
+            await fixture.model.done()
+            await fixture.settle()
+
+            #expect(appModel.ideasToConfirm == nil)
+            #expect(try await fixture.captured() == [["1", "2"]])
+        }
+    }
+
     // MARK: With a dictation
 
     /// The acceptance criterion: pictures, then a dictation within the window, are one idea.

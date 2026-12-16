@@ -94,6 +94,7 @@ struct RootView: View {
                 avatarImage: appModel.avatarImage,
                 onSignIn: {
                     Task {
+                        await snapIdea.finishEarlierSessions()
                         await appModel.signIn()
                     }
                 },
@@ -106,6 +107,7 @@ struct RootView: View {
                 signInAgainPrompt: appModel.signInAgainPrompt(isMediaWaiting:),
                 onSignInAgain: {
                     Task {
+                        await snapIdea.finishEarlierSessions()
                         await appModel.signInAgain()
                     }
                 }
