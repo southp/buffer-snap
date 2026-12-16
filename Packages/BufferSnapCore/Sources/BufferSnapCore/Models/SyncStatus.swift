@@ -12,8 +12,9 @@ public enum SyncStatus: Sendable, Equatable {
     case offline(count: Int)
     /// `count` captures are waiting, and Buffer asked BufSnap not to send anything before `until`. They go then.
     case rateLimited(count: Int, until: Date)
-    /// `count` captures didn't go, and only Resend sends them. `waiting` more go by themselves.
-    case failed(count: Int, waiting: Int)
+    /// `count` captures didn't go, and won't by themselves. `waiting` more will. `isFixedByResend` is whether Resend is
+    /// all that any of them needs: otherwise something has to be deleted first, as that batch's header says.
+    case failed(count: Int, waiting: Int, isFixedByResend: Bool = true)
 
     /// The status of `batches` at `now`. `isOffline` is whether the queue's last pass couldn't reach Buffer, and
     /// `rateLimitedUntil` is until when Buffer asked it to wait, if it did.
@@ -22,13 +23,18 @@ public enum SyncStatus: Sendable, Equatable {
     /// batch still says so in its own header.
     public init(batches: [CaptureBatch], isOffline: Bool, rateLimitedUntil: Date? = nil, now: Date) {
         let waiting = Self.waitingCount(of: batches)
-        let failed = batches.filter { $0.state == .failed }.reduce(0) { count, batch in
+        let failedBatches = batches.filter { $0.state == .failed }
+        let failed = failedBatches.reduce(0) { count, batch in
             count + batch.captures.count { $0.status == .failed }
         }
         if waiting > 0, let rateLimitedUntil, now < rateLimitedUntil {
             self = .rateLimited(count: waiting, until: rateLimitedUntil)
         } else if failed > 0 {
-            self = .failed(count: failed, waiting: waiting)
+            self = .failed(
+                count: failed,
+                waiting: waiting,
+                isFixedByResend: failedBatches.allSatisfy(\.isFixedByResend)
+            )
         } else if waiting > 0 && isOffline {
             self = .offline(count: waiting)
         } else if waiting > 0 {
@@ -51,7 +57,7 @@ public enum SyncStatus: Sendable, Equatable {
         switch self {
         case .waiting, .offline:
             true
-        case .failed(_, let waiting):
+        case .failed(_, let waiting, _):
             waiting > 0
         case .nothingYet, .allSent, .rateLimited:
             false
