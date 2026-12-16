@@ -61,6 +61,11 @@ struct BufferSnapApp: App {
                 .task {
                     await removeMockCaptures()
                     await environment.cleanUpMedia()
+                    #if DEBUG
+                        if UserDefaults.standard.bool(forKey: "samplePicture") {
+                            await SamplePicture.capture(in: environment)
+                        }
+                    #endif
                 }
         }
         // Runs in this process and on this environment's queue, so there's still only one `AuthService`.
