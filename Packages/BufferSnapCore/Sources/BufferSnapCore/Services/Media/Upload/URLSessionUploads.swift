@@ -141,6 +141,8 @@ extension URLSessionConfiguration {
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
         configuration.urlCache = nil
+        // Buffer answers a large video only once it has made its thumbnail, and giving up before that sends it again.
+        configuration.timeoutIntervalForRequest = 120
         // It waits for a connection by itself. By then the token is long expired, so a fresh try is better.
         configuration.timeoutIntervalForResource = 24 * 60 * 60
         return configuration
