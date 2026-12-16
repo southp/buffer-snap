@@ -26,6 +26,8 @@ public final class CaptureListModel {
     /// The same captures in the batches they'll go or went in, newest first. Inside a batch, they're in the order they
     /// were made, which is how they read in the idea.
     public private(set) var batches: [CaptureBatch] = []
+    /// Whether a load has finished, also if it failed. Until then, having no captures says nothing.
+    public private(set) var hasLoaded = false
     /// Whether the queue's last pass couldn't reach Buffer, as of the last load.
     public private(set) var isOffline = false
     /// Until when Buffer asked the queue to wait, as of the last load, or `nil` if it didn't.
@@ -67,6 +69,7 @@ public final class CaptureListModel {
             // Keep the last loaded list, and say it may be out of date.
             problem = .couldNotLoad
         }
+        hasLoaded = true
     }
 
     /// Loads, then again each time a send changes a capture's status, how far an upload is or whether Buffer can be

@@ -10,6 +10,16 @@ struct CaptureListModelTests {
         #expect(model.captures.isEmpty)
     }
 
+    /// Without this, the list would say "No captures yet" while it's still reading them.
+    @Test func saysWhenTheFirstLoadIsOver() async {
+        let model = makeModel(store: InMemoryCaptureStore())
+        #expect(model.hasLoaded == false)
+
+        await model.load()
+
+        #expect(model.hasLoaded)
+    }
+
     @Test func loadSortsNewestFirst() async {
         let oldest = Capture.at(1)
         let middle = Capture.at(2, kind: .photo)
