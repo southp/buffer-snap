@@ -144,7 +144,7 @@ struct SubmissionQueueTests {
         let store = StoreWithHookOnEmptyRead(seed: [.text("First", at: 1)])
         let queue = fixture.makeQueue(store: store)
         await store.setHook {
-            await store.base.add(late)
+            await store.base.add([late])
             try? await queue.resend(late.id)
         }
 

@@ -29,6 +29,19 @@ struct JSONFileCaptureStoreTests {
         #expect(try await store.all() == [kept])
     }
 
+    @Test func addingSeveralKeepsThemAllNextToWhatWasThere() async throws {
+        let fileURL = try missingFileURL()
+        let store = JSONFileCaptureStore(fileURL: fileURL)
+        let first = Capture.at(1)
+        let second = Capture.at(2)
+        let third = Capture.at(3)
+        try await store.add(first)
+
+        try await store.add([second, third])
+
+        #expect(try await JSONFileCaptureStore(fileURL: fileURL).all() == [third, second, first])
+    }
+
     @Test func deleteSubmittedRemovesOnlyWhatWasSubmittedAndPersists() async throws {
         let fileURL = try missingFileURL()
         let store = JSONFileCaptureStore(fileURL: fileURL)

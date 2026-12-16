@@ -20,9 +20,10 @@ public struct MediaCleaningCaptureStore: CaptureStore {
         try await base.all()
     }
 
-    public func add(_ capture: Capture) async throws {
-        try await base.add(capture)
-        if let files = capture.media {
+    public func add(_ captures: [Capture]) async throws {
+        try await base.add(captures)
+        let files = captures.flatMap { $0.media ?? [] }
+        if !files.isEmpty {
             await media.claim(files)
         }
     }

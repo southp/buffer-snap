@@ -5,8 +5,8 @@
 public protocol CaptureStore: Sendable {
     /// Every stored capture, in no particular order.
     func all() async throws -> [Capture]
-    /// Stores `capture`.
-    func add(_ capture: Capture) async throws
+    /// Stores `captures`, all in one write, so a crash leaves either all of them or none.
+    func add(_ captures: [Capture]) async throws
     /// Removes the capture with `id`. Does nothing if there is none.
     func delete(id: Capture.ID) async throws
     /// Removes every submitted capture, all in one write, and nothing that's still on its way or failed. A requirement
@@ -21,6 +21,11 @@ public protocol CaptureStore: Sendable {
 }
 
 extension CaptureStore {
+    /// Stores `capture`.
+    public func add(_ capture: Capture) async throws {
+        try await add([capture])
+    }
+
     /// Changes the status of the captures with `ids`, with no reason for a failure.
     public func setStatus(_ status: Capture.Status, ids: Set<Capture.ID>) async throws {
         try await setStatus(status, failure: nil, ids: ids)
@@ -40,8 +45,8 @@ public actor InMemoryCaptureStore: CaptureStore {
         captures
     }
 
-    public func add(_ capture: Capture) {
-        captures.append(capture)
+    public func add(_ captures: [Capture]) {
+        self.captures += captures
     }
 
     public func delete(id: Capture.ID) {

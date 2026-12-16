@@ -271,8 +271,8 @@ actor FlakyStatusCaptureStore: CaptureStore {
         await base.all()
     }
 
-    func add(_ capture: Capture) async throws {
-        await base.add(capture)
+    func add(_ captures: [Capture]) async throws {
+        await base.add(captures)
     }
 
     func delete(id: Capture.ID) async throws {
@@ -320,8 +320,8 @@ actor StoreWithHookOnEmptyRead: CaptureStore {
         return captures
     }
 
-    func add(_ capture: Capture) async throws {
-        await base.add(capture)
+    func add(_ captures: [Capture]) async throws {
+        await base.add(captures)
     }
 
     func delete(id: Capture.ID) async throws {

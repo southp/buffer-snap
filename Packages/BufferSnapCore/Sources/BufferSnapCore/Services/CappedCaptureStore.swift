@@ -21,8 +21,8 @@ public struct CappedCaptureStore: CaptureStore {
         try await base.all()
     }
 
-    public func add(_ capture: Capture) async throws {
-        try await base.add(capture)
+    public func add(_ captures: [Capture]) async throws {
+        try await base.add(captures)
     }
 
     public func delete(id: Capture.ID) async throws {
