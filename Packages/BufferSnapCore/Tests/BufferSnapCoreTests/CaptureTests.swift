@@ -11,7 +11,12 @@ struct CaptureTests {
             createdAt: Date(timeIntervalSince1970: 1_000),
             status: .failed,
             text: "Hello",
-            batchID: UUID()
+            batchID: UUID(),
+            media: [
+                CaptureMedia(fileName: "a.heic", kind: .picture, byteCount: 10),
+                CaptureMedia(fileName: "b.mov", kind: .video, byteCount: 20, duration: 1.5, assetID: "asset"),
+            ],
+            failure: .refused
         )
 
         let data = try JSONEncoder().encode(capture)
@@ -38,6 +43,30 @@ struct CaptureTests {
         let json = String(bytes: try JSONEncoder().encode(Capture(kind: .text)), encoding: .utf8)
 
         #expect(json?.contains("batchID") == false)
+    }
+
+    /// Everything 1.1.1 could write, as it wrote it.
+    @Test func aFileFromBeforeMediaLoadsUnchanged() throws {
+        let json = #"""
+            [{"id":"00000000-0000-0000-0000-000000000001","kind":"text","createdAt":1000,"status":"failed",
+              "text":"Old","batchID":"00000000-0000-0000-0000-000000000002","failure":"refused"},
+             {"id":"00000000-0000-0000-0000-000000000003","kind":"text","createdAt":1001,"status":"pending",
+              "text":"New"}]
+            """#
+
+        let decoded = try JSONDecoder().decode([Capture].self, from: Data(json.utf8))
+
+        #expect(decoded.map(\.text) == ["Old", "New"])
+        #expect(decoded.map(\.status) == [.failed, .pending])
+        #expect(decoded.map(\.failure) == [.refused, nil])
+        #expect(decoded.map(\.batchID?.uuidString) == ["00000000-0000-0000-0000-000000000002", nil])
+        #expect(decoded.allSatisfy { $0.media == nil })
+    }
+
+    @Test func noMediaWritesNoKey() throws {
+        let json = String(bytes: try JSONEncoder().encode(Capture(kind: .text)), encoding: .utf8)
+
+        #expect(json?.contains("media") == false)
     }
 
     // The snapshot tests' fixture: the capture list must show every kind and every status.

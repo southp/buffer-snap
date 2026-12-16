@@ -1,10 +1,12 @@
 import Foundation
 
-/// One thing the user captured (a note or a photo), waiting to be sent to Buffer.
+/// One thing the user captured, waiting to be sent to Buffer: a note, or the pictures and videos of one camera session
+/// or one share.
 public struct Capture: Identifiable, Codable, Sendable, Equatable {
     /// What was captured.
     public enum Kind: String, Codable, Sendable, CaseIterable {
         case text
+        /// Pictures, videos or both: `media` says which.
         case photo
     }
 
@@ -38,6 +40,9 @@ public struct Capture: Identifiable, Codable, Sendable, Equatable {
     /// The batch this capture was closed into. `nil` means it isn't closed yet, as it's still open to others joining,
     /// or it was made before batches existed: `docs/decisions/45-batch-membership.md`.
     public var batchID: BatchID?
+    /// The pictures and videos, in the order they were made or shared. `nil` if there are none, so a file from before
+    /// 1.2 reads as it is, and a note writes no key.
+    public var media: [CaptureMedia]?
     /// Why it failed, while `status` is `.failed`. `nil` for any other status, and for a capture that failed before
     /// the reason was kept.
     public var failure: Failure?
@@ -49,6 +54,7 @@ public struct Capture: Identifiable, Codable, Sendable, Equatable {
         status: Status = .pending,
         text: String? = nil,
         batchID: BatchID? = nil,
+        media: [CaptureMedia]? = nil,
         failure: Failure? = nil
     ) {
         self.id = id
@@ -57,6 +63,7 @@ public struct Capture: Identifiable, Codable, Sendable, Equatable {
         self.status = status
         self.text = text
         self.batchID = batchID
+        self.media = media
         self.failure = failure
     }
 }
