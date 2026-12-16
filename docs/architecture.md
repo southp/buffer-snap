@@ -21,10 +21,12 @@ alone: [`164-the-extension-links-only-the-inbox.md`](decisions/164-the-extension
   `AVAudioSession` doesn't exist on macOS, where Core's tests run. `AppleCamera` does too, for the same reason.
 - **`AppEnvironment`** bundles the services. `BufferSnapApp` builds it once, as the composition root, and is the
   only place that picks which implementations run.
-- **Models** are plain `Sendable` values (`Capture`, `CaptureMedia`, `AppVersion`). `ProjectLinks` holds where the app's help and code
-  live. `ControlPlacement` lists where a `CaptureControl` (Dictate an Idea, Snap an Idea) can go and the steps to put
-  it there, each a `GuideStep` with a sketch and the gesture it acts out, which the How to Add guide shows. `Appearance` is how the app looks (System, Light or
-  Dark), with each choice's name and symbol for the account menu, and reads a stored choice back.
+- **Models** are plain `Sendable` values (`Capture`, `CaptureMedia`, `AppVersion`). `ProjectLinks` holds where the
+  app's help and code live. `CaptureMethod` is the three ways to capture (say it, snap it, share it), which the How to
+  Capture guide starts with. `ControlPlacement` lists where a `CaptureControl` (Dictate an Idea, Snap an Idea) can go
+  and the steps to put it there, and `SharingGuide` how to share, each step a `GuideStep` with a sketch and the
+  gesture it acts out. `Appearance` is how the app looks (System, Light or Dark), with each choice's name and symbol
+  for the account menu, and reads a stored choice back.
 - **Views** (`App/Views/`) only render. `RootView` shows the capture list, signed in or not, or the camera while Snap an Idea has it open.
   Signing in is a row on the list. A screen feeds a stateless view (`CaptureListView`) plain values and closures, and
   `CaptureListScreen` owns its feature model. Conventions: [`App/CLAUDE.md`](../App/CLAUDE.md).

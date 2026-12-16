@@ -44,8 +44,8 @@ struct CaptureListView: View {
     let appearance: Appearance
     /// Called when the user chooses an appearance in the account menu.
     let onChooseAppearance: (Appearance) -> Void
-    /// Called when the user asks how to add Dictate an Idea, from the menu or the empty state.
-    let onShowAddDictationGuide: () -> Void
+    /// Called when the user asks how to capture, from the menu or the empty state.
+    let onShowCaptureGuide: () -> Void
     /// The version and build at the bottom of the account menu.
     let appVersion: AppVersion
     /// Where the account menu's Report a Problem goes.
@@ -175,7 +175,7 @@ struct CaptureListView: View {
                         onShowBatchingSettings: onShowBatchingSettings,
                         appearance: appearance,
                         onChooseAppearance: onChooseAppearance,
-                        onShowAddDictationGuide: onShowAddDictationGuide,
+                        onShowCaptureGuide: onShowCaptureGuide,
                         onSignOut: onSignOut
                     )
                 } label: {
@@ -207,7 +207,7 @@ struct CaptureListView: View {
 
     /// How to start, the same signed in or not: the offline row already says where ideas go. The name is the control's
     /// and the widget's own, as the system lists it (`Widget/`). Each step is one literal, so it's a localized key and
-    /// the Markdown renders. Show Me How, under the first step, opens the How to Add guide.
+    /// the Markdown renders. Show Me How, under the first step, opens the guide.
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("No captures yet")
@@ -216,7 +216,7 @@ struct CaptureListView: View {
                 .accessibilityAddTraits(.isHeader)
             EmptyStateStep(
                 number: 1, text: Text("Add **Dictate an Idea** to Control Center, the Action button or a widget."))
-            Button("Show Me How", action: onShowAddDictationGuide)
+            Button("Show Me How", action: onShowCaptureGuide)
                 .buttonStyle(.paperInkSecondary)
                 // Under the step's text, past its number.
                 .padding(.leading, 38)

@@ -16,6 +16,16 @@ public enum CaptureControl: CaseIterable, Hashable, Sendable {
         }
     }
 
+    /// What it's for, and why it has to be put somewhere first.
+    public var introduction: LocalizedStringResource {
+        switch self {
+        case .dictateAnIdea:
+            "Press it and speak. First, put it where it's easy to press."
+        case .snapAnIdea:
+            "Press it, take pictures and tap Done. First, put it where it's easy to press."
+        }
+    }
+
     /// Where it can go, in the guide's order. Only Dictate an Idea has a Home Screen widget.
     public var placements: [ControlPlacement] {
         switch self {

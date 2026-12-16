@@ -11,7 +11,7 @@ import Testing
 /// that changes the menu shows the real one in its screenshots.
 @MainActor
 struct AccountMenuItemsTests {
-    /// The account's name and email, then Batching, Appearance (on System) and How to Add Dictate an Idea, then Report
+    /// The account's name and email, then Batching, Appearance (on System) and How to Capture, then Report
     /// a Problem and Source Code on GitHub, then Sign Out, then the version.
     @Test func signedIn() {
         assertScreenSnapshot(of: items(isSignedIn: true, account: .mock), named: "signedIn")
@@ -49,7 +49,7 @@ struct AccountMenuItemsTests {
                 onShowBatchingSettings: {},
                 appearance: appearance,
                 onChooseAppearance: { _ in },
-                onShowAddDictationGuide: {},
+                onShowCaptureGuide: {},
                 onSignOut: {}
             )
         }
