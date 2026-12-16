@@ -26,17 +26,29 @@ struct CaptureBatchHeader: View {
     private var signedIn: some View {
         switch batch.state {
         case .open(let sendsAt) where batch.isWaiting(at: now):
-            row(Text("Sends at \(sendsAt, format: .dateTime.hour().minute())"), action: "Send now", onSendNow)
+            row(sendsTitle(at: sendsAt), action: "Send now", onSendNow)
         case .open, .closed:
-            row(Text("Waiting to send"))
+            row(hasSeveralCaptures ? Text("Waiting to send as one idea") : Text("Waiting to send"))
         case .failed:
             row(failureTitle, detail: failureDetail, action: "Resend", onResend)
-        case .submitted where batch.captures.count > 1:
+        case .submitted where hasSeveralCaptures:
             row(Text("Sent as one idea"))
         case .submitted, .unsendable:
             // A single capture's own row already says it all.
             EmptyView()
         }
+    }
+
+    /// Whether what's under the header is several rows, which then needs saying that they're one idea:
+    /// `docs/decisions/163-say-one-idea-before-its-sent.md`.
+    private var hasSeveralCaptures: Bool {
+        batch.captures.count > 1
+    }
+
+    private func sendsTitle(at sendsAt: Date) -> Text {
+        hasSeveralCaptures
+            ? Text("Sends as one idea at \(sendsAt, format: .dateTime.hour().minute())")
+            : Text("Sends at \(sendsAt, format: .dateTime.hour().minute())")
     }
 
     /// Nothing goes while signed out: it's safe here, and a sign-in decides the rest.
@@ -49,7 +61,7 @@ struct CaptureBatchHeader: View {
             row(Text("Stored on this iPhone"))
         case .failed:
             row(failureTitle)
-        case .submitted where batch.captures.count > 1:
+        case .submitted where hasSeveralCaptures:
             row(Text("Sent as one idea"))
         case .submitted, .unsendable:
             EmptyView()
