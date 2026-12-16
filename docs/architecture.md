@@ -1,8 +1,10 @@
 # Architecture
 
 BufferSnap keeps its logic in **BufferSnapCore** (`Packages/BufferSnapCore`), a pure-Swift package with no UI
-frameworks, so `just test-core` tests it on macOS in seconds without a simulator. The app and the widget are thin
-SwiftUI shells over it.
+frameworks, so `just test-core` tests it on macOS in seconds without a simulator. The app, the widget and the share
+extension are thin SwiftUI shells over it. The inbox for new pictures and videos, and the rules of a share, are in
+**BufferSnapInbox**, a smaller module that BufferSnapCore builds on and exports, so that the share extension can link it
+alone: [`164-the-extension-links-only-the-inbox.md`](decisions/164-the-extension-links-only-the-inbox.md).
 
 - **Features** are `@Observable @MainActor` view models (`AppModel`, `CaptureListModel`, `BatchingSettingsModel`):
   they hold the state and the actions on it. `ThumbnailLoader` holds the thumbnails the list is showing. Dictating
@@ -30,6 +32,8 @@ SwiftUI shells over it.
   Idea" control. The first two run `DictateIdeaIntent` (`Shared/`, compiled into both the app and the widget), which
   dictates without opening the app, and the extension draws its Live Activity. The last runs `SnapIdeaIntent`, which
   opens the app on its camera. Conventions: [`Widget/CLAUDE.md`](../Widget/CLAUDE.md).
+- **The share extension** (`Share/`) saves pictures and videos from other apps' share sheets to the inbox, says so, and
+  closes. Conventions: [`Share/CLAUDE.md`](../Share/CLAUDE.md).
 
 Why: [`5-spm-core.md`](decisions/5-spm-core.md), [`5-core-ui-import-lint.md`](decisions/5-core-ui-import-lint.md).
 
@@ -43,6 +47,7 @@ flowchart TD
         App["App: BufferSnapApp → RootView<br/>(CaptureListScreen, BatchingSettingsScreen, SnapIdeaScreen)"]
         Widget["Widget: DictateWidget, DictateIdeaControl, SnapIdeaControl"]
         Intent["Shared: DictateIdeaIntent, SnapIdeaIntent"]
+        Share["Share: ShareViewController → ShareView"]
         AppleSpeech["App: AppleSpeechTranscriber"]
         AppleCamera["App: AppleCamera"]
     end
@@ -68,7 +73,6 @@ flowchart TD
             AvatarStore["AvatarImageStore"]
             AvatarDownloader["AvatarDownloader"]
             MediaStore["MediaStore"]
-            MediaInbox["MediaInbox"]
             Uploader["MediaUploader"]
             Transport["UploadTransport"]
             Preparer["MediaPreparer"]
@@ -85,7 +89,6 @@ flowchart TD
             Capped["CappedCaptureStore (wraps a store)"]
             Cleaning["MediaCleaningCaptureStore (wraps a store)"]
             MediaImpls["FileMediaStore, InMemoryMediaStore"]
-            InboxImpls["FileMediaInbox, InMemoryMediaInbox"]
             BufferUploader["BufferMediaUploader, MockMediaUploader"]
             Transports["BackgroundUploadTransport, InProcessUploadTransport (mock)"]
             PreparerImpls["FileMediaPreparer, MockMediaPreparer"]
@@ -100,10 +103,20 @@ flowchart TD
         Capture["Models: Capture"]
     end
 
+    subgraph inbox["BufferSnapInbox (part of BufferSnapCore for everyone but the share extension)"]
+        ShareSession["ShareSession"]
+        ProvidedItem["ProvidedItem (an NSItemProvider)"]
+        MediaInbox["MediaInbox"]
+        InboxImpls["FileMediaInbox, InMemoryMediaInbox"]
+    end
+
     App --> Env
     App --> features
     App --> Intent
     Widget --> Intent
+    Share --> ShareSession
+    ShareSession --> ProvidedItem
+    ShareSession --> MediaInbox
     Env --> services
     AppModel --> AuthService
     AppModel -->|"account: fetchAccount()"| Queue
@@ -452,8 +465,7 @@ on screen, and keeps only the last 120:
 ### The inbox
 
 The share extension and the camera never touch the captures. Each share or camera session is a folder in `MediaInbox/` in
-the App Group container, and `MediaIntake`, in the app's process, makes captures of it. The camera writes there, and the share
-extension will (#164).
+the App Group container, and `MediaIntake`, in the app's process, makes captures of it.
 
 ```mermaid
 sequenceDiagram
@@ -482,6 +494,26 @@ session's once the app has been relaunched, and a share's after an hour. Why, an
 `AppEnvironment.takeInMedia()` runs when the app comes to the foreground and on a background refresh. The queue takes in
 the inbox too, before each pass and before it holds captures for a sign-in, so a dictation that wakes the app brings along
 a picture shared just before it.
+
+### Sharing from another app
+
+```mermaid
+flowchart LR
+    Sheet["Another app's share sheet"] -->|"NSItemProviders"| Session["ShareSession<br/>(in the extension)"]
+    Session -->|"one at a time, file to file"| Inbox[("MediaInbox/ID/")]
+    Session --> Whole{"Every file whole,<br/>and the entry complete?"}
+    Whole -->|yes| Saved["Saved, and it closes by itself"]
+    Whole -->|no| Problem["How many are in BufSnap, and why<br/>the rest isn't, until it's closed"]
+    Inbox -.->|"the next time the app runs"| Intake["MediaIntake (in the app)"]
+```
+
+`ProvidedItem` asks for the best format that the other app offers, and copies the file while it has it. Nothing is decoded
+or loaded whole, except a picture that was never a file, such as a screenshot that's shared while it's being edited. What
+each case leads to: [`164-what-a-share-says.md`](decisions/164-what-a-share-says.md).
+
+The extension has no token, no captures and no connection:
+[`164-the-extension-never-sends.md`](decisions/164-the-extension-never-sends.md). It can't start the app either, so a share
+goes when the app is next opened or woken. `ShareWakeUp` is where a way to do that goes, once #170 has found one.
 
 ### Before uploading
 

@@ -23,7 +23,9 @@ The goal is the fewest touches between an idea and Buffer Create.
 
 Capture starts once the phone is unlocked, which with Face ID is usually just a glance. [Testing on a real iPhone](docs/spikes/locked-capture.md) showed what iOS allows on a locked phone, and [why we don't build on it](docs/decisions/10-unlocked-capture.md).
 
-1. Dictate without opening the app, as above, or from 1.2 take pictures: "Snap an Idea" in Control Center, on the Action button or on the Lock Screen opens the app on its camera.
+1. Dictate without opening the app, as above, or from 1.2:
+   - Share pictures and videos to BufSnap from Photos or another app.
+   - Take pictures: "Snap an Idea" in Control Center, on the Action button or on the Lock Screen opens the app on its camera.
 2. The main app provides the following.
    1. Authenticate the API access through a Buffer account, when you want ideas sent. Until then the app is in offline mode: everything stays on this iPhone and capturing works the same.
    2. View what's being captured
@@ -40,7 +42,7 @@ Capture starts once the phone is unlocked, which with Face ID is usually just a 
    |---|---|---|
    | Dictated text | Press the control or a widget, speak, press again or pause | 1.0 |
    | Multiple pictures | One camera session, opened by a control: each shot adds a thumbnail to a strip in the corner, and you end it like a regular camera app | Planned for 1.2 |
-   | Pictures and videos you already have | Share them to BufSnap from Photos or another app | Planned for 1.2 |
+   | Pictures and videos you already have | Share them to BufSnap from Photos or another app | 1.2 |
 
 4. Smart batching: captures with less than 5 minutes between them (configurable) become one Buffer Create idea.
 5. Submission to Buffer Create is an offline-first experience: After each capture, the app stores the item locally. A background job submits each batch when its window ends, with exponential back-off retries. iOS doesn't guarantee a background wake-up, so a batch may wait until the app next opens, and "Send now" sends it early.
