@@ -8,7 +8,7 @@ import SwiftUI
 /// `revealing` is what the tap brings up, such as the bulb that takes a Lock Screen button's place: it pops in under
 /// the touch once the tap lands, and fades out after it lifts.
 struct SketchGestureTouch<Revealed: View>: View {
-    let gesture: DictationPlacementStep.Gesture
+    let gesture: GuideStep.Gesture
     @ViewBuilder var revealing: Revealed
 
     var body: some View {
@@ -49,7 +49,7 @@ struct SketchGestureTouch<Revealed: View>: View {
 }
 
 extension SketchGestureTouch where Revealed == EmptyView {
-    init(gesture: DictationPlacementStep.Gesture) {
+    init(gesture: GuideStep.Gesture) {
         self.init(gesture: gesture) {
             EmptyView()
         }
@@ -80,7 +80,7 @@ struct TouchPose {
 /// `TouchPose.lifted`, where the next one starts, so the loop never jumps (`SketchGestureTouchTests`).
 enum TouchKeyframes {
     @KeyframesBuilder<TouchPose>
-    static func cycle(_ gesture: DictationPlacementStep.Gesture) -> some Keyframes<TouchPose> {
+    static func cycle(_ gesture: GuideStep.Gesture) -> some Keyframes<TouchPose> {
         KeyframeTrack(\.opacity) {
             CubicKeyframe(1, duration: 0.3)
             LinearKeyframe(1, duration: 1.7)
@@ -110,7 +110,7 @@ enum TouchKeyframes {
 
     /// A tap presses the dot and lets go; a touch and hold presses it until it lifts.
     @KeyframeTrackContentBuilder<CGFloat>
-    private static func scale(_ gesture: DictationPlacementStep.Gesture) -> some KeyframeTrackContent<CGFloat> {
+    private static func scale(_ gesture: GuideStep.Gesture) -> some KeyframeTrackContent<CGFloat> {
         CubicKeyframe(1, duration: 0.3)
         switch gesture {
         case .tap:
@@ -131,7 +131,7 @@ enum TouchKeyframes {
 
     /// A tap sends a ripple out from the dot; a touch and hold grows `SketchTouch`'s held ring around it.
     @KeyframeTrackContentBuilder<CGFloat>
-    private static func ringScale(_ gesture: DictationPlacementStep.Gesture) -> some KeyframeTrackContent<CGFloat> {
+    private static func ringScale(_ gesture: GuideStep.Gesture) -> some KeyframeTrackContent<CGFloat> {
         switch gesture {
         case .tap:
             LinearKeyframe(TouchPose.lifted.ringScale, duration: 0.65)
@@ -148,7 +148,7 @@ enum TouchKeyframes {
     }
 
     @KeyframeTrackContentBuilder<Double>
-    private static func ringOpacity(_ gesture: DictationPlacementStep.Gesture) -> some KeyframeTrackContent<Double> {
+    private static func ringOpacity(_ gesture: GuideStep.Gesture) -> some KeyframeTrackContent<Double> {
         switch gesture {
         case .tap:
             LinearKeyframe(0, duration: 0.65)
@@ -167,7 +167,7 @@ enum TouchKeyframes {
 
     /// A swipe moves the touch, then takes it back once it's lifted and unseen.
     @KeyframeTrackContentBuilder<CGFloat>
-    private static func travel(_ gesture: DictationPlacementStep.Gesture) -> some KeyframeTrackContent<CGFloat> {
+    private static func travel(_ gesture: GuideStep.Gesture) -> some KeyframeTrackContent<CGFloat> {
         switch gesture {
         case .swipeDown, .swipeLeft:
             LinearKeyframe(0, duration: 0.5)

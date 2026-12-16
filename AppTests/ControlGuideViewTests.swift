@@ -5,14 +5,14 @@ import Testing
 @testable import BufferSnap
 
 /// The How to Add guide, one place picked per test, rendered full-screen to
-/// AppTests/__Snapshots__/AddDictationGuideViewTests/: light, dark, and at xxxLarge, where the steps grow and the
+/// AppTests/__Snapshots__/ControlGuideViewTests/: light, dark, and at xxxLarge, where the steps grow and the
 /// picker's names wrap.
 ///
-/// Wrapped in a `NavigationStack`, as `AddDictationGuideScreen` shows it, so Done renders. The sketches are still, as
+/// Wrapped in a `NavigationStack`, as `ControlGuideScreen` shows it, so Done renders. The sketches are still, as
 /// with Reduce Motion on: a moving sketch would make each PNG depend on when it was taken
 /// (`docs/decisions/109-snapshots-draw-the-still.md`).
 @MainActor
-struct AddDictationGuideViewTests {
+struct ControlGuideViewTests {
     @Test func controlCenter() {
         assertGuide(showing: .controlCenter, named: "controlCenter")
     }
@@ -31,7 +31,7 @@ struct AddDictationGuideViewTests {
     }
 
     private func assertGuide(
-        showing placement: DictationPlacement,
+        showing placement: ControlPlacement,
         named name: String,
         filePath: StaticString = #filePath,
         testName: String = #function,
@@ -46,9 +46,10 @@ struct AddDictationGuideViewTests {
             testName: testName, line: line)
     }
 
-    private func guide(_ placement: DictationPlacement) -> some View {
+    private func guide(_ placement: ControlPlacement) -> some View {
         NavigationStack {
-            AddDictationGuideView(placement: placement, animatesSketches: false, onChoose: { _ in }, onDone: {})
+            ControlGuideView(
+                control: .dictateAnIdea, placement: placement, animatesSketches: false, onChoose: { _ in }, onDone: {})
         }
         .tint(Theme.ink)
     }

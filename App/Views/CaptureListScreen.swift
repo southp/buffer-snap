@@ -127,7 +127,7 @@ struct CaptureListScreen: View {
             BatchingSettingsScreen(setting: batchWindow, submissions: submissions)
         }
         .sheet(isPresented: $isShowingAddDictationGuide) {
-            AddDictationGuideScreen()
+            ControlGuideScreen(control: .dictateAnIdea)
         }
         .task {
             await model.loadAndFollowChanges()

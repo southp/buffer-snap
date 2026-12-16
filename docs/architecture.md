@@ -22,8 +22,8 @@ alone: [`164-the-extension-links-only-the-inbox.md`](decisions/164-the-extension
 - **`AppEnvironment`** bundles the services. `BufferSnapApp` builds it once, as the composition root, and is the
   only place that picks which implementations run.
 - **Models** are plain `Sendable` values (`Capture`, `CaptureMedia`, `AppVersion`). `ProjectLinks` holds where the app's help and code
-  live. `DictationPlacement` lists where Dictate an Idea can go and the steps to put it there, each with a sketch and
-  the gesture it acts out, which the How to Add guide shows. `Appearance` is how the app looks (System, Light or
+  live. `ControlPlacement` lists where a `CaptureControl` (Dictate an Idea, Snap an Idea) can go and the steps to put
+  it there, each a `GuideStep` with a sketch and the gesture it acts out, which the How to Add guide shows. `Appearance` is how the app looks (System, Light or
   Dark), with each choice's name and symbol for the account menu, and reads a stored choice back.
 - **Views** (`App/Views/`) only render. `RootView` shows the capture list, signed in or not, or the camera while Snap an Idea has it open.
   Signing in is a row on the list. A screen feeds a stateless view (`CaptureListView`) plain values and closures, and
