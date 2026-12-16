@@ -9,17 +9,18 @@ What needs an iPhone is in [#170](https://github.com/southp/buffer-snap/issues/1
 - **Pictures, GIFs and videos work in one idea**, in any mix tried, with or without text.
 - **Buffer keeps the location in pictures and videos**, and serves each file at a URL that opens without signing in.
   BufSnap has to remove it before uploading.
-- **The API didn't refuse any number of attachments**, up to 30. BufSnap keeps its own limit of 10.
+- **Nothing enforced a limit on attachments**, up to 30. BufSnap keeps its own limit of 10, the number Buffer reportedly
+  documents, as Buffer could start enforcing it and refuse ideas that go past it.
 
 ## Answers
 
 | Question | Answer |
 |---|---|
-| How many attachments can an idea take? | 10, 11 and 30 were all saved, so there's no error past a limit to handle. Buffer's help center reportedly says 10, so more may not work in its own editor |
+| How many attachments can an idea take? | 10, 11 and 30 were all saved, so there's no error past a limit to handle. The one with 11 also opens, edits and saves in Buffer Create. Buffer's help center reportedly says 10 |
 | Pictures and video together? | ✅ A HEIC and a `.mov` |
 | Several videos, or a GIF with them? | ✅ Two videos and a GIF |
 | Media with no text? | ✅ With `text` left out |
-| iPhone-style video (HEVC, AAC, `.mov`)? | ✅ Uploads, and is stored as it is: still HEVC, not converted. ⬜ Playing it in Buffer Create wasn't checked |
+| iPhone-style video (HEVC, AAC, `.mov`)? | ✅ Uploads, and is stored as it is: still HEVC, not converted. It plays in Buffer Create |
 | Attached right after the upload? | ✅ Every upload came back `ready`, and worked at once |
 | On the Free plan? | Uploads work on this account, which has the `uploads` entitlement. The API doesn't name the plan |
 | Does location survive? | 🔴 **Yes**, in a JPEG, a HEIC and a `.mov`. The phone's model survives too |
@@ -80,5 +81,5 @@ mutation {
 }
 ```
 
-The stored files were downloaded from `source` and their metadata
-read back. The API has no way to delete an idea, so the test ideas are removed by hand in Buffer Create.
+The stored files were downloaded from `source` and their metadata read back. The API has no way to delete an idea, so the
+owner checked the test ideas in Buffer Create, then removed them by hand.
