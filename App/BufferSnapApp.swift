@@ -125,10 +125,10 @@ struct BufferSnapApp: App {
             display: LiveActivityDictationDisplay(),
             keepAlive: BackgroundTaskKeepAlive(name: "Dictation"),
             // Sends it if its batch is due, or asks iOS to wake the app when it will be, since the app may never come
-            // to the foreground. The session keeps the process awake until this returns.
+            // to the foreground. The session keeps the process awake until this returns, uploads included: a dictation
+            // can be what gets pictures going whose window ended with the app closed.
             onSaved: {
-                await submissions.run()
-                await BackgroundSubmission.scheduleWakeUpForOpenBatch(on: submissions)
+                await BackgroundSubmission.send(on: submissions)
             }
         )
         DictateIdeaIntent.onRun = {

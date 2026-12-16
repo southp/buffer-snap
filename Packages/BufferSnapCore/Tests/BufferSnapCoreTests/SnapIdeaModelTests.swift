@@ -44,12 +44,7 @@ struct SnapIdeaModelTests {
                 }
             )
             box.model = model
-            model.open()
-            let session = try #require(model.session)
-            Task {
-                await session.run()
-            }
-            await waitFor { session.canTakePicture }
+            let session = try await fixture.open(in: model)
             await fixture.take(1, in: session)
 
             await model.done()
@@ -166,6 +161,38 @@ struct SnapIdeaModelTests {
             await fixture.settle()
 
             #expect(try await fixture.captured() == [["1"]])
+        }
+    }
+
+    /// A long upload from the session before is still waited for, though iOS has ended the time for it.
+    @Test func leavingAsksForTimeAgainOnceIOSHasEndedIt() async throws {
+        try await SnapIdeaFixture.run { fixture in
+            let (sending, finishSending) = AsyncStream<Void>.makeStream()
+            let model = SnapIdeaModel(
+                camera: fixture.camera,
+                inbox: fixture.environment.mediaInbox,
+                keepAlive: fixture.keepAlive,
+                takeIn: { await fixture.environment.takeInMedia() },
+                onSaved: {
+                    for await _ in sending {}
+                }
+            )
+            model.appBecameActive()
+            let first = try await fixture.open(in: model)
+            await fixture.take(1, in: first)
+            await model.done()
+            fixture.keepAlive.expire()
+
+            let second = try await fixture.open(in: model)
+            await fixture.shutter.hold(2)
+            second.takePicture()
+            model.appLeftTheScreen()
+            #expect(fixture.keepAlive.isHolding)
+
+            await fixture.shutter.release(2)
+            finishSending.finish()
+            await fixture.settle()
+            #expect(try await fixture.environment.captureStore.all().count == 2)
         }
     }
 

@@ -178,9 +178,8 @@ public final class SnapIdeaModel {
     }
 
     private func hold() {
-        if keepAliveHolds == 0 {
-            keepAlive.begin()
-        }
+        // Each time, as a long upload can still hold on to time that iOS has ended since.
+        keepAlive.begin()
         keepAliveHolds += 1
     }
 

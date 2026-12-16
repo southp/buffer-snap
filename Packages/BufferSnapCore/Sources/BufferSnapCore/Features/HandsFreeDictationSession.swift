@@ -273,9 +273,8 @@ public final class HandsFreeDictationSession {
     }
 
     private func holdKeepAlive() {
-        if keepAliveHolds == 0 {
-            keepAlive.begin()
-        }
+        // Each time, as a long upload can still hold on to time that iOS has ended since.
+        keepAlive.begin()
         keepAliveHolds += 1
     }
 

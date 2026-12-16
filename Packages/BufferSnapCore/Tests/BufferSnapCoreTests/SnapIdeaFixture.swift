@@ -66,6 +66,11 @@ struct SnapIdeaFixture {
 
     /// Presses Snap an Idea, and waits until the camera is ready.
     func open() async throws -> SnapIdeaSession {
+        try await open(in: model)
+    }
+
+    /// The same, in a model that a test made itself.
+    func open(in model: SnapIdeaModel) async throws -> SnapIdeaSession {
         model.open()
         let session = try #require(model.session)
         Task {

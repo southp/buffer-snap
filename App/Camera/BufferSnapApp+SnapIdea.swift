@@ -15,10 +15,9 @@ extension BufferSnapApp {
             takeIn: {
                 await environment.takeInMedia()
             },
-            // As for a dictation.
+            // As for a dictation. `SnapIdeaModel` keeps the app awake until this returns, uploads included.
             onSaved: {
-                await environment.submissions.run()
-                await BackgroundSubmission.scheduleWakeUpForOpenBatch(on: environment.submissions)
+                await BackgroundSubmission.send(on: environment.submissions)
             }
         )
         SnapIdeaIntent.onRun = {

@@ -359,7 +359,7 @@ sequenceDiagram
   load, and the batch's header says "Sending 2 of 5".
 - **With the app off the screen,** iOS goes on with the uploads it has, and wakes the app once they've ended:
   [`161-background-uploads.md`](decisions/161-background-uploads.md). The app itself stays awake for up to 18 seconds
-  after leaving, so that a picture gets in and its idea goes. A video that's still being compressed waits for the app to
+  after leaving, and after a dictation or a camera session ends, so that a picture gets in and its idea goes. A video that's still being compressed waits for the app to
   run again.
 
 ```mermaid
