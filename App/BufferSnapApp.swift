@@ -90,6 +90,12 @@ struct BufferSnapApp: App {
             await environment.uploadTransport.collectAnswers()
             await BackgroundSubmission.send(on: environment.submissions)
         }
+        // The download that a share starts has ended (`docs/decisions/164-wake-the-app-with-a-download.md`).
+        .backgroundTask(.urlSession(matching: WakeUpDownload.matches)) { [environment] identifier in
+            await BackgroundSubmission.takeInShare(to: environment) {
+                await WakeUpDownload.finish(identifier)
+            }
+        }
         // `initial`, as the scene is already active the first time this reads it: without it, a first launch won't ask.
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .background {

@@ -17,13 +17,17 @@ final class ShareViewController: UIViewController {
         }
     }
 
+    /// Swiped down, rather than closed.
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        askForWakeUp()
+    }
+
     private func save() async {
         let time = TimeToFinish()
         await session.run()
         isModalInPresentation = false
-        if session.phase.hasSaved {
-            ShareWakeUp.ask()
-        }
+        askForWakeUp()
         time.end()
         switch session.phase {
         case .saved:
@@ -43,7 +47,15 @@ final class ShareViewController: UIViewController {
     }
 
     private func close() {
+        askForWakeUp()
         extensionContext?.completeRequest(returningItems: nil)
+    }
+
+    /// Also when the sheet is gone, as someone may have read it for longer than the first one waits.
+    private func askForWakeUp() {
+        if session.phase.hasSaved {
+            ShareWakeUp.ask()
+        }
     }
 
     private func makeSession() -> ShareSession {

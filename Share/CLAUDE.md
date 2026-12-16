@@ -9,7 +9,7 @@ Repo-wide rules are in the root `CLAUDE.md`; the data flow is in [`docs/architec
 |---|---|
 | `ShareViewController` | Starts the session, keeps the sheet up while it saves, and closes it |
 | `ShareView` | Draws a `ShareSession.Phase`. Every text someone reads is here |
-| `ShareWakeUp` | Will get the app started after a share. Empty until #170 |
+| `ShareWakeUp` | Has iOS start the app after a share, through `WakeUpDownloads` |
 | `BufferSnapInbox`, in `Packages/BufferSnapCore` | Everything else: which format to ask for, copying, the order, what counts as saved |
 
 Keep it that way: what's in `BufferSnapInbox` is tested on macOS in seconds, and nothing here can be.
@@ -18,9 +18,13 @@ Keep it that way: what's in `BufferSnapInbox` is tested on macOS in seconds, and
 
 - **Never link the `BufferSnapCore` product, or compile all of `Shared/`.** Only `BufferSnapInbox` and the theme, so that
   nothing which signs in, talks to Buffer or writes the captures is even in the binary
-  (`docs/decisions/164-the-extension-links-only-the-inbox.md`, `164-the-extension-never-sends.md`).
+  (`docs/decisions/164-the-extension-links-only-the-inbox.md`, `164-wake-the-app-with-a-download.md`).
 - **Never say "Saved" unless every file is whole in the inbox and its entry is complete**
   (`docs/decisions/164-what-a-share-says.md`).
+- **The one thing it asks the internet for is `WakeUpDownload.address`,** a file of our own, so that iOS starts the app.
+  Never put anything about the person or the share in that request. If it changes, so does what
+  `site/privacy/index.html` says about it.
+- **Nothing may wait for that download, or depend on it.** Ask for it only once the share is saved.
 - **Never load a video into memory or decode a picture.** iOS ends an extension that takes too much, without a word. The
   one exception is a picture that was never a file, which comes as a `UIImage`.
 - **Never log a file's name,** nor an error as it is: log its domain and code (`Logger.share(_:_:)`).
@@ -44,6 +48,18 @@ videos, and a Live Photo if its two files are named together.
 
 Photos' own sheet is the normal case. For the others (an item that never loads, one that fails, a `UIImage`, a link
 along with a picture), write a small throwaway app that puts them in a `UIActivityViewController`.
+
+**The wake-up** can be seen on the simulator too, with one difference: it never suspends an extension, which then hears
+the end of the download itself. So end its process once the sheet has closed. About 20 seconds after the share, iOS
+starts the app:
+
+```sh
+UDID="$(just _sim-udid)"
+pkill -9 -f "$UDID.*BufferSnapShare.appex"
+xcrun simctl spawn "$UDID" log stream --level info --predicate 'subsystem == "me.southp.buffersnap"'
+```
+
+When iOS really starts the app, and how late, only an iPhone shows.
 
 What ends up in the inbox:
 
