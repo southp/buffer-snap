@@ -65,6 +65,32 @@ struct CaptureListMediaTests {
         assertScreenSnapshot(of: row, named: "largest")
     }
 
+    /// Each reason that's about a file, and what would help: on its own, with words, and among other files.
+    @Test func failures() {
+        func failed(_ captures: [Capture], _ failure: Capture.Failure) -> [Capture] {
+            let batch = UUID()
+            return captures.map { capture in
+                var capture = capture
+                capture.status = .failed
+                capture.batchID = batch
+                capture.failure = failure
+                return capture
+            }
+        }
+        let videoAndLocation =
+            failed(
+                [capture([.video], minutesAgo: 62, length: 1_510), words("The whole opening", minutesAgo: 61)],
+                .videoTooLong)
+            + failed([capture([.video], minutesAgo: 120)], .locationNotRemoved)
+        assertScreenSnapshot(of: listScreen(videoAndLocation), named: "videoTooLongAndLocation")
+        assertScreenSnapshot(
+            of: listScreen(videoAndLocation), named: "videoTooLongAndLocation-dark", appearance: .dark)
+        let gifAndUnreadable =
+            failed([capture([.gif], minutesAgo: 60)], .mediaTooLarge)
+            + failed([capture([.picture, .picture, .picture], minutesAgo: 120)], .unreadableMedia)
+        assertScreenSnapshot(of: listScreen(gifAndUnreadable), named: "gifTooLargeAndUnreadable")
+    }
+
     /// No thumbnail, or not yet: the tiles keep their places.
     @Test func withoutThumbnails() {
         let captures = [capture([.picture, .gif, .video], minutesAgo: 1)]
@@ -79,11 +105,12 @@ extension CaptureListMediaTests {
     private func capture(
         _ kinds: [CaptureMedia.Kind],
         minutesAgo: Int,
+        length: TimeInterval = 42,
         status: Capture.Status = .pending,
         batch: UUID? = nil
     ) -> Capture {
         // The last has no length, as when a video won't say.
-        let durations: [TimeInterval?] = [42, 754, nil]
+        let durations: [TimeInterval?] = [length, 754, nil]
         return Capture(
             kind: .photo,
             createdAt: Capture.samplesReferenceDate.addingTimeInterval(-Double(minutesAgo) * 60),

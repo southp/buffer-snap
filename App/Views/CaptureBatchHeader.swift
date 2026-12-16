@@ -30,7 +30,8 @@ struct CaptureBatchHeader: View {
         case .open, .closed:
             row(hasSeveralCaptures ? Text("Waiting to send as one idea") : Text("Waiting to send"))
         case .failed:
-            row(failureTitle, detail: failureDetail, action: "Resend", onResend)
+            let message = BatchFailureMessage(batch)
+            row(Text(message.title), detail: message.detail.map { Text($0) }, action: "Resend", onResend)
         case .submitted where hasSeveralCaptures:
             row(Text("Sent as one idea"))
         case .submitted, .unsendable:
@@ -60,41 +61,11 @@ struct CaptureBatchHeader: View {
         case .failed where batch.failure == .heldAtSignIn:
             row(Text("Stored on this iPhone"))
         case .failed:
-            row(failureTitle)
+            row(Text(BatchFailureMessage(batch).title))
         case .submitted where hasSeveralCaptures:
             row(Text("Sent as one idea"))
         case .submitted, .unsendable:
             EmptyView()
-        }
-    }
-
-    /// Why it wasn't sent: `docs/decisions/46-say-why-a-batch-failed.md`.
-    private var failureTitle: Text {
-        switch batch.failure {
-        case .refused:
-            Text("Buffer refused this idea")
-        case .serverTrouble:
-            Text("Not sent: Buffer kept failing")
-        case .heldAtSignIn:
-            Text("Held at sign-in")
-        // #163 says what would help.
-        case .unreadableMedia, .locationNotRemoved, .mediaTooLarge, .videoTooLong, .refusedMedia, nil:
-            Text("Not sent")
-        }
-    }
-
-    /// What would help, when Resend alone might not.
-    private var failureDetail: Text? {
-        switch batch.failure {
-        case .refused where batch.captures.count > 1:
-            Text("Resend will likely fail again. Delete some of its captures, then resend the rest.")
-        case .refused:
-            Text("Resend will likely fail again.")
-        case .heldAtSignIn:
-            Text("Saved before this sign-in. Resend sends it to the account signed in now.")
-        case .serverTrouble, .unreadableMedia, .locationNotRemoved, .mediaTooLarge, .videoTooLong, .refusedMedia,
-            nil:
-            nil
         }
     }
 
