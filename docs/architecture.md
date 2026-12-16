@@ -8,14 +8,14 @@ SwiftUI shells over it.
   they hold the state and the actions on it. Dictating outside the app, the only way to capture, is
   `HandsFreeDictation`, a pure state machine, run by `HandsFreeDictationSession`.
 - **Services** are `Sendable` protocols with `async throws` methods (`CaptureStore`, `AuthService`,
-  `SpeechTranscriber`, `BufferClient`, `ConnectivityMonitor`, `BatchWindowSetting`). Each one starts with a mock or
+  `SpeechTranscriber`, `BufferClient`, `ConnectivityMonitor`, `BatchWindowSetting`, `MediaStore`). Each one starts with a mock or
   in-memory implementation, and a real one replaces it later without touching the models. `JSONFileCaptureStore`,
-  `OAuthAuthService`, `GraphQLBufferClient` and `NetworkPathConnectivityMonitor` are the real ones so far.
+  `OAuthAuthService`, `GraphQLBufferClient`, `NetworkPathConnectivityMonitor` and `FileMediaStore` are the real ones so far.
   `SubmissionQueue` is an actor on top of them. `AppleSpeechTranscriber` lives in the app rather than Core, because
   `AVAudioSession` doesn't exist on macOS, where Core's tests run.
 - **`AppEnvironment`** bundles the services. `BufferSnapApp` builds it once, as the composition root, and is the
   only place that picks which implementations run.
-- **Models** are plain `Sendable` values (`Capture`, `AppVersion`). `ProjectLinks` holds where the app's help and code
+- **Models** are plain `Sendable` values (`Capture`, `CaptureMedia`, `AppVersion`). `ProjectLinks` holds where the app's help and code
   live. `DictationPlacement` lists where Dictate an Idea can go and the steps to put it there, each with a sketch and
   the gesture it acts out, which the How to Add guide shows. `Appearance` is how the app looks (System, Light or
   Dark), with each choice's name and symbol for the account menu, and reads a stored choice back.
@@ -59,6 +59,7 @@ flowchart TD
             AccountStore["AccountStore"]
             AvatarStore["AvatarImageStore"]
             AvatarDownloader["AvatarDownloader"]
+            MediaStore["MediaStore"]
         end
         Queue["SubmissionQueue (planner, back-off)"]
         subgraph impls["Implementations"]
@@ -67,6 +68,8 @@ flowchart TD
             MockSpeech["MockSpeechTranscriber"]
             FileStore["JSONFileCaptureStore"]
             Capped["CappedCaptureStore (wraps a store)"]
+            Cleaning["MediaCleaningCaptureStore (wraps a store)"]
+            MediaImpls["FileMediaStore, InMemoryMediaStore"]
             OAuth["OAuthAuthService → KeychainSessionStore"]
             GraphQL["GraphQLBufferClient, MockBufferClient"]
             Path["NetworkPathConnectivityMonitor, MockConnectivityMonitor"]
@@ -104,6 +107,9 @@ flowchart TD
     InMemory -->|implements| CaptureStore
     FileStore -->|implements| CaptureStore
     Capped -->|implements| CaptureStore
+    Cleaning -->|implements| CaptureStore
+    Cleaning -->|"deletes files no capture needs"| MediaStore
+    MediaImpls -->|implements| MediaStore
     MockAuth -->|implements| AuthService
     OAuth -->|implements| AuthService
     GraphQL -->|implements| BufferClient
@@ -278,6 +284,26 @@ Installs from before #40 have a `captures.json` holding only mock captures. The 
 reads it: [`40-new-capture-file.md`](decisions/40-new-capture-file.md). Installs from between #40 and #41 can have mock
 captures among real ones in `captures-v2.json`, and the app deletes just those at launch:
 [`41-remove-mock-captures-by-text.md`](decisions/41-remove-mock-captures-by-text.md).
+
+## Pictures and videos
+
+A capture made by a camera session or a share has `media`: a list of `CaptureMedia`, each naming one file in the
+`MediaStore`. `FileMediaStore` keeps the files in the app's own Application Support, each with a small thumbnail that has
+none of the file's metadata. Nothing in the app creates one yet: the inbox for the share sheet and the camera is #171.
+
+```mermaid
+flowchart LR
+    Source["A picture or video"] -->|"MediaStore.add(copying:)"| Files[("CaptureMedia/<br/>file + thumbnail")]
+    Files -->|"CaptureMedia"| Save["captureStore.add(_:)"]
+    Save -->|"claim(_:)"| Files
+    Change["Delete, Clear Submitted,<br/>sent, launch"] --> CleanUp["MediaCleaningCaptureStore.cleanUp()"]
+    CleanUp -->|"deletes what no capture needs"| Files
+```
+
+There's one clean-up. `AppEnvironment` puts `MediaCleaningCaptureStore` in front of the capture store, so every delete and
+every send goes through it. An unsent capture keeps its files and thumbnails, and a sent one only its thumbnails. A file
+whose capture is still to be saved is out of its reach, and if the captures can't be read, it deletes nothing:
+[`159-media-files.md`](decisions/159-media-files.md).
 
 ## Dictating without opening the app
 

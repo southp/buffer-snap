@@ -1,6 +1,9 @@
 /// Every service the app needs, built once at the composition root (`BufferSnapApp`) and handed down.
 public struct AppEnvironment: Sendable {
+    /// The captures. Removing one through this also deletes its files from `mediaStore`.
     public let captureStore: any CaptureStore
+    /// The files behind the captures' pictures and videos.
+    public let mediaStore: any MediaStore
     public let auth: any AuthService
     /// The one queue, on the one `AuthService`: everything that sends goes through this.
     public let submissions: SubmissionQueue
@@ -12,9 +15,12 @@ public struct AppEnvironment: Sendable {
     public let avatarDownloader: any AvatarDownloader
     /// The account's picture between launches.
     public let avatarStore: any AvatarImageStore
+    private let mediaCleaner: MediaCleaningCaptureStore
 
+    /// `captureStore` and `mediaStore` belong together: a file that no capture in `captureStore` names gets deleted.
     public init(
         captureStore: any CaptureStore,
+        mediaStore: any MediaStore = InMemoryMediaStore(),
         auth: any AuthService,
         bufferClient: any BufferClient,
         connectivity: any ConnectivityMonitor,
@@ -23,10 +29,13 @@ public struct AppEnvironment: Sendable {
         avatarDownloader: any AvatarDownloader = NoAvatarDownloader(),
         avatarStore: any AvatarImageStore = InMemoryAvatarImageStore()
     ) {
-        self.captureStore = captureStore
+        let mediaCleaner = MediaCleaningCaptureStore(base: captureStore, media: mediaStore)
+        self.mediaCleaner = mediaCleaner
+        self.captureStore = mediaCleaner
+        self.mediaStore = mediaStore
         self.auth = auth
         submissions = SubmissionQueue(
-            store: captureStore,
+            store: mediaCleaner,
             auth: auth,
             client: bufferClient,
             planner: SubmissionPlanner { batchWindow.window }
@@ -36,6 +45,11 @@ public struct AppEnvironment: Sendable {
         self.accountStore = accountStore
         self.avatarDownloader = avatarDownloader
         self.avatarStore = avatarStore
+    }
+
+    /// Deletes the files no capture needs, for launch: a crash can leave some behind.
+    public func cleanUpMedia() async {
+        await mediaCleaner.cleanUp()
     }
 
     /// An environment of mocks: an in-memory store that starts with `seed`, a sign-in that always succeeds, a
