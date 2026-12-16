@@ -78,9 +78,27 @@ build: gen
         -derivedDataPath {{derived_data}} \
         | xcbeautify
 
-# Run the Core package's unit tests on macOS with `swift test` (no simulator, no Xcode project).
+# Run the Core package's unit tests on macOS with `swift test` (no simulator, no Xcode project), for up to 5 minutes.
 test-core:
-    swift test --package-path Packages/BufferSnapCore
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Building first keeps it out of the limit.
+    swift build --build-tests --package-path Packages/BufferSnapCore
+    # They take seconds, so after this long they hang. Swift Testing's own time limit can't stop tests that block every
+    # thread it would run on, so this does it from outside, and prints what each thread is waiting for.
+    (
+        for ((second = 0; second < ${CORE_TEST_LIMIT:-300}; second++)); do
+            sleep 1
+        done
+        echo "error: the Core tests hang. Stopping them. Each thread, and what it's waiting for:" >&2
+        for pid in $(pgrep -f 'swiftpm-testing-helper.*{{justfile_directory()}}/Packages/'); do
+            sample "$pid" 1 -mayDie >&2 || true
+            kill -9 "$pid"
+        done
+    ) &
+    watchdog=$!
+    trap 'kill "$watchdog" 2>/dev/null || true' EXIT
+    swift test --skip-build --package-path Packages/BufferSnapCore
 
 # Run every test: Core's (test-core), then the app's unit and snapshot tests on the pinned simulator.
 test: gen test-core
