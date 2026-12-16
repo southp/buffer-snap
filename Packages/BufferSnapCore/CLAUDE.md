@@ -29,3 +29,7 @@ The app's logic: models, services and view models. Layers and data flow: [`docs/
 - Test public behavior through `import BufferSnapCore` (not `@testable`), and test models against
   `InMemoryCaptureStore` / `MockAuthService`, or a failing fake from `TestDoubles.swift` for error paths.
 - Mark suites that use view models `@MainActor`.
+- Never wait in a blocking call inside an `async` test, such as `AVAssetReader`'s `copyNextSampleBuffer()`. Async tests
+  share as many threads as the machine has cores, three on CI, so a few of them waiting can stop every test for good.
+  Give the call a thread of its own, like `VideoReading` does.
+- `just test-core` stops the tests after 5 minutes and prints what each thread is waiting for. Look there for a hang.
