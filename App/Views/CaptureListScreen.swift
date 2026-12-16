@@ -28,6 +28,9 @@ struct CaptureListScreen: View {
     private let appVersion = AppVersion(infoDictionary: Bundle.main.infoDictionary)
     /// What the permission row shows, or `nil` while there's nothing to fix.
     private let permissionNotice: DictationNotice?
+    /// What the row that asks to sign in again shows, given whether a picture or video waits for that.
+    private let signInAgainPrompt: (Bool) -> AppModel.SignInPrompt?
+    private let onSignInAgain: () -> Void
 
     init(
         store: any CaptureStore,
@@ -39,7 +42,9 @@ struct CaptureListScreen: View {
         avatarImage: Data?,
         onSignIn: @escaping () -> Void,
         onSignOut: @escaping () -> Void,
-        permissionNotice: DictationNotice?
+        permissionNotice: DictationNotice?,
+        signInAgainPrompt: @escaping (Bool) -> AppModel.SignInPrompt?,
+        onSignInAgain: @escaping () -> Void
     ) {
         _model = State(initialValue: CaptureListModel(store: store, submissions: submissions))
         _thumbnails = State(initialValue: ThumbnailLoader(store: mediaStore))
@@ -51,6 +56,8 @@ struct CaptureListScreen: View {
         self.onSignIn = onSignIn
         self.onSignOut = onSignOut
         self.permissionNotice = permissionNotice
+        self.signInAgainPrompt = signInAgainPrompt
+        self.onSignInAgain = onSignInAgain
     }
 
     var body: some View {
@@ -111,7 +118,9 @@ struct CaptureListScreen: View {
                 avatarImage: avatarImage,
                 onSignIn: onSignIn,
                 onSignOut: onSignOut,
-                permissionNotice: permissionNotice
+                permissionNotice: permissionNotice,
+                signInAgainPrompt: signInAgainPrompt(model.isMediaWaitingForSignIn),
+                onSignInAgain: onSignInAgain
             )
         }
         .navigationDestination(isPresented: $isShowingBatchingSettings) {
