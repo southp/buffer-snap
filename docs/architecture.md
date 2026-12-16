@@ -8,9 +8,11 @@ SwiftUI shells over it.
   they hold the state and the actions on it. Dictating outside the app, the only way to capture, is
   `HandsFreeDictation`, a pure state machine, run by `HandsFreeDictationSession`.
 - **Services** are `Sendable` protocols with `async throws` methods (`CaptureStore`, `AuthService`,
-  `SpeechTranscriber`, `BufferClient`, `ConnectivityMonitor`, `BatchWindowSetting`, `MediaStore`, `MediaInbox`). Each one starts with a mock or
+  `SpeechTranscriber`, `BufferClient`, `ConnectivityMonitor`, `BatchWindowSetting`, `MediaStore`, `MediaInbox`,
+  `MediaPreparer`, `MediaUploader`, `UploadTransport`). Each one starts with a mock or
   in-memory implementation, and a real one replaces it later without touching the models. `JSONFileCaptureStore`,
-  `OAuthAuthService`, `GraphQLBufferClient`, `NetworkPathConnectivityMonitor`, `FileMediaStore` and `FileMediaInbox` are the real ones so far.
+  `OAuthAuthService`, `GraphQLBufferClient`, `NetworkPathConnectivityMonitor`, `FileMediaStore`, `FileMediaInbox`,
+  `FileMediaPreparer`, `BufferMediaUploader` and `InProcessUploadTransport` are the real ones so far.
   `SubmissionQueue` and `MediaIntake` are actors on top of them. `AppleSpeechTranscriber` lives in the app rather than Core, because
   `AVAudioSession` doesn't exist on macOS, where Core's tests run.
 - **`AppEnvironment`** bundles the services. `BufferSnapApp` builds it once, as the composition root, and is the
@@ -61,6 +63,9 @@ flowchart TD
             AvatarDownloader["AvatarDownloader"]
             MediaStore["MediaStore"]
             MediaInbox["MediaInbox"]
+            Uploader["MediaUploader"]
+            Transport["UploadTransport"]
+            Preparer["MediaPreparer"]
         end
         Queue["SubmissionQueue (planner, back-off)"]
         Intake["MediaIntake"]
@@ -73,6 +78,9 @@ flowchart TD
             Cleaning["MediaCleaningCaptureStore (wraps a store)"]
             MediaImpls["FileMediaStore, InMemoryMediaStore"]
             InboxImpls["FileMediaInbox, InMemoryMediaInbox"]
+            BufferUploader["BufferMediaUploader, MockMediaUploader"]
+            InProcess["InProcessUploadTransport"]
+            PreparerImpls["FileMediaPreparer, MockMediaPreparer"]
             OAuth["OAuthAuthService → KeychainSessionStore"]
             GraphQL["GraphQLBufferClient, MockBufferClient"]
             Path["NetworkPathConnectivityMonitor, MockConnectivityMonitor"]
@@ -116,6 +124,15 @@ flowchart TD
     InboxImpls -->|implements| MediaInbox
     Env --> Intake
     Queue -->|"before each pass"| Intake
+    Queue -->|"due batches with files"| Uploader
+    BufferUploader -->|implements| Uploader
+    BufferUploader --> CaptureStore
+    BufferUploader --> MediaStore
+    BufferUploader --> AuthService
+    BufferUploader --> Preparer
+    BufferUploader --> Transport
+    InProcess -->|implements| Transport
+    PreparerImpls -->|implements| Preparer
     Intake --> MediaInbox
     Intake --> MediaStore
     Intake --> Cleaning
@@ -239,10 +256,13 @@ flowchart LR
         Planner["What: SubmissionPlanner.plan"]
         Close["Close the batch: store its batchID"]
         Send["createIdea, one per batch"]
-        Read --> Planner -->|"send"| Close --> Send
+        Read --> Planner -->|"send, or upload first"| Close --> Send
         Send -->|next| Read
     end
     when --> TakeIn --> Read
+    Close -->|"files to upload"| Uploader["BufferMediaUploader"]
+    Uploader -->|"asset IDs"| Store
+    Uploader -.->|"all in: run()"| TakeIn
     Send -->|"Submitted or Failed"| Store[("CaptureStore")]
     Send -.->|"capturesChanged"| List["CaptureListModel"]
     Send -.->|"sessionLost"| Check["AppModel.checkSession()"]
@@ -258,11 +278,57 @@ for a pass that can't start: [`105-say-when-buffer-asks-to-wait.md`](decisions/1
 
 All of this runs in the app's process, on the one `AuthService`: [`44-background-sending.md`](decisions/44-background-sending.md). Signed out, the queue waits quietly without calling Buffer. Before any sign-in, pending captures are held, so they can't reach the next account by themselves, and it asks once what to do with them: [`68-ideas-at-sign-in.md`](decisions/68-ideas-at-sign-in.md).
 
+### Pictures and videos
+
+A batch's files go to Buffer first, each in a request of its own to `uploads.buffer.com`, and then `createIdea` names
+them. `SubmissionQueue` closes a batch that's due and hands it to `BufferMediaUploader`, and goes on with the next one,
+so a note never waits for a video. Once the last file is in, the uploader asks for another pass:
+[`161-uploads-apart-from-the-queue.md`](decisions/161-uploads-apart-from-the-queue.md).
+
+```mermaid
+sequenceDiagram
+    participant Queue as SubmissionQueue
+    participant Uploader as BufferMediaUploader
+    participant Preparer as MediaPreparer
+    participant Store as captureStore
+    participant Transport as UploadTransport
+    participant Buffer as uploads.buffer.com
+    Queue->>Uploader: upload(batches, organizationID)
+    loop Each file without an asset ID, three at a time
+        Uploader->>Preparer: prepare(): no location, within the limits
+        Uploader->>Store: record(.sending): the upload's ID
+        Uploader->>Transport: start(request, file)
+        Transport->>Buffer: POST /uploads
+        Buffer->>Transport: 201 with the asset ID
+        Transport->>Uploader: response(to:)
+        Uploader->>Store: record(.finished), if it still waits for that ID
+        Uploader->>Transport: discard()
+    end
+    Uploader-->>Queue: batchReady
+    Queue->>Queue: createIdea(text, media)
+```
+
+- **A relaunch** uploads only what has no asset ID. If the transport still knows a file's upload, the uploader waits for
+  that answer instead of sending the file again.
+- **Asset IDs belong to one account.** Any change of a capture's status forgets them in the same write, which covers a
+  hold for a sign-in and a Resend, and an answer to an upload from before that isn't saved:
+  [`161-upload-ids.md`](decisions/161-upload-ids.md). Uploads also stop then, and when someone signs out.
+- **A sign-in that can't upload** isn't a failure: pictures wait, text goes on, and `needsSignInForMedia` says so.
+- **For the list,** `uploadProgress` has the files done and in total of each batch that's uploading right now. The events
+  `uploadsChanged` and `signInForMediaChanged` say when to ask again.
+- **With the app off the screen,** uploads get the time iOS gives a background refresh or an app that just left. What
+  isn't done by then starts over later: the transport's uploads end with the app, until #170 has an answer.
+
+To try it on a simulator, a Debug build adds a made-up picture with the launch argument `-samplePicture YES`. With
+`-mockAuth signedIn` its upload goes nowhere and takes 3 seconds, and `-mockUpload missingScope` or
+`-mockUpload refuseFirst` makes it fail.
+
 ## Batches
 
 Captures with less than the window between them (5 minutes unless the setting says otherwise) become one idea, in the order they were made, separated by blank lines. Pictures and videos join them the same way, so a picture and the words dictated just after it are one idea. One idea takes at most 10 attachments, and what goes past that starts the next: [`159-ten-attachments-per-idea.md`](decisions/159-ten-attachments-per-idea.md).
 
-**Media doesn't go yet.** Nothing can upload it until #161, so `SubmissionPlanner` passes over a batch with media, its text included. It stays pending and doesn't hold up later ideas.
+A batch with pictures or videos closes before its first upload, and its idea goes once every file is in. Until then
+`SubmissionPlanner` passes over it, its text included, and it doesn't hold up later ideas.
 
 ```mermaid
 stateDiagram-v2
@@ -352,8 +418,9 @@ a picture shared just before it.
 ### Before uploading
 
 `MediaPreparer` makes the copy that gets uploaded, without its location and within Buffer's limits. `PreparedMedia` is the
-proof: `checked(_:kind:limits:)` reads the copy back, and nothing else can make one. Nothing calls it yet: the uploader is
-#161.
+proof: `checked(_:kind:limits:)` reads the copy back, and nothing else can make one. The uploader sends nothing else, with
+the kind the copy turned out to be. The copies are in `PreparedMedia/` in Application Support, out of backups, until
+their file is in.
 
 ```mermaid
 flowchart LR
