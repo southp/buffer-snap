@@ -5,14 +5,19 @@ What each version of BufSnap brought, newest first, and what's next. Every versi
 
 | Version | Milestone | Status |
 |---|---|---|
-| 1.1.1 | [Smoother](https://github.com/southp/buffer-snap/milestone/5) | 🚧 Done and ready to submit to the App Store ([#134](https://github.com/southp/buffer-snap/issues/134)) |
+| 1.2 | [Snap](https://github.com/southp/buffer-snap/milestone/6) | 🚧 In progress |
+| 1.1.1 | [Smoother](https://github.com/southp/buffer-snap/milestone/5) | ✅ Live on Nov. 18, 2026 |
 | 1.1 | [Polishing](https://github.com/southp/buffer-snap/milestone/4) | ✅ Live on Nov. 17, 2026 |
 | 1.0 | [v1](https://github.com/southp/buffer-snap/milestone/3) | ✅ Live on Nov. 11, 2026, and entered in Buffer Commit the same day |
 
 ## What's next
 
-- Capturing multiple pictures in one camera session. Buffer's API needs public URLs for images, so this depends on a
-  hosting decision.
+- **1.2, Snap:** ideas from pictures and videos, now that
+  [Buffer's API takes media uploads](https://buffer.com/resources/api-media-uploads/).
+  - Share pictures and videos to BufSnap from Photos and other apps
+    ([#164](https://github.com/southp/buffer-snap/issues/164)).
+  - Take pictures with a "Snap an Idea" control ([#165](https://github.com/southp/buffer-snap/issues/165)).
+  - Pictures and a dictation captured close together become one idea.
 - The [open issues](https://github.com/southp/buffer-snap/issues).
 
 ## 1.1.1, Smoother
