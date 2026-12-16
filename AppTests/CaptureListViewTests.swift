@@ -48,15 +48,25 @@ struct CaptureListViewTests {
         assertScreenSnapshot(of: listScreen(captures), named: "openFailedAndSent-dark", appearance: .dark)
     }
 
-    /// Its window has ended, or it's closed: it goes when it can, with nothing left to tap.
+    /// Its window has ended, or it's closed: it goes when it can, with nothing left to tap. Several captures say that
+    /// they go as one idea.
     @Test func waitingToSend() {
-        let closed = Capture(
-            kind: .text,
-            createdAt: Capture.samplesReferenceDate.addingTimeInterval(-60),
-            text: "Sent as soon as there's a connection",
-            batchID: UUID()
-        )
-        assertScreenSnapshot(of: listScreen([closed]), named: "closedBatch")
+        func closed(_ text: String, secondsAgo: TimeInterval, batch: UUID) -> Capture {
+            Capture(
+                kind: .text,
+                createdAt: Capture.samplesReferenceDate.addingTimeInterval(-secondsAgo),
+                text: text,
+                batchID: batch
+            )
+        }
+        let one = closed("Sent as soon as there's a connection", secondsAgo: 60, batch: UUID())
+        assertScreenSnapshot(of: listScreen([one]), named: "closedBatch")
+        let batch = UUID()
+        let several = [
+            closed("Newsletter intro", secondsAgo: 120, batch: batch),
+            closed("Link to the launch", secondsAgo: 60, batch: batch),
+        ]
+        assertScreenSnapshot(of: listScreen(several), named: "closedBatchOfSeveral")
     }
 
     /// Each reason a batch didn't go, and what the header says would help: a refused batch of several captures, a
