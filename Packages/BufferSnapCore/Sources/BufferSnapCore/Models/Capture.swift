@@ -26,6 +26,14 @@ public struct Capture: Identifiable, Codable, Sendable, Equatable {
         /// Held back when a sign-in started, as it may belong to someone else:
         /// `docs/decisions/44-hold-captures-at-sign-in.md`.
         case heldAtSignIn
+        /// A picture or a video that can't be read, or isn't one.
+        case unreadableMedia
+        /// Its location couldn't be removed, so it's never sent: `docs/decisions/160-always-remove-location.md`.
+        case locationNotRemoved
+        /// A GIF over Buffer's limit. Pictures are made to fit.
+        case mediaTooLarge
+        /// A video that's over the limit, even compressed: `docs/decisions/160-hundred-megabytes-per-video.md`.
+        case videoTooLong
     }
 
     /// Which batch of captures became, or will become, one idea.
