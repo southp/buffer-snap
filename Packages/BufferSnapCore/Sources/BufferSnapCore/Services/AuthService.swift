@@ -51,12 +51,15 @@ public enum AuthError: Error, Equatable, Sendable {
     }
 }
 
-/// An `AuthService` whose sign-in always succeeds, for tests, previews and the mocked app.
+/// An `AuthService` whose sign-in succeeds, for tests, previews and the mocked app. Each sign-in throws the next of
+/// `signInFailures` first, if there are any.
 public actor MockAuthService: AuthService {
     private let startsWithSavedSession: Bool
     private var isSignedIn: Bool
+    private var signInFailures: [AuthError]
 
-    public init(hasSavedSession: Bool = false) {
+    public init(hasSavedSession: Bool = false, signInFailures: [AuthError] = []) {
+        self.signInFailures = signInFailures
         startsWithSavedSession = hasSavedSession
         isSignedIn = hasSavedSession
     }
@@ -65,7 +68,10 @@ public actor MockAuthService: AuthService {
         startsWithSavedSession
     }
 
-    public func signIn() {
+    public func signIn() throws {
+        if !signInFailures.isEmpty {
+            throw signInFailures.removeFirst()
+        }
         isSignedIn = true
     }
 

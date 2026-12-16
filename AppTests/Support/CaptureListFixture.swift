@@ -11,6 +11,7 @@ func listScreen(
     hasLoaded: Bool = true,
     isOffline: Bool = false,
     rateLimitedUntil: Date? = nil,
+    signInAgainPrompt: AppModel.SignInPrompt? = nil,
     isSyncing: Bool = false,
     problem: CaptureListModel.Problem? = nil,
     signInPrompt: AppModel.SignInPrompt? = nil,
@@ -32,6 +33,7 @@ func listScreen(
                 batches: batches,
                 isOffline: isOffline,
                 rateLimitedUntil: rateLimitedUntil,
+                needsSignInForMedia: signInAgainPrompt != nil,
                 now: now
             ),
             isSyncing: isSyncing,
@@ -57,7 +59,8 @@ func listScreen(
             avatarImage: avatarImage,
             onSignIn: {},
             onSignOut: {},
-            permissionNotice: permissionNotice
+            permissionNotice: permissionNotice,
+            signInAgainPrompt: signInAgainPrompt
         )
     }
 }

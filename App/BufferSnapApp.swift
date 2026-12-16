@@ -157,7 +157,10 @@ struct BufferSnapApp: App {
         #if DEBUG
             // A way past sign-in on the simulator, not in Release (`docs/decisions/43-mock-auth-launch-argument.md`).
             if let mockAuth = UserDefaults.standard.string(forKey: "mockAuth") {
-                return MockAuthService(hasSavedSession: mockAuth == "signedIn")
+                // `-mockSignIn cancelFirst` is someone closing Buffer's page once.
+                let failures: [AuthError] =
+                    UserDefaults.standard.string(forKey: "mockSignIn") == "cancelFirst" ? [.cancelled] : []
+                return MockAuthService(hasSavedSession: mockAuth == "signedIn", signInFailures: failures)
             }
         #endif
         return OAuthAuthService(

@@ -40,19 +40,27 @@ struct SignInPromptRow: View {
             }
             .buttonStyle(.paperInkPrimary)
             .disabled(prompt.isSigningIn)
-            // Shown before the tap too: once open, Buffer's sign-in page covers this row. Buffer emails the link
-            // when it doesn't recognize the sign-in, which the private sheet makes common (#56).
-            Text("Buffer may email you a link to confirm it's you. Open it, then come back to BufSnap to finish.")
-                .font(.inter(.footnote))
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
+            SignInEmailHint()
         }
     }
 }
 
+/// Shown before the tap too: once open, Buffer's sign-in page covers the row. Buffer emails the link when it doesn't
+/// recognize the sign-in, which the private sheet makes common (#56).
+struct SignInEmailHint: View {
+    var body: some View {
+        Text("Buffer may email you a link to confirm it's you. Open it, then come back to BufSnap to finish.")
+            .font(.inter(.footnote))
+            .foregroundStyle(Theme.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// What happened to the last sign-in. Closing the page was the user's own choice, so only that isn't shown as an error.
-private struct SignInNoticeLabel: View {
+struct SignInNoticeLabel: View {
     let notice: AppModel.SignInNotice
+    /// Whether it was a sign-in while signed in, so that nothing has changed.
+    var isSignedIn = false
 
     var body: some View {
         Text(message)
@@ -63,6 +71,12 @@ private struct SignInNoticeLabel: View {
 
     private var message: LocalizedStringKey {
         switch notice {
+        case .cancelled where isSignedIn:
+            "Sign-in cancelled. You're still signed in as before."
+        case .denied where isSignedIn:
+            "Buffer access wasn't allowed. You're still signed in as before."
+        case .failed where isSignedIn:
+            "Buffer couldn't finish signing you in. You're still signed in as before."
         case .cancelled:
             "Sign-in cancelled. Your ideas stay on this iPhone."
         case .denied:

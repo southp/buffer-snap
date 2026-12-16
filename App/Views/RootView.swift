@@ -28,7 +28,13 @@ struct RootView: View {
                         await appModel.signOut()
                     }
                 },
-                permissionNotice: appModel.permissionNotice
+                permissionNotice: appModel.permissionNotice,
+                signInAgainPrompt: appModel.signInAgainPrompt(isMediaWaiting:),
+                onSignInAgain: {
+                    Task {
+                        await appModel.signInAgain()
+                    }
+                }
             )
         }
         // Ink for the system's own controls, such as the back button. Accents are set where they're drawn.

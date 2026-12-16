@@ -8,6 +8,8 @@ struct CaptureBatchHeader: View {
     let now: Date
     /// Whether anyone is signed in. Without a session nothing goes, so there's nothing to offer or promise.
     var isSignedIn = true
+    /// Whether its pictures or videos can't go before someone signs in again, so there's no time to promise.
+    var needsSignInAgain = false
     /// How far its files are, while they're being uploaded, or `nil` if nothing is.
     var uploadProgress: UploadProgress?
     /// Called when the user asks to send the open batch without waiting.
@@ -19,7 +21,9 @@ struct CaptureBatchHeader: View {
 
     @ViewBuilder
     var body: some View {
-        if isSignedIn {
+        if needsSignInAgain {
+            row(Text("Waiting for you to sign in again"))
+        } else if isSignedIn {
             signedIn
         } else {
             signedOut

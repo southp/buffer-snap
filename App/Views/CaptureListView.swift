@@ -64,9 +64,19 @@ struct CaptureListView: View {
     let onSignOut: () -> Void
     /// What the permission row says while Dictate an Idea can't listen, or `nil` while there's nothing to fix.
     let permissionNotice: DictationNotice?
+    /// What the row for pictures and videos that need a new sign-in shows, or `nil` while none do.
+    var signInAgainPrompt: AppModel.SignInPrompt?
+    /// Called when the user asks to sign in again for those.
+    var onSignInAgain: () -> Void = {}
 
     private var isSignedIn: Bool {
         signInPrompt == nil
+    }
+
+    /// Whether anything goes to Buffer right now. Nothing does while signed out, or while someone signs in again, when
+    /// what waits is held.
+    private var isSending: Bool {
+        isSignedIn && signInAgainPrompt?.isSigningIn != true
     }
 
     var body: some View {
@@ -77,6 +87,12 @@ struct CaptureListView: View {
             if let signInPrompt {
                 Section {
                     SignInPromptRow(prompt: signInPrompt, onSignIn: onSignIn)
+                        .cardRow(verticalPadding: 14)
+                }
+            }
+            if let signInAgainPrompt {
+                Section {
+                    SignInAgainRow(prompt: signInAgainPrompt, onSignInAgain: onSignInAgain)
                         .cardRow(verticalPadding: 14)
                 }
             }
@@ -124,7 +140,8 @@ struct CaptureListView: View {
                     CaptureBatchHeader(
                         batch: batch,
                         now: now,
-                        isSignedIn: isSignedIn,
+                        isSignedIn: isSending,
+                        needsSignInAgain: signInAgainPrompt != nil && batch.isWaitingForUploads,
                         uploadProgress: uploads[batch.id],
                         onSendNow: onSendNow
                     ) {
@@ -175,7 +192,7 @@ struct CaptureListView: View {
     }
 
     private var showsSyncStatus: Bool {
-        syncStatus != .nothingYet && isSignedIn
+        syncStatus != .nothingYet && isSending
     }
 
     private var showsEmptyState: Bool {
