@@ -320,7 +320,8 @@ sequenceDiagram
   up mobile data, and Resend starts the count again.
 - **A sign-in that can't upload** isn't a failure: pictures wait, text goes on, and `needsSignInForMedia` says so.
 - **For the list,** `uploadProgress` has the files done and in total of each batch that's uploading right now. The events
-  `uploadsChanged` and `signInForMediaChanged` say when to ask again.
+  `uploadsChanged` and `signInForMediaChanged` say when to ask again. `CaptureListModel` reads the progress with each
+  load, and the batch's header says "Sending 2 of 5".
 - **With the app off the screen,** uploads get the time iOS gives a background refresh or an app that just left. What
   isn't done by then starts over later: the transport's uploads end with the app, until #170 has an answer.
 

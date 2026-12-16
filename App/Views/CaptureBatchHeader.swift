@@ -8,6 +8,8 @@ struct CaptureBatchHeader: View {
     let now: Date
     /// Whether anyone is signed in. Without a session nothing goes, so there's nothing to offer or promise.
     var isSignedIn = true
+    /// How far its files are, while they're being uploaded, or `nil` if nothing is.
+    var uploadProgress: UploadProgress?
     /// Called when the user asks to send the open batch without waiting.
     let onSendNow: () -> Void
     /// Called when the user asks to send a failed batch again.
@@ -25,10 +27,8 @@ struct CaptureBatchHeader: View {
     @ViewBuilder
     private var signedIn: some View {
         switch batch.state {
-        case .open(let sendsAt) where batch.isWaiting(at: now):
-            row(sendsTitle(at: sendsAt), action: "Send now", onSendNow)
         case .open, .closed:
-            row(hasSeveralCaptures ? Text("Waiting to send as one idea") : Text("Waiting to send"))
+            waiting
         case .failed:
             let message = BatchFailureMessage(batch)
             row(Text(message.title), detail: message.detail.map { Text($0) }, action: "Resend", onResend)
@@ -37,6 +37,18 @@ struct CaptureBatchHeader: View {
         case .submitted, .unsendable:
             // A single capture's own row already says it all.
             EmptyView()
+        }
+    }
+
+    /// On its way, counting down, or held up by something that passes.
+    @ViewBuilder
+    private var waiting: some View {
+        if let uploadProgress {
+            row(Text(uploadProgress.title))
+        } else if case .open(let sendsAt) = batch.state, batch.isWaiting(at: now) {
+            row(sendsTitle(at: sendsAt), action: "Send now", onSendNow)
+        } else {
+            row(hasSeveralCaptures ? Text("Waiting to send as one idea") : Text("Waiting to send"))
         }
     }
 

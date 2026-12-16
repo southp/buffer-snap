@@ -65,6 +65,19 @@ struct CaptureListMediaTests {
         assertScreenSnapshot(of: row, named: "largest")
     }
 
+    /// Being uploaded: the header counts the files, and there's nothing left to tap. A note beside it reads as ever.
+    @Test func uploading() {
+        let uploading = UUID()
+        let captures = [
+            words("A note made meanwhile", minutesAgo: 1, batch: UUID()),
+            capture([.picture, .picture, .picture, .picture, .video], minutesAgo: 12, batch: uploading),
+            words("Five from the opening", minutesAgo: 11, batch: uploading),
+        ]
+        let uploads = [uploading: UploadProgress(done: 1, total: 5)]
+        assertScreenSnapshot(of: listScreen(captures, uploads: uploads), named: "uploading")
+        assertScreenSnapshot(of: listScreen(captures, uploads: uploads), named: "uploading-dark", appearance: .dark)
+    }
+
     /// Each reason that's about a file, and what would help: on its own, with words, and among other files.
     @Test func failures() {
         func failed(_ captures: [Capture], _ failure: Capture.Failure) -> [Capture] {

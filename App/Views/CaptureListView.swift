@@ -21,6 +21,9 @@ struct CaptureListView: View {
     let thumbnail: (CaptureMedia) -> ThumbnailLoader.Thumbnail
     /// Called with a capture's pictures and videos when its row comes on screen, to load their thumbnails.
     let onShowMedia: ([CaptureMedia]) async -> Void
+    /// How far the files of each batch that's uploading right now are. A batch that isn't here says it's waiting, also
+    /// if it waits for a connection or its turn.
+    let uploads: [CaptureBatch.ID: UploadProgress]
     /// Called when the user asks to send everything that can go.
     let onSyncNow: () -> Void
     /// Called when the user deletes a capture.
@@ -116,7 +119,13 @@ struct CaptureListView: View {
                             }
                     }
                 } header: {
-                    CaptureBatchHeader(batch: batch, now: now, isSignedIn: isSignedIn, onSendNow: onSendNow) {
+                    CaptureBatchHeader(
+                        batch: batch,
+                        now: now,
+                        isSignedIn: isSignedIn,
+                        uploadProgress: uploads[batch.id],
+                        onSendNow: onSendNow
+                    ) {
                         onResend(batch)
                     }
                     .paperInkSectionHeader()
