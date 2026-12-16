@@ -214,6 +214,29 @@ session, as a failed sign-out leaves its tokens behind. Everything that needs a 
 and `OAuthAuthService` makes sure only one refresh ever runs, because reusing a refresh token revokes the session:
 [`43-single-use-refresh-tokens.md`](decisions/43-single-use-refresh-tokens.md).
 
+**Signing in again.** A sign-in from before 1.2 can't upload, so while a picture or video waits for that, the list shows
+a row with Sign in again ([`162-ask-when-a-picture-waits.md`](decisions/162-ask-when-a-picture-waits.md)). It runs the
+same sign-in, with the old session still in use until the new one is saved
+([`162-keep-the-session-until-the-next-one.md`](decisions/162-keep-the-session-until-the-next-one.md)):
+
+```mermaid
+sequenceDiagram
+    participant Model as AppModel
+    participant Queue as SubmissionQueue
+    participant Auth as OAuthAuthService
+    Model->>Queue: pauseSending(), then hold what waits
+    Model->>Auth: signIn()
+    alt It works
+        Auth->>Auth: Save the new session over the old one
+        Model->>Queue: sessionChanged(), then hold what was saved meanwhile
+        Model->>Queue: resumeSending()
+        Model->>Model: As after any sign-in: the account, then "Send N ideas to <name>?"
+    else Cancelled, refused or failed
+        Note over Auth: The old session was never touched
+        Model->>Queue: Release what this held, then resumeSending()
+    end
+```
+
 **Which account.** `AppModel.account` is who's signed in: its name and email, for the toolbar chip's initials, the
 menu's header and the question after sign-in. `AppModel` asks for it right after a sign-in, before that question, and
 then from `checkSession()`, once the session checks out, at most once an hour. It asks through `SubmissionQueue`
@@ -318,7 +341,8 @@ sequenceDiagram
 - **What Buffer answers** decides what's next. No connection only ever waits, however long. The fifth `408`, `5xx` or
   unreadable success for one file fails its batch with `serverTrouble`, as a large video that goes again and again uses
   up mobile data, and Resend starts the count again.
-- **A sign-in that can't upload** isn't a failure: pictures wait, text goes on, and `needsSignInForMedia` says so.
+- **A sign-in that can't upload** isn't a failure: pictures wait, text goes on, and `needsSignInForMedia` says so. The
+  list then asks to sign in again: see "Signing in".
 - **For the list,** `uploadProgress` has the files done and in total of each batch that's uploading right now. The events
   `uploadsChanged` and `signInForMediaChanged` say when to ask again. `CaptureListModel` reads the progress with each
   load, and the batch's header says "Sending 2 of 5".
@@ -349,7 +373,8 @@ sequenceDiagram
 
 To try it on a simulator, a Debug build adds a made-up picture with the launch argument `-samplePicture YES`. With
 `-mockAuth signedIn` its upload goes nowhere and takes 3 seconds, and `-mockUpload missingScope` or
-`-mockUpload refuseFirst` makes it fail.
+`-mockUpload refuseFirst` makes it fail. With `missingScope`, Sign in again then works, or fails once first with
+`-mockSignIn cancelFirst`.
 
 ## Batches
 
