@@ -27,6 +27,12 @@ extension CaptureBatch {
         }
     }
 
+    /// Whether Resend alone is likely to work, for a batch that failed. It isn't if Buffer refused the idea, or while
+    /// the file that can't be sent is still in it: something has to be deleted first.
+    public var isFixedByResend: Bool {
+        failure != .refused && suspectMedia.isEmpty
+    }
+
     /// What deleting the capture with the file that failed does to the rest.
     public var removal: Removal {
         if captures.count > 1 {

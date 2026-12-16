@@ -54,6 +54,39 @@ struct SyncStatusTests {
         #expect(status([capture(.pending, batch: UUID())], isOffline: true) == .offline(count: 1))
     }
 
+    /// Pointing at Resend is only right when it's all that any of them needs.
+    @Test(
+        arguments: [
+            ([nil], true),
+            ([Capture.Failure.serverTrouble, .heldAtSignIn], true),
+            ([.refused], false),
+            ([.serverTrouble, .refused], false),
+            // About a file that isn't there any more.
+            ([.videoTooLong], true),
+        ] as [([Capture.Failure?], Bool)])
+    func failuresSayWhetherResendIsEnough(failures: [Capture.Failure?], isFixedByResend: Bool) {
+        let captures = failures.map { failure in
+            var capture = capture(.failed, batch: UUID())
+            capture.failure = failure
+            return capture
+        }
+
+        #expect(
+            status(captures)
+                == .failed(count: failures.count, waiting: 0, isFixedByResend: isFixedByResend)
+        )
+    }
+
+    @Test func aFileThatCantBeSentNeedsMoreThanResend() {
+        var picture = Capture.pictures(1, at: 0, status: .failed, batch: UUID())
+        picture.failure = .refusedMedia
+
+        #expect(
+            status([picture, capture(.pending, batch: UUID())])
+                == .failed(count: 1, waiting: 1, isFixedByResend: false)
+        )
+    }
+
     /// Being offline with nothing to send isn't worth a word.
     @Test func offlineWithNothingWaitingIsAllSent() {
         #expect(status([capture(.submitted, batch: UUID())], isOffline: true) == .allSent)

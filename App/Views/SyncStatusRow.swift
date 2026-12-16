@@ -46,7 +46,7 @@ struct SyncStatusRow: View {
             Text("Offline")
         case .rateLimited(let count, _):
             Text("\(count) waiting to send")
-        case .failed(let count, _):
+        case .failed(let count, _, _):
             Text("\(count) not sent")
         }
     }
@@ -63,10 +63,15 @@ struct SyncStatusRow: View {
             Text("\(count) will send when you're back online")
         case .rateLimited(_, let until):
             Text("Buffer asked BufSnap to wait. Trying again in \(timeLeft(until), format: Self.waitFormat)")
-        case .failed(_, let waiting) where waiting > 0:
+        case .failed(_, let waiting, true) where waiting > 0:
             Text("Tap Resend below. \(waiting) more waiting to send")
-        case .failed:
+        case .failed(_, _, true):
             Text("Tap Resend below to try again")
+        // Resend would only fail again for at least one of them, and the header above it says what helps.
+        case .failed(_, let waiting, false) where waiting > 0:
+            Text("See below for what to do. \(waiting) more waiting to send")
+        case .failed:
+            Text("See below for what to do")
         }
     }
 

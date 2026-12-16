@@ -24,6 +24,8 @@ Then it says how to get the file out of the way:
 | Other captures, such as dictated words | Then delete its capture here, and resend the rest |
 | Only other files of the same capture | Then delete this capture. That deletes its other files too, so share those again |
 
+The row on top of the list says "Tap Resend below to try again" only when that's enough for every failed batch. Otherwise, also for an idea that Buffer refused, it says "See below for what to do".
+
 **Why:**
 
 - **Resend can't help here.** The file would fail again, so the header leads to the one thing that works. Resend stays, as in #46.
