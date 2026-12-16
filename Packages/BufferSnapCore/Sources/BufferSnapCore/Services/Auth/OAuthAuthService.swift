@@ -43,6 +43,8 @@ public actor OAuthAuthService: AuthService {
     private var refreshTask: Task<AuthSession, any Error>?
     /// Changes when a sign-out or sign-in replaces the session, so a refresh still in flight can tell it's stale.
     private var sessionGeneration = 0
+    /// Changes with each sign-out, so a sign-in that was still under way can't sign them back in.
+    private var signOutCount = 0
 
     public init(
         web: any WebAuthenticator,
@@ -65,7 +67,11 @@ public actor OAuthAuthService: AuthService {
         }
     }
 
+    /// Works while signed in too, to get permissions the session before didn't have. That one isn't touched until the
+    /// new one is saved, so if this throws, it goes on as it was, and so does a refresh of it that's under way:
+    /// `docs/decisions/162-keep-the-session-until-the-next-one.md`.
     public func signIn() async throws {
+        let signOuts = signOutCount
         let pkce = PKCE()
         let state = PKCE.randomString()
         guard let url = BufferOAuth.authorizationURL(state: state, codeChallenge: pkce.challenge) else {
@@ -93,6 +99,10 @@ public actor OAuthAuthService: AuthService {
             refreshToken: refreshToken,
             expiresAt: expiry(of: tokens)
         )
+        // From here on nothing suspends, so no refresh can get in between the two.
+        guard signOuts == signOutCount else {
+            throw AuthError.cancelled
+        }
         do {
             try store.save(newSession)
         } catch {
@@ -104,6 +114,7 @@ public actor OAuthAuthService: AuthService {
     }
 
     public func signOut() throws {
+        signOutCount += 1
         replaceSession(with: nil)
         do {
             try store.clear()
