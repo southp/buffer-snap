@@ -12,7 +12,7 @@ status: accepted
 
 | What happens | What becomes of the pictures |
 |---|---|
-| Done | It waits for the picture under way, then shows the list. With no pictures, nothing is saved, as the inbox entry is only started by the first one |
+| Done | It waits for the picture under way and until the capture is in the store, then shows the list, which would look empty before that. With no pictures, nothing is saved, as the inbox entry is only started by the first one |
 | Leaving the app, locking the iPhone, answering a call | The same, with a background task asked for at once, so iOS doesn't freeze the app halfway |
 | Control Center, a notification, a call that's still ringing | The app is only inactive, so the session goes on |
 | The app is killed | What's saved is taken in at the next launch. A picture that was still being saved is lost, and it never looked saved |

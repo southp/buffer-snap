@@ -11,9 +11,12 @@ extension BufferSnapApp {
             // The one the app takes in, as that's how it knows which session is still running.
             inbox: environment.mediaInbox,
             keepAlive: BackgroundTaskKeepAlive(name: "Snap an Idea"),
-            // As for a dictation, and the list shows the pictures at once, also while the queue is busy or waiting.
-            onSaved: {
+            // Not left to the queue, which takes in nothing while Buffer has asked to wait.
+            takeIn: {
                 await environment.takeInMedia()
+            },
+            // As for a dictation.
+            onSaved: {
                 await environment.submissions.run()
                 await BackgroundSubmission.scheduleWakeUpForOpenBatch(on: environment.submissions)
             }
