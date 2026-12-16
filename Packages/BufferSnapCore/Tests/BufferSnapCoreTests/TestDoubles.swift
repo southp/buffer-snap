@@ -132,6 +132,7 @@ actor StubIdeasAtSignIn: IdeasAtSignIn {
     private(set) var sendCount = 0
     private(set) var releaseCount = 0
     private(set) var signInsAtHold: [Int] = []
+    private(set) var sessionChangeCount = 0
 
     init(heldIdeas: Int = 0, holdError: (any Error)? = nil) {
         self.heldIdeas = heldIdeas
@@ -152,6 +153,10 @@ actor StubIdeasAtSignIn: IdeasAtSignIn {
             throw holdError
         }
         holdCount += 1
+    }
+
+    func sessionChanged() {
+        sessionChangeCount += 1
     }
 
     func heldIdeaCount() -> Int {

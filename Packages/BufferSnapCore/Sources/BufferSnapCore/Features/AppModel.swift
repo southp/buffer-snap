@@ -139,6 +139,7 @@ public final class AppModel {
             await releaseHeldCaptures()
             return
         }
+        await ideas.sessionChanged()
         isSignedIn = true
         // It may not be the account that was signed in before.
         accountCache.forget()
@@ -172,9 +173,11 @@ public final class AppModel {
         do {
             try await auth.signOut()
             signInNotice = nil
+            await ideas.sessionChanged()
             await releaseHeldCaptures()
         } catch {
             signInNotice = .signOutFailed
+            await ideas.sessionChanged()
         }
         isSignedIn = false
         mayHaveMissedSavedSession = false
@@ -211,6 +214,7 @@ public final class AppModel {
                 signInNotice = .sessionEnded
                 ideasToConfirm = nil
                 accountCache.forget()
+                await ideas.sessionChanged()
                 await releaseHeldCaptures()
             }
             return

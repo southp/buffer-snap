@@ -36,10 +36,18 @@ enum BackgroundSubmission {
         let time = ExtraBackgroundTime()
         time.begin()
         Task {
-            await queue.run()
-            await scheduleWakeUpForOpenBatch(on: queue)
+            await send(on: queue)
             time.end()
         }
+    }
+
+    /// Sends what's due, pictures and videos included, for as long as iOS lets it. It asks for the next wake-up before
+    /// it waits for uploads, as a long video may well take all the time there is.
+    static func send(on queue: SubmissionQueue) async {
+        await queue.run()
+        await scheduleWakeUpForOpenBatch(on: queue)
+        await queue.finishUploads()
+        await scheduleWakeUpForOpenBatch(on: queue)
     }
 }
 

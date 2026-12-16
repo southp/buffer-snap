@@ -7,6 +7,8 @@ public struct AppEnvironment: Sendable {
     /// Where the share extension and the camera leave pictures and videos. `takeInMedia()` makes captures of them.
     public let mediaInbox: any MediaInbox
     public let auth: any AuthService
+    /// Uploads pictures and videos. `submissions` tells it what to upload, and what it's doing is asked there too.
+    public let mediaUploader: any MediaUploader
     /// The one queue, on the one `AuthService`: everything that sends goes through this.
     public let submissions: SubmissionQueue
     public let connectivity: any ConnectivityMonitor
@@ -20,11 +22,16 @@ public struct AppEnvironment: Sendable {
     private let mediaCleaner: MediaCleaningCaptureStore
     private let mediaIntake: MediaIntake
 
+    /// `mediaPreparer` and `uploadTransport` go together too: what the mock prepares still has its location, so it must
+    /// never reach a real transport.
+    ///
     /// `captureStore` and `mediaStore` belong together: a file that no capture in `captureStore` names gets deleted.
     public init(
         captureStore: any CaptureStore,
         mediaStore: any MediaStore = InMemoryMediaStore(),
         mediaInbox: any MediaInbox = InMemoryMediaInbox(),
+        mediaPreparer: any MediaPreparer = MockMediaPreparer(),
+        uploadTransport: any UploadTransport = InProcessUploadTransport.mock(),
         auth: any AuthService,
         bufferClient: any BufferClient,
         connectivity: any ConnectivityMonitor,
@@ -41,10 +48,19 @@ public struct AppEnvironment: Sendable {
         let mediaIntake = MediaIntake(inbox: mediaInbox, captures: mediaCleaner, media: mediaStore)
         self.mediaIntake = mediaIntake
         self.auth = auth
+        let mediaUploader = BufferMediaUploader(
+            store: mediaCleaner,
+            media: mediaStore,
+            preparer: mediaPreparer,
+            transport: uploadTransport,
+            auth: auth
+        )
+        self.mediaUploader = mediaUploader
         submissions = SubmissionQueue(
             store: mediaCleaner,
             auth: auth,
             client: bufferClient,
+            uploader: mediaUploader,
             planner: SubmissionPlanner { batchWindow.window },
             takeInMedia: { await mediaIntake.takeIn() }
         )
@@ -70,9 +86,10 @@ public struct AppEnvironment: Sendable {
         await work.waitUnlessCancelled()
     }
 
-    /// Deletes the files no capture needs, for launch: a crash can leave some behind.
+    /// Deletes the files no capture needs, and the copies no upload does, for launch: a crash can leave some behind.
     public func cleanUpMedia() async {
         await mediaCleaner.cleanUp()
+        await mediaUploader.recheck()
     }
 
     /// An environment of mocks: an in-memory store that starts with `seed`, a sign-in that always succeeds, a

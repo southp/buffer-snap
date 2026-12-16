@@ -9,6 +9,9 @@ import OSLog
 /// What each failure leads to, and why: `docs/decisions/44-what-gets-retried.md` and
 /// `docs/decisions/44-duplicate-ideas.md`.
 ///
+/// Pictures and videos go up apart from this, through a `MediaUploader`, and a batch's idea goes once they're all in:
+/// `docs/decisions/161-uploads-apart-from-the-queue.md`.
+///
 /// There's one of these, in the app's process, because it asks `AuthService` for tokens: see `AuthService`.
 public actor SubmissionQueue {
     /// Server failures one capture gets before it shows as failed. Buffer may have acted on each of them, so without a
@@ -20,6 +23,7 @@ public actor SubmissionQueue {
     let store: any CaptureStore
     let auth: any AuthService
     let client: any BufferClient
+    let uploader: any MediaUploader
     let planner: SubmissionPlanner
     let clock: any SubmissionClock
     private let backoff: SubmissionBackoff
@@ -45,12 +49,18 @@ public actor SubmissionQueue {
     // Looked up for each pass and never kept, so no session can use another's. It costs one request per pass.
     private var organizationID: String?
     private var tokenRejections = 0
+    /// Batches this pass has handed to the uploader, so that a pass doesn't end their back-off over and over.
+    var handedOver: Set<Capture.BatchID> = []
+    /// Changes whenever captures may belong to another account from here on, so a pass can tell that its token doesn't.
+    private var sessionGeneration = 0
+    var uploadEvents: Task<Void, Never>?
 
     /// `takeInMedia` adds what's waiting in the inbox to `store`, and says whether there was any.
     public init(
         store: any CaptureStore,
         auth: any AuthService,
         client: any BufferClient,
+        uploader: any MediaUploader = MockMediaUploader(),
         planner: SubmissionPlanner = .noBatching,
         clock: any SubmissionClock = SystemSubmissionClock(),
         backoff: SubmissionBackoff = SubmissionBackoff(),
@@ -61,6 +71,7 @@ public actor SubmissionQueue {
         self.store = store
         self.auth = auth
         self.client = client
+        self.uploader = uploader
         self.planner = planner
         self.clock = clock
         self.backoff = backoff
@@ -68,33 +79,20 @@ public actor SubmissionQueue {
         self.takeInMedia = takeInMedia
     }
 
+    deinit {
+        uploadEvents?.cancel()
+    }
+
     /// Sends what's pending, unless Buffer has asked to wait. A back-off doesn't stop this: only a rate limit does.
     ///
-    /// Returns when the pass ends or the caller is cancelled. Cancelling only stops the waiting, not the send, because
+    /// Returns when the pass ends or the caller is cancelled, and uploads may go on after that: `finishUploads()`
+    /// waits for them. Cancelling only stops the waiting, not the send, because
     /// a request Buffer may have acted on shouldn't be abandoned just because a background task ran out of time.
     public func run() async {
         guard let task = startDrain() else {
             return
         }
         await task.waitUnlessCancelled()
-    }
-
-    /// Closes whatever is open and starts sending it, without waiting for that to end. Once closed, it goes first
-    /// thing whatever happens next, even after a relaunch, and nothing saved from now on joins it.
-    public func sendNow() async throws {
-        _ = try await closeOpenBatchesAndDrain()
-    }
-
-    /// Like `sendNow()`, but returns once the pass it starts is over, so the caller can show how it went. Failed
-    /// batches stay as they are: `docs/decisions/46-sync-now.md`.
-    public func syncNow() async throws {
-        try await closeOpenBatchesAndDrain()?.waitUnlessCancelled()
-    }
-
-    private func closeOpenBatchesAndDrain() async throws -> Task<Void, Never>? {
-        try await store.closeOpenBatches(planner.batches(of: store.pendingCaptures()))
-        subscribers.publish(.capturesChanged)
-        return startDrain()
     }
 
     /// Makes a failed batch pending again and starts sending it, as one idea and without waiting for any window, and
@@ -112,18 +110,6 @@ public actor SubmissionQueue {
         _ = startDrain()
     }
 
-    /// Plans again, for when something other than a new capture may have changed when a batch goes, such as the
-    /// setting or a delete. Doesn't wait for what that starts.
-    public func replan() {
-        subscribers.publish(.capturesChanged)
-        _ = startDrain()
-    }
-
-    /// The batches `captures` make with the current window, oldest first.
-    public nonisolated func batches(of captures: [Capture]) -> [CaptureBatch] {
-        planner.batches(of: captures)
-    }
-
     /// Until when Buffer has asked BufSnap to wait, or `nil` if it hasn't or that time has passed. Nothing goes to
     /// Buffer before then, whatever asks: Sync now, Send now and Resend only queue up for when it ends.
     public var rateLimitedUntil: Date? {
@@ -135,7 +121,8 @@ public actor SubmissionQueue {
 
     // MARK: - A pass through the queue
 
-    private func startDrain() -> Task<Void, Never>? {
+    func startDrain() -> Task<Void, Never>? {
+        followUploads()
         guard rateLimitedUntil == nil else {
             return nil
         }
@@ -155,12 +142,14 @@ public actor SubmissionQueue {
     private func drain() async {
         organizationID = nil
         tokenRejections = 0
+        handedOver = []
         await takeInWaitingMedia()
         var step = Step.keepGoing
         while step == .keepGoing {
             step = await sendNextHandlingFailures()
             if step.isDoneForNow, isRunRequested {
                 isRunRequested = false
+                handedOver = []
                 await takeInWaitingMedia()
                 step = .keepGoing
             }
@@ -188,18 +177,28 @@ public actor SubmissionQueue {
 
     private func sendNext() async throws -> Step {
         try await saveWhatWasSent()
-        // Nothing to send means no token and no request.
-        let plan = try await nextPlan()
-        guard case .send(let upcoming) = plan else {
-            return Step(doneFor: plan)
+        // Nothing to send or upload means no token and no request.
+        let uploads = try await nextUploads()
+        let upcoming = try await nextPlan()
+        guard !uploads.isEmpty || upcoming.submission != nil else {
+            return Step(doneFor: upcoming)
         }
+        let generation = sessionGeneration
         let token = try await auth.validAccessToken()
         var sending: Submission?
         do {
             let organizationID = try await organizationID(token: token)
             // Read again now that there's a token: a capture held for an earlier sign-in mustn't leave on this one.
+            let dueUploads = try await nextUploads()
+            guard generation == sessionGeneration else {
+                return .keepGoing
+            }
+            await handOver(dueUploads, organizationID: organizationID)
             let plan = try await nextPlan()
-            guard case .send(let submission) = plan else {
+            guard generation == sessionGeneration else {
+                return .keepGoing
+            }
+            guard let submission = plan.submission else {
                 return Step(doneFor: plan)
             }
             sending = submission
@@ -211,7 +210,8 @@ public actor SubmissionQueue {
             )
             sentButUnsaved.formUnion(submission.captureIDs)
         } catch let error as BufferError {
-            return try await recover(from: error, token: token, sending: sending, upcoming: upcoming)
+            let captures = upcoming.submission?.captureIDs ?? uploads.flatMap { $0.captures.map(\.id) }
+            return try await recover(from: error, token: token, sending: sending, upcoming: captures)
         }
         Logger.submission.info("Sent an idea")
         failuresInARow = 0
@@ -224,16 +224,25 @@ public actor SubmissionQueue {
         if let organizationID {
             return organizationID
         }
+        let generation = sessionGeneration
         let fetched = try await client.firstOrganizationID(accessToken: token)
-        organizationID = fetched
+        if generation == sessionGeneration {
+            organizationID = fetched
+        }
         return fetched
+    }
+
+    /// From here on, what's pending may belong to another account: a pass under way starts over.
+    func forgetAccount() {
+        sessionGeneration += 1
+        organizationID = nil
     }
 
     private func recover(
         from error: BufferError,
         token: String,
         sending: Submission?,
-        upcoming: Submission
+        upcoming: [Capture.ID]
     ) async throws -> Step {
         switch error {
         case .unauthorized:
@@ -251,7 +260,7 @@ public actor SubmissionQueue {
             }
             return try await countServerFailure(of: sending)
         case .rejected(let reason):
-            try await markFailed(sending ?? upcoming, because: .refused, reason: reason)
+            try await markFailed(sending?.captureIDs ?? upcoming, because: .refused, reason: reason)
             return .keepGoing
         }
     }
@@ -265,14 +274,14 @@ public actor SubmissionQueue {
         guard failures >= Self.maxServerFailures else {
             return .retryLater
         }
-        try await markFailed(submission, because: .serverTrouble, reason: "Too many server failures")
+        try await markFailed(submission.captureIDs, because: .serverTrouble, reason: "Too many server failures")
         return .keepGoing
     }
 
-    private func markFailed(_ submission: Submission, because failure: Capture.Failure, reason: String) async throws {
+    private func markFailed(_ ids: [Capture.ID], because failure: Capture.Failure, reason: String) async throws {
         Logger.submission.error("Marking a capture failed: \(reason, privacy: .public)")
-        try await store.setStatus(.failed, failure: failure, ids: Set(submission.captureIDs))
-        for id in submission.captureIDs {
+        try await store.setStatus(.failed, failure: failure, ids: Set(ids))
+        for id in ids {
             serverFailures[id] = nil
         }
         subscribers.publish(.capturesChanged)
