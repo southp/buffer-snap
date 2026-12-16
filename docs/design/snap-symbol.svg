@@ -1,0 +1,9 @@
+<svg viewBox="0 0 100 100" data-height="0.85" xmlns="http://www.w3.org/2000/svg">
+  <!-- The Snap an Idea symbol (#165): a filled camera whose lens is the Doodle Bulb of app-icon.svg, cut out. It sits
+       next to the Dictate an Idea symbol in Control Center, so it's filled like that one, and a camera at a glance.
+       Regenerate the asset with `just control-symbol`. The format is control-symbol.svg's: see the comment there.
+       `data-height` is how tall it is next to that one: as wide as it is, it would look too big at the same height. -->
+  <path d="M20 31 H33 L38 23 H62 L67 31 H80 A8 8 0 0 1 88 39 V73 A8 8 0 0 1 80 81 H20 A8 8 0 0 1 12 73 V39 A8 8 0 0 1 20 31 Z" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
+  <path class="cut" d="M50 35 A14 14 0 0 0 42 60.5 V64 H58 V60.5 A14 14 0 0 0 50 35 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+  <path class="cut" d="M45 71 H55" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+</svg>

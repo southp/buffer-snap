@@ -306,11 +306,14 @@ app-icon:
         ffmpeg -hide_banner -loglevel error -y -i "$tmp/icon.png" -frames:v 1 -update 1 -pix_fmt rgb24 "$icons/$file"
     done
 
-# Render the Dictate an Idea symbol's source, docs/design/control-symbol.svg, to the custom SF Symbol the control and
-# the Home Screen widget draw: an SF Symbols template with nine weights at three scales, in Shared/Theme.xcassets.
+# Render the controls' symbols from their sources, docs/design/control-symbol.svg (Dictate an Idea, also on the Home
+# Screen widget) and docs/design/snap-symbol.svg (Snap an Idea), to custom SF Symbols in Shared/Theme.xcassets: SF Symbols
+# templates with nine weights at three scales.
 control-symbol:
     swift docs/design/control-symbol.swift docs/design/control-symbol.svg \
         Shared/Theme.xcassets/bufsnap.dictate.symbolset/bufsnap.dictate.svg
+    swift docs/design/control-symbol.swift docs/design/snap-symbol.svg \
+        Shared/Theme.xcassets/bufsnap.snap.symbolset/bufsnap.snap.svg
 
 # App Store screenshots at both sizes App Store Connect takes, into build/store-screenshots/. Needs Google Chrome,
 # ffmpeg and AXe. What each one shows and how to upload: docs/app-store/screenshots.md.
