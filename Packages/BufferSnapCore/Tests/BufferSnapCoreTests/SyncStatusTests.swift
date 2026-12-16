@@ -11,13 +11,26 @@ struct SyncStatusTests {
         _ captures: [Capture],
         isOffline: Bool = false,
         rateLimitedUntil: Date? = nil,
+        needsSignInForMedia: Bool = false,
         at now: Date? = nil
     ) -> SyncStatus {
         SyncStatus(
             batches: CaptureBatch.batches(of: captures, window: window),
             isOffline: isOffline,
             rateLimitedUntil: rateLimitedUntil,
+            needsSignInForMedia: needsSignInForMedia,
             now: now ?? self.now
+        )
+    }
+
+    private func picture(assetID: String? = nil, at seconds: TimeInterval = 0, batch: UUID? = UUID()) -> Capture {
+        var file = CaptureMedia(fileName: "a.jpg", kind: .picture, byteCount: 1)
+        file.assetID = assetID
+        return Capture(
+            kind: .photo,
+            createdAt: Date(timeIntervalSinceReferenceDate: seconds),
+            batchID: batch,
+            media: [file]
         )
     }
 
@@ -136,6 +149,47 @@ struct SyncStatusTests {
         #expect(status(waiting, rateLimitedUntil: until, at: until) == .waiting(count: 1, nextSendAt: nil))
     }
 
+    // MARK: - A sign-in that can't upload
+
+    /// The words that go with a picture wait too, as they're one idea.
+    @Test func onlyPicturesWaitingNeedsASignIn() {
+        let batch = UUID()
+        let captures = [picture(batch: batch), capture(.pending, at: 1, batch: batch)]
+
+        #expect(status(captures, needsSignInForMedia: true) == .needsSignIn(count: 2))
+        #expect(status(captures) == .waiting(count: 2, nextSendAt: nil))
+    }
+
+    /// What goes by itself is what's counted and timed, so Sync now has something to do.
+    @Test func textCountsWithoutThePictures() {
+        let captures = [picture(at: 0, batch: nil), capture(.pending, at: 1000)]
+        let sendsAt = Date(timeIntervalSinceReferenceDate: 1300)
+
+        #expect(status(captures, needsSignInForMedia: true) == .waiting(count: 1, nextSendAt: sendsAt))
+        #expect(status(captures, isOffline: true, needsSignInForMedia: true) == .offline(count: 1))
+    }
+
+    /// No connection and no rate limit is what holds those up.
+    @Test func aSignInIsNeededWhateverElseIsWrong() {
+        let until = now.addingTimeInterval(120)
+        let waiting = status(
+            [picture()], isOffline: true, rateLimitedUntil: until, needsSignInForMedia: true)
+
+        #expect(waiting == .needsSignIn(count: 1))
+    }
+
+    /// Resend comes first, and doesn't say that the pictures go by themselves.
+    @Test func aFailureDoesntPromiseThePictures() {
+        let captures = [capture(.failed, batch: UUID()), picture()]
+
+        #expect(status(captures, needsSignInForMedia: true) == .failed(count: 1, waiting: 0))
+    }
+
+    /// Its files are in, so its idea needs no more uploads.
+    @Test func anUploadedPictureGoesByItself() {
+        #expect(status([picture(assetID: "asset")], needsSignInForMedia: true) == .waiting(count: 1, nextSendAt: nil))
+    }
+
     /// A `.photo` without media has nothing to send, so it isn't waiting for anything.
     @Test func whatCantBecomeAnIdeaIsntWaiting() {
         let photo = Capture(kind: .photo, createdAt: Date(timeIntervalSinceReferenceDate: 0))
@@ -156,6 +210,7 @@ struct SyncStatusTests {
         (.waiting(count: 1, nextSendAt: nil), true),
         (.offline(count: 1), true),
         (.rateLimited(count: 1, until: Date(timeIntervalSinceReferenceDate: 200)), false),
+        (.needsSignIn(count: 1), false),
         (.failed(count: 1, waiting: 0), false),
         (.failed(count: 1, waiting: 2), true),
     ])

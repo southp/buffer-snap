@@ -34,6 +34,8 @@ public final class CaptureListModel {
     public private(set) var rateLimitedUntil: Date?
     /// How far the files of each batch that's uploading right now are, as of the last load. One that waits isn't here.
     public private(set) var uploadProgress: [CaptureBatch.ID: UploadProgress] = [:]
+    /// Whether this sign-in can't upload pictures and videos, as of the last load.
+    public private(set) var needsSignInForMedia = false
     /// Whether a Sync now is running.
     public private(set) var isSyncing = false
     /// What went wrong last, until the next try of the same kind works.
@@ -42,6 +44,15 @@ public final class CaptureListModel {
     /// is one idea. A batch with anything unsent isn't one of them.
     public var clearableIdeaCount: Int {
         batches.count { $0.state == .submitted }
+    }
+
+    /// Whether a picture or video is waiting for someone to sign in again. Text alone never is. What's held at a
+    /// sign-in counts, so that the row that asks for one doesn't come and go while one is under way.
+    public var isMediaWaitingForSignIn: Bool {
+        needsSignInForMedia
+            && batches.contains { batch in
+                batch.isWaitingForUploads || (batch.failure == .heldAtSignIn && !batch.mediaToUpload.isEmpty)
+            }
     }
 
     private let store: any CaptureStore
@@ -54,14 +65,22 @@ public final class CaptureListModel {
 
     /// Whether everything reached Buffer, at `now`.
     public func syncStatus(at now: Date) -> SyncStatus {
-        SyncStatus(batches: batches, isOffline: isOffline, rateLimitedUntil: rateLimitedUntil, now: now)
+        SyncStatus(
+            batches: batches,
+            isOffline: isOffline,
+            rateLimitedUntil: rateLimitedUntil,
+            needsSignInForMedia: needsSignInForMedia,
+            now: now
+        )
     }
 
-    /// Reads every capture from the store, whether the queue is offline or rate limited, and how far its uploads are.
+    /// Reads every capture from the store, how far the queue's uploads are, and what holds it up: no connection, a rate
+    /// limit, or a sign-in that can't upload.
     public func load() async {
         isOffline = await submissions.isOffline
         rateLimitedUntil = await submissions.rateLimitedUntil
         uploadProgress = await submissions.uploadProgress
+        needsSignInForMedia = await submissions.needsSignInForMedia
         do {
             captures = try await store.all().sorted { $0.createdAt > $1.createdAt }
             clearProblem(.couldNotLoad)
