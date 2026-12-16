@@ -50,6 +50,7 @@
 <section class="card">
 <h2>Sharing pictures and videos</h2>
 <p>From version 1.2, you can share pictures and videos to BufSnap from Photos and other apps. BufSnap gets a copy of only what you select, and only when you choose BufSnap in the share sheet. It can't see the rest of your photos and never asks to. If an app adds a link or text, BufSnap doesn't keep it.</p>
+<p>After you share something, BufSnap downloads <strong>a small file with nothing about you in it</strong> from this website, southp.github.io/<wbr>buffer-snap/<wbr>wake.txt. iOS starts BufSnap when that download ends, which is how your share gets sent without you opening the app. The request is the same for everyone: it says only that it comes from BufSnap, not who you are or what you shared. GitHub hosts this website and, like any web host, sees the request with your iPhone's network address and may keep standard request logs. BufSnap can't see those logs.</p>
 </section>
 
 <section class="card">
@@ -61,7 +62,7 @@
 <section class="card">
 <h2>What goes to Buffer</h2>
 <p>When you sign in, you approve BufSnap's access on Buffer's own sign-in page, and BufSnap never sees your password. Buffer may email you a sign-in link instead of asking for one. Buffer then hands the app a one-time code through a page hosted on GitHub Pages, which stores nothing. GitHub, like any web host, may keep standard request logs.</p>
-<p>Apart from speech recognition, that sign-in page and your profile picture (below), Buffer is the only place BufSnap connects to, always over an encrypted connection. It sends:</p>
+<p>Apart from speech recognition, that sign-in page, the small file after a share (above) and your profile picture (below), Buffer is the only place BufSnap connects to, always over an encrypted connection. It sends:</p>
 <ul>
   <li><strong>The text of your captures,</strong> as ideas in your Buffer account. Captures made close together are combined into one idea.</li>
   <li><strong>The pictures you take, and the pictures and videos you share to BufSnap,</strong> as part of those ideas. BufSnap sends a copy without the details a camera adds, such as the iPhone's model, and checks that there's no location in it. <strong>Buffer stores each one at a web address that anyone who has it can open,</strong> without signing in. BufSnap never shows or shares that address.</li>

@@ -22,6 +22,10 @@ What only stays on the iPhone isn't collected, so it needs no answer here. The p
 picture and video without its location, a record of each upload with Buffer's answer, and the upload request that iOS keeps until
 it ends ([`161-background-uploads.md`](../decisions/161-background-uploads.md)).
 
+Nor does the small file that BufSnap downloads from its own site after a share, so that iOS starts the app. The request
+says nothing about the person or the share, and BufSnap has no access to GitHub's logs of it
+([`164-wake-the-app-with-a-download.md`](../decisions/164-wake-the-app-with-a-download.md)).
+
 ## Data types
 
 Tick only these two:

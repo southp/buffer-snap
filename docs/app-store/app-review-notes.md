@@ -23,7 +23,7 @@ Your name, phone and email, which only Apple sees.
 
 ## Notes
 
-Paste this into **Notes**. It's 3,921 characters, under the 4,000-character limit.
+Paste this into **Notes**. It's 3,955 characters, under the 4,000-character limit.
 
 ```
 BufSnap sends ideas to a Buffer account. Capturing works without one, but sending needs one, so please use the demo account above.
@@ -61,11 +61,11 @@ ACCOUNT MENU
 The signed-in account, Batching, Appearance, How to Capture, Report a Problem (the support page in Safari), Source Code on GitHub, Sign Out and the app's version.
 
 BACKGROUND MODES
-- audio: BufSnap uses the audio background mode only while dictating an idea. Dictation starts only when the user presses the "Dictate an Idea" control or widget, shows a Live Activity with the words being heard and a Stop button for as long as it listens, and stops after 3 seconds of silence or 60 seconds at most. No audio is recorded or kept: speech goes straight to Apple's speech recognition, and only the text is saved.
-- fetch (background app refresh): used only to send ideas to Buffer when a batch's 5-minute window ends while the app is closed.
+- audio: BufSnap uses the audio background mode only while dictating an idea. Dictation starts only when the user presses the "Dictate an Idea" control or widget, shows a Live Activity with the words and a Stop button while it listens, and stops after 3 seconds of silence or 60 seconds at most. No audio is kept: it goes straight to Apple's speech recognition, and only the text is saved.
+- fetch: used only to send ideas to Buffer when a batch's 5-minute window ends while the app is closed.
 
 PRIVACY
-BufSnap has no server, analytics or third-party SDKs. It talks only to Buffer: its API (OAuth with PKCE; tokens in the Keychain) and its storage for the account's profile picture (buffer-account-avatars-bucket.s3.amazonaws.com). Speech goes to Apple's speech recognition.
+BufSnap has no server, analytics or third-party SDKs. It talks to Buffer: its API (OAuth with PKCE; tokens in the Keychain) and its storage for the account's picture (buffer-account-avatars-bucket.s3.amazonaws.com). After a share it downloads a small static file from the project's site (southp.github.io), so that iOS starts the app to send it. Speech goes to Apple.
 ```
 
 ## Attachment
