@@ -260,7 +260,7 @@ struct SnapIdeaSessionTests {
     }
 
     private func waitForFlashes(_ count: Int, in fixture: SnapIdeaFixture) async {
-        let deadline = ContinuousClock.now + .seconds(5)
+        let deadline = ContinuousClock.now + patience
         while await fixture.camera.flashes.count < count, ContinuousClock.now < deadline {
             try? await Task.sleep(for: .milliseconds(1))
         }

@@ -242,11 +242,15 @@ actor HookedCaptureStore: CaptureStore {
     }
 }
 
+/// How long a test waits for something before it gives up. Only a test that fails waits this long, so it's generous:
+/// CI's three cores run hundreds of tests at once, and a few seconds weren't enough there.
+let patience = Duration.seconds(60)
+
 /// Waits for a model to catch up with something a mock just delivered, and records an issue if it never does.
 @MainActor
 func waitFor(_ condition: @MainActor () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async {
     let clock = ContinuousClock()
-    let deadline = clock.now + .seconds(5)
+    let deadline = clock.now + patience
     while !condition() && clock.now < deadline {
         try? await Task.sleep(for: .milliseconds(1))
     }

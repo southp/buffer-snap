@@ -121,7 +121,7 @@ extension CaptureStore {
 /// Waits for something that other tasks bring about, and gives up after a while, so that a failing test ends.
 func eventually(_ condition: @Sendable () async throws -> Bool) async rethrows -> Bool {
     let clock = ContinuousClock()
-    let deadline = clock.now + .seconds(30)
+    let deadline = clock.now + patience
     while try await !condition() {
         guard clock.now < deadline else {
             return false
