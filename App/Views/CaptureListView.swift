@@ -46,6 +46,8 @@ struct CaptureListView: View {
     let onChooseAppearance: (Appearance) -> Void
     /// Called when the user asks how to capture, from the menu or the empty state.
     let onShowCaptureGuide: () -> Void
+    /// Whether captures made close together become one idea, for the empty state.
+    let combinesCaptures: Bool
     /// The version and build at the bottom of the account menu.
     let appVersion: AppVersion
     /// Where the account menu's Report a Problem goes.
@@ -68,6 +70,8 @@ struct CaptureListView: View {
     var signInAgainPrompt: AppModel.SignInPrompt?
     /// Called when the user asks to sign in again for those.
     var onSignInAgain: () -> Void = {}
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isSignedIn: Bool {
         signInPrompt == nil
@@ -116,7 +120,7 @@ struct CaptureListView: View {
                 }
             }
             // Under any row above it, which it would run into if it floated over the middle of the screen.
-            if showsEmptyState && hasRowsAboveEmptyState {
+            if showsEmptyState && !floatsEmptyState {
                 Section {
                     emptyState
                         .listRowInsets(EdgeInsets(top: 12, leading: 22, bottom: 12, trailing: 22))
@@ -152,7 +156,7 @@ struct CaptureListView: View {
             }
         }
         .overlay {
-            if showsEmptyState && !hasRowsAboveEmptyState {
+            if showsEmptyState && floatsEmptyState {
                 emptyState
                     .padding(.horizontal, 22)
             }
@@ -199,52 +203,14 @@ struct CaptureListView: View {
         hasLoaded && batches.isEmpty && problem == nil
     }
 
-    /// The sign-in and permission rows: the empty state goes under them, and floats only on its own. The sync status
+    /// The empty state floats over the middle of the screen only on its own: under the sign-in and permission rows, and
+    /// at the accessibility text sizes, where it's taller than the screen, it's a row that scrolls. The sync status
     /// never shows with it: with no captures, it's `nothingYet`.
-    private var hasRowsAboveEmptyState: Bool {
-        signInPrompt != nil || permissionNotice != nil
+    private var floatsEmptyState: Bool {
+        signInPrompt == nil && permissionNotice == nil && !dynamicTypeSize.isAccessibilitySize
     }
 
-    /// How to start, the same signed in or not: the offline row already says where ideas go. The name is the control's
-    /// and the widget's own, as the system lists it (`Widget/`). Each step is one literal, so it's a localized key and
-    /// the Markdown renders. Show Me How, under the first step, opens the guide.
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("No captures yet")
-                .caveat(.title)
-                .foregroundStyle(Theme.ink)
-                .accessibilityAddTraits(.isHeader)
-            EmptyStateStep(
-                number: 1, text: Text("Add **Dictate an Idea** to Control Center, the Action button or a widget."))
-            Button("Show Me How", action: onShowCaptureGuide)
-                .buttonStyle(.paperInkSecondary)
-                // Under the step's text, past its number.
-                .padding(.leading, 38)
-            EmptyStateStep(number: 2, text: Text("Then press it and speak."))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// One numbered step of the empty state.
-private struct EmptyStateStep: View {
-    let number: Int
-    let text: Text
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Badge(diameter: 26) {
-                Text(number, format: .number)
-                    .font(.inter(.footnote, weight: .heavy))
-            }
-            .alignmentGuide(.firstTextBaseline) { dimensions in
-                dimensions[VerticalAlignment.center] + 5
-            }
-            text
-                .font(.inter(.body))
-                .foregroundStyle(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
+        EmptyCaptureList(combinesCaptures: combinesCaptures, onShowCaptureGuide: onShowCaptureGuide)
     }
 }

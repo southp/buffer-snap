@@ -63,6 +63,23 @@ struct BatchingSettingsModelTests {
         #expect(model.window == 120)
     }
 
+    /// The empty list promises one idea only while this says so, and follows a change at once.
+    @Test func itSaysWhetherCapturesAreCombined() async {
+        let queue = SubmissionQueue(
+            store: InMemoryCaptureStore(),
+            auth: MockAuthService(hasSavedSession: true),
+            client: MockBufferClient()
+        )
+        let model = BatchingSettingsModel(setting: InMemoryBatchWindowSetting(), submissions: queue)
+        #expect(model.combinesCaptures)
+
+        await model.choose(BatchWindow.off)
+        #expect(!model.combinesCaptures)
+
+        await model.choose(60)
+        #expect(model.combinesCaptures)
+    }
+
     /// Turning it off with a batch open must send it, without waiting for anything else to happen.
     @Test func choosingMakesTheQueuePlanAgainWithTheNewWindow() async {
         let setting = InMemoryBatchWindowSetting()

@@ -7,6 +7,11 @@ import Observation
 public final class BatchingSettingsModel {
     public private(set) var window: TimeInterval
 
+    /// Whether captures made close together become one idea.
+    public var combinesCaptures: Bool {
+        window > BatchWindow.off
+    }
+
     private let setting: any BatchWindowSetting
     private let submissions: SubmissionQueue
 

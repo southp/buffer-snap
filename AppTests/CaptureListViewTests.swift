@@ -22,6 +22,17 @@ struct CaptureListViewTests {
         assertScreenSnapshot(of: listScreen([]), named: "noCaptures-dark", appearance: .dark)
     }
 
+    /// At the largest text sizes it's taller than the screen, so it scrolls under the title instead of floating.
+    @Test func emptyLargeText() {
+        assertScreenSnapshot(of: listScreen([]).dynamicTypeSize(.xxxLarge), named: "noCaptures-xxxLarge")
+        assertScreenSnapshot(of: listScreen([]).dynamicTypeSize(.accessibility5), named: "noCaptures-accessibility5")
+    }
+
+    /// With batching off, it doesn't say that captures become one idea.
+    @Test func emptyBatchingOff() {
+        assertScreenSnapshot(of: listScreen([], combinesCaptures: false), named: "noCaptures-batchingOff")
+    }
+
     /// Still reading the captures, as for a moment after launch: it doesn't say that there are none.
     @Test func loading() {
         assertScreenSnapshot(of: listScreen([], hasLoaded: false), named: "loading")
