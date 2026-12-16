@@ -5,7 +5,7 @@ frameworks, so `just test-core` tests it on macOS in seconds without a simulator
 SwiftUI shells over it.
 
 - **Features** are `@Observable @MainActor` view models (`AppModel`, `CaptureListModel`, `BatchingSettingsModel`):
-  they hold the state and the actions on it. Dictating outside the app, the only way to capture, is
+  they hold the state and the actions on it. `ThumbnailLoader` holds the thumbnails the list is showing. Dictating outside the app, the only way to capture, is
   `HandsFreeDictation`, a pure state machine, run by `HandsFreeDictationSession`.
 - **Services** are `Sendable` protocols with `async throws` methods (`CaptureStore`, `AuthService`,
   `SpeechTranscriber`, `BufferClient`, `ConnectivityMonitor`, `BatchWindowSetting`, `MediaStore`, `MediaInbox`,
@@ -49,6 +49,7 @@ flowchart TD
             AppModel["AppModel"]
             Session["HandsFreeDictationSession"]
             CaptureListModel["CaptureListModel"]
+            Thumbnails["ThumbnailLoader"]
             BatchingSettings["BatchingSettingsModel"]
         end
         subgraph services["Services (protocols)"]
@@ -107,6 +108,7 @@ flowchart TD
     Session --> SpeechTranscriber
     CaptureListModel --> CaptureStore
     CaptureListModel --> Queue
+    Thumbnails -->|"a row at a time"| MediaStore
     BatchingSettings --> Window
     BatchingSettings --> Queue
     Env --> Queue
@@ -383,6 +385,10 @@ There's one clean-up. `AppEnvironment` puts `MediaCleaningCaptureStore` in front
 every send goes through it. An unsent capture keeps its files and thumbnails, and a sent one only its thumbnails. A file
 whose capture is still to be saved is out of its reach, and if the captures can't be read, it deletes nothing:
 [`159-media-files.md`](decisions/159-media-files.md).
+
+The list shows the thumbnails, never the files. `ThumbnailLoader` reads and decodes them off the main thread as rows come
+on screen, and keeps only the last 120:
+[`163-thumbnails-load-per-row.md`](decisions/163-thumbnails-load-per-row.md).
 
 ### The inbox
 
