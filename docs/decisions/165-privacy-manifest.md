@@ -1,7 +1,8 @@
 ---
 date: 2026-12-16
 issue: 165
-status: accepted
+status: superseded
+superseded_by: 164-privacy-manifest.md
 ---
 
 # Declare pictures as collected too, next to the captures' text
