@@ -40,6 +40,16 @@ public struct CaptureBatch: Identifiable, Sendable, Equatable {
         media.filter { $0.assetID == nil }
     }
 
+    /// Whether it's on its way to Buffer, but files have to go first.
+    public var isWaitingForUploads: Bool {
+        switch state {
+        case .open, .closed:
+            !mediaToUpload.isEmpty
+        case .submitted, .failed, .unsendable:
+            false
+        }
+    }
+
     /// Whether there's anything to make an idea of: text, media or both.
     public var hasContent: Bool {
         captures.contains(where: \.hasContent)

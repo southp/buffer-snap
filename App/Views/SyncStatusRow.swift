@@ -44,7 +44,7 @@ struct SyncStatusRow: View {
             Text("\(count) waiting to send")
         case .offline:
             Text("Offline")
-        case .rateLimited(let count, _):
+        case .rateLimited(let count, _), .needsSignIn(let count):
             Text("\(count) waiting to send")
         case .failed(let count, _, _):
             Text("\(count) not sent")
@@ -63,6 +63,8 @@ struct SyncStatusRow: View {
             Text("\(count) will send when you're back online")
         case .rateLimited(_, let until):
             Text("Buffer asked BufSnap to wait. Trying again in \(timeLeft(until), format: Self.waitFormat)")
+        case .needsSignIn:
+            Text("Sends once you sign in again")
         case .failed(_, let waiting, true) where waiting > 0:
             Text("Tap Resend below. \(waiting) more waiting to send")
         case .failed(_, _, true):
@@ -85,6 +87,8 @@ struct SyncStatusRow: View {
             "wifi.slash"
         case .rateLimited:
             "hourglass"
+        case .needsSignIn:
+            "person"
         case .failed:
             "exclamationmark"
         }
@@ -94,7 +98,7 @@ struct SyncStatusRow: View {
         switch status {
         case .nothingYet, .allSent:
             Theme.mint
-        case .waiting:
+        case .waiting, .needsSignIn:
             Theme.sun
         case .offline, .rateLimited:
             Theme.divider
