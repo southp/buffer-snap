@@ -31,8 +31,9 @@ targets:
         CODE_SIGN_ENTITLEMENTS: App/BufferSnap.entitlements
         GENERATE_INFOPLIST_FILE: YES
         # Holds only the `buffersnap` URL scheme, UIBackgroundModes (audio, to keep listening with the app closed,
-        # and fetch for background refresh) with its task identifiers, and UIAppFonts, which have no INFOPLIST_KEY_
-        # settings; the rest is generated.
+        # and fetch for background refresh) with its task identifiers, UIAppFonts, and the launch screen (the Doodle Bulb
+        # on paper, docs/decisions/165-doodle-bulb-off-screen.md), which have no INFOPLIST_KEY_ settings; the rest is
+        # generated.
         INFOPLIST_FILE: App/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: BufSnap
         # Skips the export-compliance prompt on every TestFlight build.
@@ -42,7 +43,6 @@ targets:
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "BufSnap turns what you say into text with Apple's speech recognition, which may send the audio to Apple. BufSnap doesn't keep it."
         # The Live Activity of a dictation started from the control or the widget.
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         TARGETED_DEVICE_FAMILY: "1"

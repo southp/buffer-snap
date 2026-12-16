@@ -45,6 +45,8 @@ Snap an Idea's control is the only way to the camera: never add a button for it
 
 - **Every picture goes through `environment.mediaInbox`**, in `SnapIdeaSession`. Never keep one in memory as if it were
   saved (`docs/decisions/165-camera-session.md`).
+- **Keep `coveredOffScreen()`**, or iOS starts the camera with a picture of the list. It shows the same as the launch
+  screen in `App/Info.plist`, so change both (`docs/decisions/165-doodle-bulb-off-screen.md`).
 - **Nothing may come up over it,** such as an alert or a permission prompt. Make it wait until `snapIdea.session` is
   `nil`, as `RootView`'s alerts do.
 - **The simulator has no camera**, so a Debug build draws one (`App/Camera/MockCameraScene.swift`). It works with the
@@ -133,4 +135,5 @@ cat "$(xcrun simctl get_app_container "$UDID" me.southp.buffersnap group.me.sout
 `App/Assets.xcassets/AppIcon.appiconset/` holds three 1024×1024 PNGs with no transparency, generated from
 `docs/design/app-icon.svg`: the light icon and iOS 18's dark and tinted ones. The SVG's drawing is the light icon, and
 its own style recolors it for the other two. Edit the SVG, run `just app-icon`, and commit all four files
-(`docs/decisions/84-doodle-bulb-icon.md`).
+(`docs/decisions/84-doodle-bulb-icon.md`). Then run `just splash-bulb`: the launch screen's `DoodleBulb.imageset` is the
+same bulb without its background.
