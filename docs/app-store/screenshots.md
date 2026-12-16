@@ -26,14 +26,20 @@ required for builds on the iOS 27.1 SDK or later from April 2027, not yet.
 
 | File | Shows | Taken from |
 |---|---|---|
-| `1-dictate.png` | "Press. Speak. Done.": the Live Activity listening, then saved | Snapshot-test renders on a plain background |
-| `2-captures.png` | The capture list, with a batch waiting to send and two sent, and the account's picture on the chip | The app on the simulator, with sample captures |
-| `3-widget.png` | "One press away": the Dictate widget | Snapshot-test render on a plain background |
-| `4-batching.png` | The batching setting | The app on the simulator |
+| `1-captures.png` | The capture list: three pictures and the words about them, waiting to go as one idea, then a video and words that were sent as one. The account's picture is on the chip | The app on the simulator, with sample captures |
+| `2-guide.png` | "How to Capture": say it, snap it or share it, and that pictures and words become one idea | The app on the simulator |
+| `3-dictate.png` | "Press. Speak. Done.": the Live Activity listening, then saved | Snapshot-test renders on a plain background |
+| `4-widget.png` | "One press away": the Dictate widget | Snapshot-test render on a plain background |
+| `5-batching.png` | The batching setting | The app on the simulator |
 
-- **The simulator can't show a Live Activity or a widget with real content,** so 1 and 3 put the snapshot tests'
+- **The simulator can't show a Live Activity or a widget with real content,** so 3 and 4 put the snapshot tests'
   renders (`AppTests/__Snapshots__/DictationActivityViewTests/`, `WidgetViewTests/`) under a caption. They're
   the same SwiftUI views the iPhone draws. A real Lock Screen photo from an iPhone would be better if there's time.
+- **There's no screenshot of the camera.** The simulator has none, so a Debug build draws a flat sun over a hill, which
+  doesn't look like a camera. `2-guide.png` shows Snap It instead. A screenshot of the camera from a real iPhone would be
+  a good one to add by hand.
+- **The pictures in the list are drawings,** made for this: `docs/app-store/sample-pictures/`. They're nobody's photos, so
+  there are no rights to clear. To change one, edit its SVG, or add one and name it in the recipe's `seed`.
 - **The frame is Paper & Ink,** like the app: a Caveat caption on paper, set in the app's own font files from
   `Shared/Fonts/`, with each render outlined in ink and given an ink offset shadow.
 - **The app runs its Debug build** with `-mockAuth signedIn`, so it's past sign-in without a Buffer account, and with

@@ -5,10 +5,11 @@ A minimal iOS app that gives you the most frictionless way to capture any inspir
 or have an idea? [Open an issue](https://github.com/southp/buffer-snap/issues).
 
 <p align="center">
-  <img src="docs/screenshots/1-dictate.png" width="200" alt="Press, speak, done: the Live Activity listening, then saved">
-  <img src="docs/screenshots/2-captures.png" width="200" alt="The capture list, with two ideas waiting to send and three sent">
-  <img src="docs/screenshots/3-widget.png" width="200" alt="The Dictate widget on the Home Screen">
-  <img src="docs/screenshots/4-batching.png" width="200" alt="The batching setting">
+  <img src="docs/screenshots/1-captures.png" width="160" alt="The capture list: three pictures and the words about them, waiting to be sent as one idea">
+  <img src="docs/screenshots/2-guide.png" width="160" alt="How to Capture: say it, snap it or share it">
+  <img src="docs/screenshots/3-dictate.png" width="160" alt="Press, speak, done: the Live Activity listening, then saved">
+  <img src="docs/screenshots/4-widget.png" width="160" alt="The Dictate widget on the Home Screen">
+  <img src="docs/screenshots/5-batching.png" width="160" alt="The batching setting">
 </p>
 
 ## Context

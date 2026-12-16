@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200">
+  <!-- A latte from above, the first frame of a video in the store screenshots' capture list. Drawn for BufSnap. -->
+  <defs>
+    <linearGradient id="table" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C98F5A"/><stop offset="1" stop-color="#8E5A33"/></linearGradient>
+    <radialGradient id="coffee"><stop offset="0" stop-color="#C98B52"/><stop offset="1" stop-color="#7A4522"/></radialGradient>
+  </defs>
+  <rect width="1200" height="1200" fill="url(#table)"/>
+  <g stroke="#7C4C2A" stroke-width="8" opacity="0.45"><path d="M0 260 H1200 M0 560 H1200 M0 860 H1200"/></g>
+  <circle cx="590" cy="640" r="470" fill="#5B371F" opacity="0.35"/>
+  <circle cx="580" cy="610" r="465" fill="#F6F1E7"/>
+  <circle cx="580" cy="610" r="395" fill="#E6DDCC"/>
+  <path d="M900 480 q210 -70 220 80 q-10 150 -225 120" fill="none" stroke="#F6F1E7" stroke-width="62"/>
+  <circle cx="580" cy="610" r="345" fill="#FFFFFF"/>
+  <circle cx="580" cy="610" r="312" fill="url(#coffee)"/>
+  <path d="M580 830 C330 660 360 440 480 440 C540 440 570 480 580 520 C590 480 620 440 680 440 C800 440 830 660 580 830Z" fill="#FBEFDC"/>
+  <path d="M580 745 C450 650 465 530 520 530 C555 530 572 560 580 590 C588 560 605 530 640 530 C695 530 710 650 580 745Z" fill="#C98B52"/>
+</svg>
