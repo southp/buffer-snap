@@ -45,6 +45,8 @@ private struct GuideStepRow: View {
                     Text(number, format: .number)
                         .font(.inter(.footnote, weight: .heavy))
                 }
+                // Past this, it would cover the sketch, which doesn't grow. VoiceOver reads the number with the text.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
             Text(step.text)
                 .font(.inter(.body))
