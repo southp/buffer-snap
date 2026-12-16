@@ -33,7 +33,13 @@ public struct CaptureMedia: Identifiable, Codable, Sendable, Equatable {
     public let byteCount: Int
     /// How many seconds a video lasts. `nil` for anything else, and for a video that wouldn't say.
     public let duration: TimeInterval?
-    /// What Buffer calls the file once it's uploaded, or `nil` before that. Never log it.
+    /// The upload that's under way, or that was when the app ended. An answer to any other one isn't for this file any
+    /// more: `docs/decisions/161-upload-ids.md`. Only a pending capture has one, like the next two.
+    public var uploadID: UUID?
+    /// What the file turned out to be once it was prepared, which is what Buffer has to be told.
+    public var uploadedKind: Kind?
+    /// What Buffer calls the file once it's uploaded, or `nil` before that. It only works in the account that uploaded
+    /// it. Never log it.
     public var assetID: String?
 
     public var id: String {
@@ -50,12 +56,16 @@ public struct CaptureMedia: Identifiable, Codable, Sendable, Equatable {
         kind: Kind,
         byteCount: Int,
         duration: TimeInterval? = nil,
+        uploadID: UUID? = nil,
+        uploadedKind: Kind? = nil,
         assetID: String? = nil
     ) {
         self.fileName = fileName
         self.kind = kind
         self.byteCount = byteCount
         self.duration = duration
+        self.uploadID = uploadID
+        self.uploadedKind = uploadedKind
         self.assetID = assetID
     }
 }

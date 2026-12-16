@@ -218,4 +218,8 @@ private struct CrashingCaptureStore: CaptureStore {
     func assignBatches(_ batchIDs: [Capture.ID: Capture.BatchID]) async throws {
         try await base.assignBatches(batchIDs)
     }
+
+    func record(_ change: UploadChange) async throws -> Bool {
+        try await base.record(change)
+    }
 }

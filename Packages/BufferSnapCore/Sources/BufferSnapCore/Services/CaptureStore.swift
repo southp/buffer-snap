@@ -14,10 +14,14 @@ public protocol CaptureStore: Sendable {
     func deleteSubmitted() async throws
     /// Changes the status of the captures with `ids`, all in one write. Skips any that are gone, so an upload finishing
     /// can't bring back a capture deleted while it ran. `failure` is kept only with `.failed`, and cleared otherwise.
+    /// A capture whose status changes forgets its asset IDs and uploads in that write.
     func setStatus(_ status: Capture.Status, failure: Capture.Failure?, ids: Set<Capture.ID>) async throws
     /// Closes captures into the batches `batchIDs` names, all in one write. Skips any that are gone, and any already
     /// in a batch, as a batch must stay the same once it's closed.
     func assignBatches(_ batchIDs: [Capture.ID: Capture.BatchID]) async throws
+    /// Saves how the upload of a file went, in one write, and says whether that changed anything. It doesn't if the
+    /// capture is gone or no longer pending, or if the file doesn't wait for that upload any more.
+    func record(_ change: UploadChange) async throws -> Bool
 }
 
 extension CaptureStore {
@@ -59,8 +63,7 @@ public actor InMemoryCaptureStore: CaptureStore {
 
     public func setStatus(_ status: Capture.Status, failure: Capture.Failure?, ids: Set<Capture.ID>) {
         for index in captures.indices where ids.contains(captures[index].id) {
-            captures[index].status = status
-            captures[index].failure = status == .failed ? failure : nil
+            captures[index].setStatus(status, failure: failure)
         }
     }
 
@@ -68,5 +71,9 @@ public actor InMemoryCaptureStore: CaptureStore {
         for index in captures.indices where captures[index].batchID == nil {
             captures[index].batchID = batchIDs[captures[index].id]
         }
+    }
+
+    public func record(_ change: UploadChange) -> Bool {
+        captures.apply(change)
     }
 }
