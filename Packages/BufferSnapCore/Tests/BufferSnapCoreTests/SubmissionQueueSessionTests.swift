@@ -240,7 +240,7 @@ struct SubmissionQueueSessionTests {
     // MARK: - Ideas at sign-in
 
     /// A batch is one idea, and a capture with nothing to send isn't one at all.
-    @Test func heldIdeasCountBatchesWithTextToSend() async throws {
+    @Test func heldIdeasCountBatchesWithSomethingToSend() async throws {
         let batch = UUID()
         let refused = Capture.text("Refused", at: 4)
         let store = InMemoryCaptureStore(seed: [
@@ -248,6 +248,7 @@ struct SubmissionQueueSessionTests {
             .text("Second part", at: 2, batch: batch),
             .text("By itself", at: 3),
             Capture(kind: .photo, createdAt: Date(timeIntervalSinceReferenceDate: 5)),
+            .pictures(2, at: 6),
             refused,
         ])
         try await store.setStatus(.failed, failure: .refused, ids: [refused.id])
@@ -255,7 +256,8 @@ struct SubmissionQueueSessionTests {
 
         try await queue.holdPendingCaptures()
 
-        #expect(try await queue.heldIdeaCount() == 2)
+        // The batch, the note by itself, and the pictures.
+        #expect(try await queue.heldIdeaCount() == 3)
     }
 
     /// Yes sends what was held, one idea per batch, and doesn't touch a batch that failed for another reason.

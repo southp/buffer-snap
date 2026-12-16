@@ -244,7 +244,9 @@ All of this runs in the app's process, on the one `AuthService`: [`44-background
 
 ## Batches
 
-Captures with less than the window between them (5 minutes unless the setting says otherwise) become one idea, in the order they were made, separated by blank lines.
+Captures with less than the window between them (5 minutes unless the setting says otherwise) become one idea, in the order they were made, separated by blank lines. Pictures and videos join them the same way, so a picture and the words dictated just after it are one idea. One idea takes at most 10 attachments, and what goes past that starts the next: [`159-ten-attachments-per-idea.md`](decisions/159-ten-attachments-per-idea.md).
+
+**Media doesn't go yet.** Nothing can upload it until #161, so `SubmissionPlanner` passes over a batch with media, its text included. It stays pending and doesn't hold up later ideas.
 
 ```mermaid
 stateDiagram-v2

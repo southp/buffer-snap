@@ -1,7 +1,8 @@
 ---
 date: 2026-11-05
 issue: 10
-status: accepted
+status: superseded
+superseded_by: 159-pictures-and-shared-videos.md
 ---
 
 # Ship text first, then multiple pictures, and drop video and voice

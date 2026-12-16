@@ -13,9 +13,12 @@ public struct CaptureBatch: Identifiable, Sendable, Equatable {
         case closed
         case submitted
         case failed
-        /// Pending, but it can't become an idea for now, as with a picture.
+        /// Pending, but there's nothing in it to make an idea of.
         case unsendable
     }
+
+    /// The most pictures and videos one idea takes: `docs/decisions/159-ten-attachments-per-idea.md`.
+    public static let maxAttachments = 10
 
     public let id: Capture.BatchID
     public let captures: [Capture]
@@ -25,6 +28,16 @@ public struct CaptureBatch: Identifiable, Sendable, Equatable {
     /// the top. `captures` stays oldest first, the order they go to Buffer in.
     public var newestFirst: [Capture] {
         captures.reversed()
+    }
+
+    /// The idea's pictures and videos, in the order they were captured.
+    public var media: [CaptureMedia] {
+        captures.flatMap(\.attachments)
+    }
+
+    /// Whether there's anything to make an idea of: text, media or both.
+    public var hasContent: Bool {
+        captures.contains(where: \.hasContent)
     }
 
     /// The idea's text, or `nil` if it has none to send. The blank lines keep the captures apart once they're in
@@ -54,6 +67,9 @@ public struct CaptureBatch: Identifiable, Sendable, Equatable {
     ///
     /// A pending capture with no batch joins the one before it if there's less than `window` between them, so the
     /// window restarts after each capture. A `window` of 0 or less means each capture goes by itself.
+    ///
+    /// A capture whose media would take the batch past `maxAttachments` starts the next one instead, and what comes
+    /// after it joins that. Only the split between captures is decided here: one capture is never divided.
     public static func batches(of captures: [Capture], window: TimeInterval) -> [CaptureBatch] {
         var closed: [Capture.BatchID: [Capture]] = [:]
         var open: [[Capture]] = []
@@ -61,9 +77,9 @@ public struct CaptureBatch: Identifiable, Sendable, Equatable {
         for capture in captures.sorted(by: { $0.createdAt < $1.createdAt }) {
             if let batchID = capture.batchID {
                 closed[batchID, default: []].append(capture)
-            } else if capture.status != .pending || capture.ideaText == nil {
+            } else if capture.status != .pending || !capture.hasContent {
                 others.append(capture)
-            } else if let last = open.last?.last, capture.createdAt.timeIntervalSince(last.createdAt) < window {
+            } else if let batch = open.last, capture.joins(batch, window: window) {
                 open[open.count - 1].append(capture)
             } else {
                 open.append([capture])
@@ -100,22 +116,44 @@ public struct CaptureBatch: Identifiable, Sendable, Equatable {
     /// what failed ask for a tap, so nothing gets stuck.
     private static func closedState(of captures: [Capture]) -> State {
         if captures.contains(where: { $0.status == .pending }) {
-            return captures.contains { $0.ideaText != nil } ? .closed : .unsendable
+            return captures.contains(where: \.hasContent) ? .closed : .unsendable
         }
         return captures.contains { $0.status == .failed } ? .failed : .submitted
     }
 }
 
 extension Capture {
-    /// The text this capture adds to an idea, or `nil` if it can't become one.
+    /// Its pictures and videos, or none.
+    fileprivate var attachments: [CaptureMedia] {
+        media ?? []
+    }
+
+    /// Whether it adds anything to an idea.
+    fileprivate var hasContent: Bool {
+        ideaText != nil || !attachments.isEmpty
+    }
+
+    /// The text this capture adds to an idea, or `nil` if it adds none.
     ///
-    /// Only text can go for now: pictures have nowhere to go until there's a hosting decision
-    /// (`docs/decisions/10-capture-kinds.md`). The widget's mock buttons wrote pending captures too, which must never
-    /// reach someone's Buffer, whichever of this and #41's clean-up runs first.
+    /// A `.photo` without media isn't a picture: only the widget's mock buttons wrote those. They wrote mock notes too,
+    /// and neither must ever reach someone's Buffer, whichever of this and #41's clean-up runs first.
     fileprivate var ideaText: String? {
-        guard kind == .text, let text, !text.allSatisfy(\.isWhitespace), text != "Mock \(kind.rawValue) capture" else {
+        guard kind == .text || !attachments.isEmpty else {
+            return nil
+        }
+        guard let text, !text.allSatisfy(\.isWhitespace), text != "Mock \(kind.rawValue) capture" else {
             return nil
         }
         return text
+    }
+
+    /// Whether it goes in the same idea as `batch`: it was made within `window` of the last one there, and there's room
+    /// for its media. A note always fits.
+    fileprivate func joins(_ batch: [Capture], window: TimeInterval) -> Bool {
+        guard let last = batch.last, createdAt.timeIntervalSince(last.createdAt) < window else {
+            return false
+        }
+        let attachmentCount = batch.reduce(attachments.count) { $0 + $1.attachments.count }
+        return attachments.isEmpty || attachmentCount <= CaptureBatch.maxAttachments
     }
 }

@@ -64,7 +64,7 @@ struct SubmissionQueueTests {
         #expect(await server.ideas.last?.organizationID == "org-of-someone-else")
     }
 
-    /// Text only, for now. The rest stays pending, and doesn't stop what's behind it.
+    /// No text and no media. It stays pending, and doesn't stop what's behind it.
     @Test func whatCantBecomeAnIdeaIsSkipped() async {
         let photo = Capture(kind: .photo, createdAt: Date(timeIntervalSinceReferenceDate: 1), text: "A caption")
         let blank = Capture.text("  \n", at: 2)
