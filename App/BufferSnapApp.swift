@@ -14,8 +14,10 @@ struct BufferSnapApp: App {
     @AppStorage(Appearance.storageKey) private var storedAppearance: String?
 
     init() {
+        let stores = Self.makeStores()
         let environment = AppEnvironment(
-            captureStore: Self.makeCaptureStore(),
+            captureStore: stores.captures,
+            mediaStore: stores.media,
             auth: Self.makeAuthService(),
             bufferClient: Self.makeBufferClient(),
             connectivity: NetworkPathConnectivityMonitor(),
@@ -55,6 +57,7 @@ struct BufferSnapApp: App {
                 .preferredColorScheme(Appearance(storedValue: storedAppearance).colorScheme)
                 .task {
                     await removeMockCaptures()
+                    await environment.cleanUpMedia()
                 }
         }
         // Runs in this process and on this environment's queue, so there's still only one `AuthService`.
@@ -205,23 +208,25 @@ struct BufferSnapApp: App {
         return GraphQLBufferClient(transport: URLSession.forBufferAPI())
     }
 
-    /// The store in the App Group container, capped so it can't grow forever.
-    private static func makeCaptureStore() -> any CaptureStore {
+    /// The captures in the App Group container, capped so they can't grow forever, and the files behind their pictures
+    /// and videos in the app's own.
+    private static func makeStores() -> (captures: any CaptureStore, media: any MediaStore) {
         do {
             try SharedStorage.removeLegacyCaptures()
         } catch {
             // It's only mock captures that nothing reads any more, so this can wait for the next launch.
             Logger().error("Can't remove the old capture file: \(error)")
         }
-        let store: any CaptureStore
         do {
-            store = JSONFileCaptureStore(fileURL: try SharedStorage.capturesFileURL())
+            let captures = JSONFileCaptureStore(fileURL: try SharedStorage.capturesFileURL())
+            return (CappedCaptureStore(base: captures), FileMediaStore())
         } catch {
             // Still usable, but nothing persists. Only a build without the App Group entitlement gets here,
             // so it's logged, not shown: `docs/decisions/46-in-memory-fallback-stays-silent.md`.
             Logger().error("Can't open the shared capture store: \(error)")
-            store = InMemoryCaptureStore()
+            // The media is in memory too: next to captures that start out empty, every saved file would look unneeded
+            // and be deleted.
+            return (CappedCaptureStore(base: InMemoryCaptureStore()), InMemoryMediaStore())
         }
-        return CappedCaptureStore(base: store)
     }
 }
