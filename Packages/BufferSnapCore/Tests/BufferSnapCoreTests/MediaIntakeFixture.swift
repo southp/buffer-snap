@@ -123,7 +123,7 @@ final class Crash: Sendable {
     }
 
     func waitUntilItHappens() async {
-        let deadline = ContinuousClock.now + .seconds(5)
+        let deadline = ContinuousClock.now + patience
         while !hasHappened.withLock({ $0 }), ContinuousClock.now < deadline {
             try? await Task.sleep(for: .milliseconds(1))
         }
