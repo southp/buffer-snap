@@ -33,6 +33,7 @@ struct SpikeScreen: View {
                         model.armed = .picture
                     }
                     Toggle("Also send the 95 MB video when iOS wakes the app", isOn: $model.sendsVideoOnWake)
+                    Toggle("E. The app asks to be woken too", isOn: $model.keepsStandingRequest)
                 }
                 Section("App") {
                     Button("Quit the app (not a force-quit)") {

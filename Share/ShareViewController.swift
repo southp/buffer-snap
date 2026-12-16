@@ -78,9 +78,11 @@ final class ShareViewController: UIViewController {
 
     /// Tries the identifier the extension's Info.plist doesn't list, then the one it does, and leaves one waiting.
     private func askForRefresh() async {
-        BGTaskScheduler.shared.cancelAllTaskRequests()
         let notListed = await submit(SpikeRefresh.notListedInExtension, note: "not in the extension's Info.plist")
-        BGTaskScheduler.shared.cancelAllTaskRequests()
+        if notListed {
+            // Out of the way for the next try. If it was refused, the app's own standing request may be waiting.
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: SpikeRefresh.notListedInExtension)
+        }
         let listed = await submit(SpikeRefresh.listedInExtension, note: "in the extension's Info.plist")
         if !listed && notListed {
             _ = await submit(SpikeRefresh.notListedInExtension, note: "again, as only this one worked")

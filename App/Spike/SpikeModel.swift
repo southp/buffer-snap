@@ -1,4 +1,5 @@
 import AVFoundation
+import BackgroundTasks
 import BufferSnapCore
 import Observation
 import UIKit
@@ -16,6 +17,13 @@ final class SpikeModel {
     var sendsVideoOnWake = UserDefaults.standard.bool(forKey: "spikeVideoOnWake") {
         didSet {
             UserDefaults.standard.set(sendsVideoOnWake, forKey: "spikeVideoOnWake")
+        }
+    }
+    /// Asks for a refresh each time the app leaves the screen or is refreshed, as BufSnap does. Off, so a wake-up can
+    /// only come from the extension's request.
+    var keepsStandingRequest = UserDefaults.standard.bool(forKey: "spikeStandingRequest") {
+        didSet {
+            UserDefaults.standard.set(keepsStandingRequest, forKey: "spikeStandingRequest")
         }
     }
     /// What to start once the app has left the screen.
@@ -71,6 +79,7 @@ final class SpikeModel {
 
     /// Keeps running for as long as iOS allows, so the log shows when it stops, and starts what's armed.
     func leftTheScreen() {
+        askForRefreshIfStanding()
         let time = SpikeBackgroundTime("after leaving the screen")
         Task {
             if let sample = armed {
@@ -91,6 +100,7 @@ final class SpikeModel {
     func refreshed(_ identifier: String) async {
         let kind = identifier == SpikeRefresh.listedInExtension ? "listed" : "not listed"
         SpikeLog.write("REFRESH: iOS woke the app (identifier \(kind) in the extension)")
+        askForRefreshIfStanding()
         let start = Date.now
         await withTaskCancellationHandler {
             takeInShares(why: "background refresh")
@@ -104,6 +114,20 @@ final class SpikeModel {
             SpikeLog.write("REFRESH: iOS is ending it after \((-start.timeIntervalSinceNow).short) s")
         }
         SpikeLog.write("REFRESH: done in \((-start.timeIntervalSinceNow).short) s")
+    }
+
+    private func askForRefreshIfStanding() {
+        guard keepsStandingRequest else {
+            return
+        }
+        let request = BGAppRefreshTaskRequest(identifier: SpikeRefresh.notListedInExtension)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 60)
+        do {
+            try BGTaskScheduler.shared.submit(request)
+            SpikeLog.write("app: standing refresh request accepted")
+        } catch {
+            SpikeLog.write("app: standing refresh request REFUSED: \(spikeDescription(of: error))")
+        }
     }
 
     /// Measures what was shared, then deletes it. A video over 100 MB stays until it has been compressed.
