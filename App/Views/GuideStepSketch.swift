@@ -1,16 +1,16 @@
 import BufferSnapCore
 import SwiftUI
 
-/// A Paper & Ink drawing of one step of adding Dictate an Idea: a phone in ink outline, the part to touch in Tomato,
-/// and the control as BufSnap's own symbol (`bufsnap.dictate`). It hints at iOS's screens rather than copying them, so
+/// A Paper & Ink drawing of one step of the guide: a phone in ink outline, the part to touch in Tomato, and the step's
+/// control, if it has one, as its own symbol (`SketchControl`). It hints at iOS's screens rather than copying them, so
 /// it holds no text to translate and doesn't go out of date with each iOS.
 ///
 /// When `isAnimated`, the Tomato touch acts out the step's gesture in a loop (`SketchGestureTouch`). Otherwise the
 /// sketch is still, as with Reduce Motion on and in every snapshot (`docs/decisions/109-snapshots-draw-the-still.md`).
 ///
 /// Decorative: the step's text says what to do, so VoiceOver skips the drawing.
-struct DictationStepSketch: View {
-    let sketch: DictationPlacementStep.Sketch
+struct GuideStepSketch: View {
+    let step: GuideStep
     let isAnimated: Bool
 
     var body: some View {
@@ -21,7 +21,7 @@ struct DictationStepSketch: View {
     }
 
     @ViewBuilder private var drawing: some View {
-        switch sketch {
+        switch step.sketch {
         case .swipeDownFromTopRight:
             SketchPhone {
                 SketchTiles(rows: 2, top: 46).opacity(0.35)
@@ -43,7 +43,7 @@ struct DictationStepSketch: View {
         case .searchForTheControl:
             SketchPhone {
                 SketchSearchField().position(x: 25, y: 15)
-                SketchBulb(diameter: 24).position(x: 23, y: 42)
+                control(diameter: 24).position(x: 23, y: 42)
                 touch(x: 35, y: 55)
             }
         case .touchAndHoldLockScreen:
@@ -74,12 +74,12 @@ struct DictationStepSketch: View {
                 SketchLockScreen(showsBottomButtons: false).opacity(0.35)
                 if isAnimated {
                     SketchCircle(diameter: 14).position(x: 13, y: 67)
-                    SketchGestureTouch(gesture: sketch.gesture) {
-                        addedBulb
+                    SketchGestureTouch(gesture: step.sketch.gesture) {
+                        addedControl
                     }
                     .position(x: 14, y: 66)
                 } else {
-                    addedBulb.position(x: 14, y: 66)
+                    addedControl.position(x: 14, y: 66)
                 }
                 SketchCircle(diameter: 14).position(x: 37, y: 67)
             }
@@ -128,22 +128,29 @@ struct DictationStepSketch: View {
             }
         }
     }
+
     /// Where to touch: still, or acting out the step's gesture.
     @ViewBuilder private func touch(x centerX: CGFloat, y centerY: CGFloat) -> some View {
         if isAnimated {
-            SketchGestureTouch(gesture: sketch.gesture)
+            SketchGestureTouch(gesture: step.sketch.gesture)
                 .position(x: centerX, y: centerY)
         } else {
-            SketchTouch(isHeld: sketch.gesture == .touchAndHold)
+            SketchTouch(isHeld: step.sketch.gesture == .touchAndHold)
                 .position(x: centerX, y: centerY)
         }
     }
 
-    /// Dictate an Idea in a Lock Screen button's place, on Sun.
-    private var addedBulb: some View {
+    /// The control in a Lock Screen button's place, on Sun.
+    private var addedControl: some View {
         ZStack {
             Circle().fill(Theme.sun).frame(width: 24, height: 24)
-            SketchBulb(diameter: 17)
+            control(diameter: 17)
+        }
+    }
+
+    @ViewBuilder private func control(diameter: CGFloat) -> some View {
+        if let control = step.control {
+            SketchControl(control: control, diameter: diameter)
         }
     }
 }

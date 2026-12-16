@@ -9,8 +9,8 @@ import Testing
 /// nothing here depends on timing (`docs/decisions/109-snapshots-draw-the-still.md`).
 @MainActor
 struct SketchGestureTouchTests {
-    @Test(arguments: DictationPlacementStep.Gesture.allCases)
-    func theCycleEndsWhereItStarts(gesture: DictationPlacementStep.Gesture) {
+    @Test(arguments: GuideStep.Gesture.allCases)
+    func theCycleEndsWhereItStarts(gesture: GuideStep.Gesture) {
         let timeline = KeyframeTimeline(initialValue: TouchPose.lifted) {
             TouchKeyframes.cycle(gesture)
         }

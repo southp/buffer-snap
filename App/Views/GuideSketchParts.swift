@@ -1,6 +1,7 @@
+import BufferSnapCore
 import SwiftUI
 
-// The parts `DictationStepSketch` draws its sketches from, in a phone's coordinates (50 × 82 points, origin at the top
+// The parts `GuideStepSketch` draws its sketches from, in a phone's coordinates (50 × 82 points, origin at the top
 // left). Only the sketches use them.
 
 /// Sizes every sketch shares. A sketch is a fixed drawing: it doesn't grow with Dynamic Type, the step's text does.
@@ -90,18 +91,31 @@ struct SketchArrow: View {
     }
 }
 
-/// The Dictate an Idea control: BufSnap's symbol in a Tomato circle, as on the widget.
-struct SketchBulb: View {
+/// A control: its symbol in a Tomato circle, as on the widget.
+struct SketchControl: View {
+    let control: CaptureControl
     let diameter: CGFloat
 
     var body: some View {
-        Image(decorative: "bufsnap.dictate")
+        Image(decorative: control.symbolName)
             .font(.system(size: diameter * 0.5, weight: .bold))
             .foregroundStyle(Theme.onColor)
             .frame(width: diameter, height: diameter)
             .background {
                 OutlinedShape(shape: Circle(), fill: Theme.tomato, lineWidth: SketchMetrics.line)
             }
+    }
+}
+
+extension CaptureControl {
+    /// The control's own symbol, in `Shared/Theme.xcassets`.
+    var symbolName: String {
+        switch self {
+        case .dictateAnIdea:
+            "bufsnap.dictate"
+        case .snapAnIdea:
+            "bufsnap.snap"
+        }
     }
 }
 
@@ -326,7 +340,7 @@ struct SketchCarousel: View {
 /// The Dictate an Idea widget, as `DictateWidgetView` draws it: the bulb in a Tomato circle on Sun.
 struct SketchWidget: View {
     var body: some View {
-        SketchBulb(diameter: 18)
+        SketchControl(control: .dictateAnIdea, diameter: 18)
             .frame(width: 32, height: 32)
             .background {
                 OutlinedShape(

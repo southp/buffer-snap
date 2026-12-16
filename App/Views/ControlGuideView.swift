@@ -1,18 +1,20 @@
 import BufferSnapCore
 import SwiftUI
 
-/// How to put Dictate an Idea somewhere one press dictates: a picker of the places (`DictationPlacement`), then that
+/// How to put Dictate an Idea somewhere one press dictates: a picker of the places (`ControlPlacement`), then that
 /// place's numbered steps, each with a sketch that acts out its gesture. iOS has no API that adds it for an app, so
 /// this shows how (`docs/decisions/98-show-how-to-add-the-control.md`).
 ///
-/// Stateless: `AddDictationGuideScreen` holds which place is picked, and whether the sketches move.
-struct AddDictationGuideView: View {
+/// Stateless: `ControlGuideScreen` holds which place is picked, and whether the sketches move.
+struct ControlGuideView: View {
+    /// What to add.
+    let control: CaptureControl
     /// The place whose steps show.
-    let placement: DictationPlacement
+    let placement: ControlPlacement
     /// Whether the sketches act out their gestures, or stay still: still with Reduce Motion on, and in snapshots.
     let animatesSketches: Bool
     /// Called when the user picks another place.
-    let onChoose: (DictationPlacement) -> Void
+    let onChoose: (ControlPlacement) -> Void
     /// Called when the user is done.
     let onDone: () -> Void
 
@@ -25,11 +27,11 @@ struct AddDictationGuideView: View {
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .plainRow(top: 2, bottom: 12)
-                PlacementPicker(selection: placement, onChoose: onChoose)
+                PlacementPicker(placements: control.placements, selection: placement, onChoose: onChoose)
                     .plainRow(top: 0, bottom: 4, horizontal: Theme.cardMargin)
             }
             Section {
-                let steps = placement.steps
+                let steps = placement.steps(for: control)
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     GuideStepRow(number: index + 1, step: step, isAnimated: animatesSketches)
                         .cardRow(CardPart(index: index, count: steps.count))
@@ -53,14 +55,16 @@ struct AddDictationGuideView: View {
 
 /// The guide's container: holds which place is picked, starting with Control Center, keeps the sketches still with
 /// Reduce Motion on, and closes the sheet.
-struct AddDictationGuideScreen: View {
-    @State private var placement = DictationPlacement.allCases[0]
+struct ControlGuideScreen: View {
+    let control: CaptureControl
+    @State private var placement = ControlPlacement.allCases[0]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            AddDictationGuideView(
+            ControlGuideView(
+                control: control,
                 placement: placement,
                 animatesSketches: !reduceMotion,
                 onChoose: { placement = $0 },
@@ -73,12 +77,13 @@ struct AddDictationGuideScreen: View {
 
 /// The places, side by side, the picked one in Sun. VoiceOver gets a segmented picker of them instead.
 private struct PlacementPicker: View {
-    let selection: DictationPlacement
-    let onChoose: (DictationPlacement) -> Void
+    let placements: [ControlPlacement]
+    let selection: ControlPlacement
+    let onChoose: (ControlPlacement) -> Void
 
     var body: some View {
         HStack(spacing: 4) {
-            ForEach(DictationPlacement.allCases) { placement in
+            ForEach(placements) { placement in
                 segment(placement)
             }
         }
@@ -94,7 +99,7 @@ private struct PlacementPicker: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityRepresentation {
             Picker("Where to Add It", selection: Binding(get: { selection }, set: onChoose)) {
-                ForEach(DictationPlacement.allCases) { placement in
+                ForEach(placements) { placement in
                     Text(placement.title)
                         .tag(placement)
                 }
@@ -103,7 +108,7 @@ private struct PlacementPicker: View {
         }
     }
 
-    private func segment(_ placement: DictationPlacement) -> some View {
+    private func segment(_ placement: ControlPlacement) -> some View {
         let isSelected = placement == selection
         return Button {
             onChoose(placement)
@@ -134,7 +139,7 @@ private struct PlacementPicker: View {
         .buttonStyle(.plain)
     }
 
-    private func symbolName(_ placement: DictationPlacement) -> String {
+    private func symbolName(_ placement: ControlPlacement) -> String {
         switch placement {
         case .controlCenter:
             "switch.2"
@@ -151,13 +156,13 @@ private struct PlacementPicker: View {
 /// One step: its sketch, with its number on the corner, and what to do. VoiceOver reads the number and the text.
 private struct GuideStepRow: View {
     let number: Int
-    let step: DictationPlacementStep
+    let step: GuideStep
     let isAnimated: Bool
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
             ZStack(alignment: .topLeading) {
-                DictationStepSketch(sketch: step.sketch, isAnimated: isAnimated)
+                GuideStepSketch(step: step, isAnimated: isAnimated)
                     .padding([.top, .leading], 8)
                 Badge(diameter: 26) {
                     Text(number, format: .number)
