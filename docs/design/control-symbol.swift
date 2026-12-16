@@ -1,7 +1,7 @@
-// Turns docs/design/control-symbol.svg into an SF Symbols template with all nine weights at all three scales, which
-// Xcode compiles from a .symbolset. Run it through `just control-symbol`; the format the source must follow is in the
-// SVG's own comment. Script mode on macOS: CoreGraphics strokes each path and merges the pieces into filled outlines,
-// which is all a template holds.
+// Turns a control's symbol, docs/design/control-symbol.svg or snap-symbol.svg, into an SF Symbols template with all
+// nine weights at all three scales, which Xcode compiles from a .symbolset. Run it through `just control-symbol`; the
+// format the source must follow is in control-symbol.svg's comment. Script mode on macOS: CoreGraphics strokes each
+// path and merges the pieces into filled outlines, which is all a template holds.
 //
 // Usage: swift docs/design/control-symbol.swift <source.svg> <template.svg>
 
@@ -38,7 +38,8 @@ let weights = [
     Weight(name: "Black", factor: 1.6, column: 2933.4),
 ]
 
-/// Heights and side bearings match `lightbulb.fill` at Regular.
+/// Heights and side bearings match `lightbulb.fill` at Regular. A source that's wider than it's tall asks for less,
+/// with `data-height` on its `<svg>`, or it would look larger than the symbols around it.
 let scales = [
     Scale(name: "S", label: "Small", baseline: 696, height: 90, bearing: 10),
     Scale(name: "M", label: "Medium", baseline: 1126, height: 113, bearing: 12.5),
@@ -77,9 +78,16 @@ enum SymbolError: Error, CustomStringConvertible {
     }
 }
 
-/// Collects every `<path>` element's attributes, in document order.
+/// A whole source: its paths, in order, and its height as a share of `lightbulb.fill`'s.
+struct Source {
+    var paths: [SourcePath]
+    var height: CGFloat
+}
+
+/// Collects every `<path>` element's attributes, in document order, and the height the `<svg>` asks for.
 final class PathCollector: NSObject, XMLParserDelegate {
     var attributes: [[String: String]] = []
+    var height: CGFloat = 1
 
     func parser(
         _ parser: XMLParser,
@@ -90,6 +98,8 @@ final class PathCollector: NSObject, XMLParserDelegate {
     ) {
         if elementName == "path" {
             attributes.append(attributeDict)
+        } else if elementName == "svg", let height = attributeDict["data-height"].flatMap(Double.init) {
+            self.height = CGFloat(height)
         }
     }
 }
@@ -175,7 +185,7 @@ func addArc(to path: CGMutablePath, from start: CGPoint, readingFrom number: () 
     )
 }
 
-func readSource(_ file: String) throws -> [SourcePath] {
+func readSource(_ file: String) throws -> Source {
     guard let parser = XMLParser(contentsOf: URL(fileURLWithPath: file)) else {
         throw SymbolError.unreadable(file)
     }
@@ -184,7 +194,7 @@ func readSource(_ file: String) throws -> [SourcePath] {
     guard parser.parse() else {
         throw SymbolError.unreadable(file)
     }
-    return try collector.attributes.map { attributes in
+    let paths = try collector.attributes.map { attributes in
         SourcePath(
             outline: try parsePathData(attributes["d"] ?? ""),
             filled: (attributes["fill"] ?? "black") != "none",
@@ -192,6 +202,7 @@ func readSource(_ file: String) throws -> [SourcePath] {
             cuts: (attributes["class"] ?? "").split(separator: " ").contains("cut")
         )
     }
+    return Source(paths: paths, height: collector.height)
 }
 
 // MARK: - Drawing a glyph
@@ -274,10 +285,10 @@ func text(_ content: String, at point: CGPoint, style: String = "") -> String {
 
 /// The glyph at one weight and scale, as its group under Symbols and its two margins under Guides. Every weight at a
 /// scale takes the same scaling and vertical place, from the Regular glyph's box, so heavier ones grow around it.
-func cell(of source: [SourcePath], weight: Weight, scale: Scale, regular: CGRect) -> (symbol: String, margins: String) {
-    let ratio = scale.height / regular.height
+func cell(of source: Source, weight: Weight, scale: Scale, regular: CGRect) -> (symbol: String, margins: String) {
+    let ratio = scale.height * source.height / regular.height
     var toScale = CGAffineTransform(scaleX: ratio, y: ratio)
-    let scaled = glyph(of: source, weightFactor: weight.factor).copy(using: &toScale) ?? CGMutablePath()
+    let scaled = glyph(of: source.paths, weightFactor: weight.factor).copy(using: &toScale) ?? CGMutablePath()
     let box = scaled.boundingBoxOfPath
     var place = CGAffineTransform(
         translationX: scale.bearing - box.minX, y: -centerAboveBaseline - regular.midY * ratio)
@@ -322,8 +333,9 @@ func notes() -> [String] {
         ]
 }
 
-func template(of source: [SourcePath]) -> String {
-    let regular = glyph(of: source, weightFactor: 1).boundingBoxOfPath
+/// `file` is where the source came from, for whoever opens the template.
+func template(of source: Source, from file: String) -> String {
+    let regular = glyph(of: source.paths, weightFactor: 1).boundingBoxOfPath
     var guides: [String] = []
     var symbols: [String] = []
     for scale in scales {
@@ -353,7 +365,7 @@ func template(of source: [SourcePath]) -> String {
         <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
         <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" \
         width="3300" height="2200">
-         <!-- Generated by `just control-symbol` from docs/design/control-symbol.svg. Don't edit by hand. -->
+         <!-- Generated by `just control-symbol` from \(file). Don't edit by hand. -->
          <style>.SFSymbolsPreviewWireframe {fill:none;opacity:1.0;stroke:black;stroke-width:0.5}
         </style>
          <g id="Notes">
@@ -378,7 +390,7 @@ do {
         throw SymbolError.usage
     }
     let source = try readSource(arguments[1])
-    try template(of: source).write(toFile: arguments[2], atomically: true, encoding: .utf8)
+    try template(of: source, from: arguments[1]).write(toFile: arguments[2], atomically: true, encoding: .utf8)
 } catch {
     FileHandle.standardError.write(Data("error: \(error)\n".utf8))
     exit(1)
