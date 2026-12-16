@@ -1,0 +1,3 @@
+This is the file BufSnap downloads shortly after you share something to it.
+iOS starts BufSnap when the download ends, so that it can send what you shared.
+Nothing about you or what you shared is in the request.

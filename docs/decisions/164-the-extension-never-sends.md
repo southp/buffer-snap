@@ -1,7 +1,8 @@
 ---
 date: 2026-12-16
 issue: 164
-status: accepted
+status: superseded
+superseded_by: 164-wake-the-app-with-a-download.md
 ---
 
 # The share extension only saves, and the app sends

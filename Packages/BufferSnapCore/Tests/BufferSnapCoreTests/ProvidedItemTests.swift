@@ -105,7 +105,7 @@ struct ProvidedItemTests {
         #expect(try Data(contentsOf: file.url) == Data(contentsOf: picture))
     }
 
-    /// The extension never goes online itself.
+    /// The extension never goes online for what's shared.
     @Test func aLinkToAWebsiteIsNotDownloaded() async throws {
         defer { fixtures.remove() }
         let url = try #require(NSURL(string: "https://example.com/picture.jpg"))

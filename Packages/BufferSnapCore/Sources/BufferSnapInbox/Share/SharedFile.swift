@@ -56,7 +56,7 @@ public struct SharedFile: Sendable {
 
     private func add(linked url: URL) throws -> InboxFile {
         guard url.isFileURL else {
-            // Never download anything: the extension talks to nobody.
+            // Never download what's shared: nobody is to learn from us what that is.
             throw ShareProblem.unreadable
         }
         let isScoped = url.startAccessingSecurityScopedResource()
