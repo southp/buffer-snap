@@ -2,14 +2,25 @@ import Foundation
 
 // What the queue has to do with uploads: `docs/decisions/161-uploads-apart-from-the-queue.md`.
 extension SubmissionQueue {
-    /// Waits for the uploads `run()` started, and for the ideas that go once they're in. For when iOS gives the app a
-    /// little time in the background: `run()` itself returns while uploads go on. Returns when that's done, even if a
-    /// file waits to be tried again, or when the caller is cancelled.
-    public func finishUploads() async {
-        await uploader.waitUntilIdle()
+    /// Waits up to `seconds` for the uploads `run()` started, and then for the ideas that go because they're in. For
+    /// when iOS gives the app a little time in the background: a picture's idea still goes, and a long video carries on
+    /// without the app. Returns sooner once nothing is uploading, even if a file waits to be tried again, or when the
+    /// caller is cancelled.
+    public func finishUploads(within seconds: TimeInterval) async {
+        await withTaskGroup { [uploader, clock] group in
+            group.addTask {
+                await uploader.waitUntilIdle()
+            }
+            group.addTask {
+                try? await clock.sleep(for: seconds)
+            }
+            await group.next()
+            group.cancelAll()
+        }
         guard !Task.isCancelled else {
             return
         }
+        // Joins a pass that the last file started, as an idea that's cut off halfway can end up in Buffer twice.
         await run()
     }
 

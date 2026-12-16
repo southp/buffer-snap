@@ -322,7 +322,7 @@ extension SubmissionQueue {
     /// What the app does when iOS gives it time in the background.
     func runThroughUploads() async {
         await run()
-        await finishUploads()
+        await finishUploads(within: 18)
     }
 }
 

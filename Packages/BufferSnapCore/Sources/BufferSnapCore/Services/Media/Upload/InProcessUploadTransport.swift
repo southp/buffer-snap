@@ -2,27 +2,14 @@ import Foundation
 
 /// An `UploadTransport` whose uploads end with the app: after a relaunch it knows none.
 ///
-/// `send` does the sending: `urlSession(_:)` for real, or whatever a test or the mocked app needs.
+/// For tests, previews and the mocked app: `send` does the sending, or pretends to. The app itself has
+/// `BackgroundUploadTransport`.
 public actor InProcessUploadTransport: UploadTransport {
     private let send: @Sendable (UploadRequest) async throws -> UploadResponse
     private var uploads: [UUID: Task<UploadResponse, any Error>] = [:]
 
     public init(send: @escaping @Sendable (UploadRequest) async throws -> UploadResponse) {
         self.send = send
-    }
-
-    /// Sends with `session`, straight from the file.
-    public static func urlSession(_ session: URLSession) -> InProcessUploadTransport {
-        InProcessUploadTransport { upload in
-            let (body, response) = try await session.upload(for: upload.request, fromFile: upload.file)
-            guard let response = response as? HTTPURLResponse else {
-                throw URLError(.badServerResponse)
-            }
-            let headers = response.allHeaderFields.reduce(into: [String: String]()) { headers, field in
-                headers["\(field.key)"] = "\(field.value)"
-            }
-            return UploadResponse(status: response.statusCode, headers: headers, body: body)
-        }
     }
 
     public func start(_ upload: UploadRequest) {
@@ -89,16 +76,4 @@ extension UploadResponse {
         status: 403,
         headers: ["WWW-Authenticate": #"Bearer error="insufficient_scope", scope="assets:write""#]
     )
-}
-
-extension URLSession {
-    /// For uploads: no cookies, no cache, and no redirects, so a picture can't end up anywhere but at Buffer. It waits
-    /// longer than `forBufferAPI()`, as Buffer answers a large video only once it has made its thumbnail.
-    public static func forUploads() -> URLSession {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.httpCookieStorage = nil
-        configuration.urlCache = nil
-        configuration.timeoutIntervalForRequest = 120
-        return URLSession(configuration: configuration, delegate: RefusesRedirects(), delegateQueue: nil)
-    }
 }
