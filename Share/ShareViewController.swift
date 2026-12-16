@@ -24,7 +24,7 @@ final class ShareViewController: UIViewController {
     private func save() async {
         let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
         let providers = items.flatMap { $0.attachments ?? [] }
-        SpikeLog.write("share: started with \(providers.count) items")
+        SpikeLog.write("share: started with \(providers.count) items, \(spikePowerNote())")
         let start = Date.now
         var saved = 0
         do {
@@ -43,6 +43,11 @@ final class ShareViewController: UIViewController {
         await askForRefresh()
         label.text = "Saved \(saved) of \(providers.count)"
         try? await Task.sleep(for: .seconds(1))
+        // Last, so it has as little time as possible to finish while this extension still runs.
+        if SpikeOption.alsoTransfersLater {
+            SpikeWakeTransfer(.later, shared: start).start()
+        }
+        SpikeWakeTransfer(.now, shared: start).start()
         SpikeLog.write("share: closing")
         extensionContext?.completeRequest(returningItems: nil)
     }

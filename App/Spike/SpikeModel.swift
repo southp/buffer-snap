@@ -21,9 +21,15 @@ final class SpikeModel {
     }
     /// Asks for a refresh each time the app leaves the screen or is refreshed, as BufSnap does. Off, so a wake-up can
     /// only come from the extension's request.
-    var keepsStandingRequest = UserDefaults.standard.bool(forKey: "spikeStandingRequest") {
+    var keepsStandingRequest = UserDefaults.standard.bool(forKey: "spikeStandingRequest2") {
         didSet {
-            UserDefaults.standard.set(keepsStandingRequest, forKey: "spikeStandingRequest")
+            UserDefaults.standard.set(keepsStandingRequest, forKey: "spikeStandingRequest2")
+        }
+    }
+    /// Has the extension also start a transfer for the end of the window.
+    var alsoTransfersLater = SpikeOption.alsoTransfersLater {
+        didSet {
+            SpikeOption.alsoTransfersLater = alsoTransfersLater
         }
     }
     /// What to start once the app has left the screen.
@@ -98,8 +104,10 @@ final class SpikeModel {
 
     /// iOS woke the app for a background refresh.
     func refreshed(_ identifier: String) async {
-        let kind = identifier == SpikeRefresh.listedInExtension ? "listed" : "not listed"
-        SpikeLog.write("REFRESH: iOS woke the app (identifier \(kind) in the extension)")
+        let due = UserDefaults.standard.double(forKey: "spikeRefreshDue")
+        let asker = UserDefaults.standard.string(forKey: "spikeRefreshAsker") ?? "an older request"
+        let late = due > 0 ? "\((Date.now.timeIntervalSince1970 - due).short) s after it was due" : "time unknown"
+        SpikeLog.write("WOKEN by a background refresh that \(asker) asked for, \(late). \(wakeNote())")
         askForRefreshIfStanding()
         let start = Date.now
         await withTaskCancellationHandler {
@@ -117,17 +125,71 @@ final class SpikeModel {
     }
 
     private func askForRefreshIfStanding() {
-        guard keepsStandingRequest else {
-            return
+        if keepsStandingRequest {
+            askForRefresh(in: 60, asker: "the app's standing request (E)")
         }
+    }
+
+    /// There's only ever one request: a new one replaces the last.
+    private func askForRefresh(in seconds: TimeInterval, asker: String) {
+        let due = Date(timeIntervalSinceNow: seconds)
         let request = BGAppRefreshTaskRequest(identifier: SpikeRefresh.notListedInExtension)
-        request.earliestBeginDate = Date(timeIntervalSinceNow: 60)
+        request.earliestBeginDate = due
         do {
             try BGTaskScheduler.shared.submit(request)
-            SpikeLog.write("app: standing refresh request accepted")
+            UserDefaults.standard.set(due.timeIntervalSince1970, forKey: "spikeRefreshDue")
+            UserDefaults.standard.set(asker, forKey: "spikeRefreshAsker")
+            SpikeLog.write("app: refresh in \(Int(seconds)) s accepted, asked for by \(asker)")
         } catch {
-            SpikeLog.write("app: standing refresh request REFUSED: \(spikeDescription(of: error))")
+            SpikeLog.write("app: refresh REFUSED, asked for by \(asker): \(spikeDescription(of: error))")
         }
+    }
+
+    /// iOS woke the app because a transfer the share extension started has finished.
+    func woken(by transfer: SpikeWakeTransfer) async {
+        let start = Date.now
+        SpikeLog.write(
+            """
+            WOKEN by the share's transfer (\(transfer.kind.rawValue)), \
+            \(start.timeIntervalSince(transfer.shared).short) s \
+            after the share. \(wakeNote())
+            """)
+        await withTaskCancellationHandler {
+            await transfer.receive()
+            takeInShares(why: "share's transfer, \(transfer.kind.rawValue)")
+            if transfer.kind == .now {
+                askForRefresh(in: SpikeWakeTransfer.window, asker: "the app after a share's transfer")
+            }
+            await uploader.uploadOrdinarily(.picture, why: "woken by the share's transfer")
+            if sendsVideoOnWake {
+                await uploader.startInBackgroundSession(.video, why: "woken by the share's transfer")
+            }
+        } onCancel: {
+            SpikeLog.write("transfer wake-up: iOS is ending it after \((-start.timeIntervalSinceNow).short) s")
+        }
+        SpikeLog.write("transfer wake-up: done in \((-start.timeIntervalSinceNow).short) s")
+    }
+
+    /// iOS woke the app because the app's own uploads finished.
+    func wokenByOwnUploads() {
+        SpikeLog.write("WOKEN by the app's own uploads, not by a share. \(wakeNote())")
+        uploader.connect()
+    }
+
+    /// Whether iOS started the app for this or only resumed it, and what could slow iOS down.
+    private func wakeNote() -> String {
+        let age = spikeProcessAge()
+        let app = age < 10 ? "iOS started the app for it" : "the app was already in memory for \(age.short) s"
+        let refresh =
+            switch UIApplication.shared.backgroundRefreshStatus {
+            case .available:
+                "Background App Refresh on"
+            case .denied:
+                "Background App Refresh OFF"
+            default:
+                "Background App Refresh restricted"
+            }
+        return "\(app), \(spikePowerNote()), \(refresh)"
     }
 
     /// Measures what was shared, then deletes it. A video over 100 MB stays until it has been compressed.

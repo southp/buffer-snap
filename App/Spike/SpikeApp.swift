@@ -30,10 +30,16 @@ struct SpikeApp: App {
             await Self.readState()
             await SpikeModel.shared.refreshed(SpikeRefresh.notListedInExtension)
         }
-        .backgroundTask(.urlSession(SpikeUploader.sessionIdentifier)) {
+        // One handler for every session: the app's own uploads, and each share's transfer.
+        .backgroundTask(
+            .urlSession(matching: { $0 == SpikeUploader.sessionIdentifier || SpikeWakeTransfer.matches($0) })
+        ) { identifier in
             await Self.readState()
-            SpikeLog.write("iOS woke the app for its background uploads")
-            await SpikeUploader.shared.connect()
+            if let transfer = SpikeWakeTransfer(identifier: identifier) {
+                await SpikeModel.shared.woken(by: transfer)
+            } else {
+                await SpikeModel.shared.wokenByOwnUploads()
+            }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             // Not `applicationState`, which still holds the last one here.
@@ -41,6 +47,7 @@ struct SpikeApp: App {
             SpikeLog.write("scene is \(phase)")
             switch phase {
             case .active:
+                SpikeLog.write("OPENED on screen, so not a wake-up")
                 Task {
                     await model.becameActive()
                 }
