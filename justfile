@@ -450,25 +450,49 @@ store-screenshots: build
         flatten "$tmp/frame.png" "$target"
     }
 
-    # Sample captures in the app's store, dated from now: a batch still open, so "Send now" shows, and two sent ones.
+    # The sample captures' pictures, drawn for this (docs/app-store/sample-pictures/), as JPEGs the list can show.
+    draw_pictures() {
+        local drawing name
+        for drawing in docs/app-store/sample-pictures/*.svg; do
+            name="$(basename "$drawing" .svg)"
+            "$chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+                --window-size=640,640 --user-data-dir="$tmp/profile" \
+                --screenshot="$tmp/$name.png" "file://{{justfile_directory()}}/$drawing" > /dev/null 2>&1
+            ffmpeg -hide_banner -loglevel error -y -i "$tmp/$name.png" -frames:v 1 -update 1 -q:v 2 "$tmp/$name.jpg"
+        done
+    }
+
+    # Sample captures in the app's store, dated from now: pictures and the words about them as one idea that's still
+    # open, so "Send now" shows, then two ideas that were sent, one of them a video with words. The first argument is
+    # the App Group's container and the second the app's own, where each picture needs its thumbnail, and one that
+    # isn't sent yet the picture itself (docs/decisions/159-media-files.md).
     seed() {
-        local container="$1" now
+        local container="$1" media="$2/Library/Application Support/CaptureMedia" now name
         now="$(( $(date +%s) - 978307200 ))"  # JSONEncoder's dates count from 2001.
+        rm -rf "$media"
+        mkdir -p "$media"
+        for name in flower trail sunset; do
+            cp "$tmp/$name.jpg" "$media/$name.jpg"
+            cp "$tmp/$name.jpg" "$media/$name.jpg.thumbnail"
+        done
+        cp "$tmp/latte.jpg" "$media/latte.mov.thumbnail"
         cat > "$container/captures-v2.json" <<JSON
     [
       {"id":"6F1C2A10-0000-4000-8000-000000000001","kind":"text","status":"pending","createdAt":$((now - 40)),
-       "text":"Hook for Monday: the best ideas show up when your hands are full"},
-      {"id":"6F1C2A10-0000-4000-8000-000000000002","kind":"text","status":"pending","createdAt":$((now - 150)),
-       "text":"Thread idea: five things I learned shipping an app in two weeks"},
+       "text":"Post idea: I tripped on the trail and found this view"},
+      {"id":"6F1C2A10-0000-4000-8000-000000000002","kind":"photo","status":"pending","createdAt":$((now - 130)),
+       "media":[{"fileName":"flower.jpg","kind":"picture","byteCount":2400000},
+        {"fileName":"trail.jpg","kind":"picture","byteCount":3100000},
+        {"fileName":"sunset.jpg","kind":"picture","byteCount":2700000}]},
       {"id":"6F1C2A10-0000-4000-8000-000000000003","kind":"text","status":"submitted","createdAt":$((now - 3700)),
        "batchID":"6F1C2A10-0000-4000-8000-0000000000B1",
-       "text":"Behind the scenes of today's shoot: the light at 6 a.m. was unreal"},
-      {"id":"6F1C2A10-0000-4000-8000-000000000004","kind":"text","status":"submitted","createdAt":$((now - 3900)),
+       "text":"Reel: the perfect latte, start to finish"},
+      {"id":"6F1C2A10-0000-4000-8000-000000000004","kind":"photo","status":"submitted","createdAt":$((now - 3900)),
        "batchID":"6F1C2A10-0000-4000-8000-0000000000B1",
-       "text":"Poll: do you plan your posts a week ahead, or the morning of?"},
+       "media":[{"fileName":"latte.mov","kind":"video","byteCount":48000000,"duration":24}]},
       {"id":"6F1C2A10-0000-4000-8000-000000000005","kind":"text","status":"submitted","createdAt":$((now - 93600)),
        "batchID":"6F1C2A10-0000-4000-8000-0000000000B2",
-       "text":"Post idea: the worst tofu I ever had, in the finest restaurant in town"}
+       "text":"Hook for Monday: the best ideas show up when your hands are full"}
     ]
     JSON
     }
@@ -532,6 +556,7 @@ store-screenshots: build
             exit 1
         fi
     done
+    draw_pictures
     # App Store Connect's iPhone sizes: 6.9" (iPhone with Dynamic Island, large) and 6.3" (medium), the one it requires.
     for size in "6.9:iPhone 17 Pro Max:1320:2868" "6.3:iPhone 17 Pro:1206:2622"; do
         IFS=: read -r inches model width height <<<"$size"
@@ -540,11 +565,11 @@ store-screenshots: build
         echo "→ $inches\" on $model (${width}×${height})"
 
         frame "$width" "$height" "Press. Speak. Done." "Your idea goes to Buffer, without opening the app." \
-            "$dir/1-dictate.png" \
+            "$dir/3-dictate.png" \
             "$snapshots/DictationActivityViewTests/listeningWithWords.listeningWithWords.png" 88 1 \
             "$snapshots/DictationActivityViewTests/saved.saved.png" 88 1
         frame "$width" "$height" "One press away" "Control Center, the Action button, the Lock Screen or the Home Screen." \
-            "$dir/3-widget.png" \
+            "$dir/4-widget.png" \
             "$snapshots/WidgetViewTests/dictate.dictate.png" 44 0
 
         # Its own simulator per model and worktree, as for tests, so nothing else's state shows.
@@ -559,15 +584,22 @@ store-screenshots: build
             --cellularBars 4 --wifiBars 3
         xcrun simctl terminate "$udid" {{bundle_id}} 2>/dev/null || true
         xcrun simctl install "$udid" {{app_path}}
-        seed "$(xcrun simctl get_app_container "$udid" {{bundle_id}} group.me.southp.buffersnap)"
+        seed "$(xcrun simctl get_app_container "$udid" {{bundle_id}} group.me.southp.buffersnap)" \
+            "$(xcrun simctl get_app_container "$udid" {{bundle_id}} data)"
 
         launch "$udid"
         wait_for_list "$udid"
-        shoot "$udid" "$dir/2-captures.png"
+        shoot "$udid" "$dir/1-captures.png"
+        tap "$udid" "$chip" PopUpButton
+        tap "$udid" "How to Capture"
+        sleep 2
+        shoot "$udid" "$dir/2-guide.png"
+        tap "$udid" Done
+        sleep 1
         tap "$udid" "$chip" PopUpButton
         tap "$udid" Batching
         sleep 2
-        shoot "$udid" "$dir/4-batching.png"
+        shoot "$udid" "$dir/5-batching.png"
         xcrun simctl terminate "$udid" {{bundle_id}} 2>/dev/null || true
     done
     echo "Saved in $out:"

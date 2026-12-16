@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200">
+  <!-- The sun going down over ridges, for the store screenshots' capture list. Drawn for BufSnap. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4B3B78"/><stop offset="0.45" stop-color="#E0637A"/><stop offset="0.75" stop-color="#FFC06B"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#FFF3C4"/><stop offset="0.4" stop-color="#FFE08A" stop-opacity="0.7"/><stop offset="1" stop-color="#FFC06B" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="1200" fill="url(#sky)"/>
+  <circle cx="690" cy="610" r="330" fill="url(#glow)"/>
+  <circle cx="690" cy="610" r="112" fill="#FFF6D6"/>
+  <path d="M0 700 L200 590 L420 690 L640 600 L900 710 L1200 580 V1200 H0Z" fill="#B4557C"/>
+  <path d="M0 830 L260 700 L520 830 L800 720 L1200 850 V1200 H0Z" fill="#6E3C6E"/>
+  <path d="M0 980 Q300 830 620 950 T1200 930 V1200 H0Z" fill="#33254F"/>
+  <g fill="none" stroke="#33254F" stroke-width="9" stroke-linecap="round"><path d="M270 330 q35 -35 60 0 q25 -35 60 0"/><path d="M440 240 q25 -26 44 0 q19 -26 44 0"/></g>
+</svg>
