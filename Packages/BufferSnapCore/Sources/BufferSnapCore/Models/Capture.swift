@@ -34,6 +34,8 @@ public struct Capture: Identifiable, Codable, Sendable, Equatable {
         case mediaTooLarge
         /// A video that's over the limit, even compressed: `docs/decisions/160-hundred-megabytes-per-video.md`.
         case videoTooLong
+        /// Buffer wouldn't take one of the files: its format, its size, or that it can't read it.
+        case refusedMedia
     }
 
     /// Which batch of captures became, or will become, one idea.
@@ -73,5 +75,23 @@ public struct Capture: Identifiable, Codable, Sendable, Equatable {
         self.batchID = batchID
         self.media = media
         self.failure = failure
+    }
+
+    /// Changes the status. `failure` is kept only with `.failed`.
+    ///
+    /// A new status forgets what was uploaded, in the same write, so no asset ID can outlive a hold for a sign-in or a
+    /// Resend: `docs/decisions/161-upload-ids.md`.
+    mutating func setStatus(_ status: Status, failure: Failure?) {
+        if status != self.status {
+            media = media?.map { file in
+                var file = file
+                file.uploadID = nil
+                file.uploadedKind = nil
+                file.assetID = nil
+                return file
+            }
+        }
+        self.status = status
+        self.failure = status == .failed ? failure : nil
     }
 }

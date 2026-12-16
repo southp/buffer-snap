@@ -296,6 +296,10 @@ actor FlakyStatusCaptureStore: CaptureStore {
         }
         await base.assignBatches(batchIDs)
     }
+
+    func record(_ change: UploadChange) async throws -> Bool {
+        await base.record(change)
+    }
 }
 
 /// A `CaptureStore` that runs a hook once, the first time a read finds nothing pending, before returning that read.
@@ -338,6 +342,10 @@ actor StoreWithHookOnEmptyRead: CaptureStore {
 
     func assignBatches(_ batchIDs: [Capture.ID: Capture.BatchID]) async throws {
         await base.assignBatches(batchIDs)
+    }
+
+    func record(_ change: UploadChange) async throws -> Bool {
+        await base.record(change)
     }
 }
 

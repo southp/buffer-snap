@@ -52,6 +52,10 @@ public struct CappedCaptureStore: CaptureStore {
         try await base.assignBatches(batchIDs)
     }
 
+    public func record(_ change: UploadChange) async throws -> Bool {
+        try await base.record(change)
+    }
+
     private func dropOldestSubmitted() async throws {
         let captures = try await base.all()
         let excess = captures.count - limit

@@ -42,8 +42,7 @@ public actor JSONFileCaptureStore: CaptureStore {
         var captures = try read()
         var didChange = false
         for index in captures.indices where ids.contains(captures[index].id) {
-            captures[index].status = status
-            captures[index].failure = status == .failed ? failure : nil
+            captures[index].setStatus(status, failure: failure)
             didChange = true
         }
         if didChange {
@@ -63,6 +62,15 @@ public actor JSONFileCaptureStore: CaptureStore {
         if didChange {
             try write(captures)
         }
+    }
+
+    public func record(_ change: UploadChange) throws -> Bool {
+        var captures = try read()
+        guard captures.apply(change) else {
+            return false
+        }
+        try write(captures)
+        return true
     }
 
     private func read() throws -> [Capture] {

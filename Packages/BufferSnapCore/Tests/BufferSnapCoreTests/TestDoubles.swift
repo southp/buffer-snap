@@ -194,6 +194,10 @@ struct ReadOnlyCaptureStore: CaptureStore {
     func assignBatches(_ batchIDs: [Capture.ID: Capture.BatchID]) async throws {
         throw TestError()
     }
+
+    func record(_ change: UploadChange) async throws -> Bool {
+        throw TestError()
+    }
 }
 
 /// A `CaptureStore` that can't be read or written.
@@ -219,6 +223,10 @@ struct UnreadableCaptureStore: CaptureStore {
     }
 
     func assignBatches(_ batchIDs: [Capture.ID: Capture.BatchID]) async throws {
+        throw TestError()
+    }
+
+    func record(_ change: UploadChange) async throws -> Bool {
         throw TestError()
     }
 }
@@ -270,6 +278,10 @@ actor SwitchableCaptureStore: CaptureStore {
     func assignBatches(_ batchIDs: [Capture.ID: Capture.BatchID]) async throws {
         await base.assignBatches(batchIDs)
     }
+
+    func record(_ change: UploadChange) async throws -> Bool {
+        await base.record(change)
+    }
 }
 
 extension Capture {
@@ -311,6 +323,10 @@ actor HookedCaptureStore: CaptureStore {
 
     func assignBatches(_ batchIDs: [Capture.ID: Capture.BatchID]) async throws {
         await base.assignBatches(batchIDs)
+    }
+
+    func record(_ change: UploadChange) async throws -> Bool {
+        await base.record(change)
     }
 }
 

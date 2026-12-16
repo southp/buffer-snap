@@ -49,6 +49,10 @@ public struct MediaCleaningCaptureStore: CaptureStore {
         try await base.assignBatches(batchIDs)
     }
 
+    public func record(_ change: UploadChange) async throws -> Bool {
+        try await base.record(change)
+    }
+
     /// Deletes every file that no capture needs. A sent capture needs only its thumbnails, as Buffer has the rest.
     ///
     /// It never throws: whatever the caller did to the captures is done, and files left behind cost only space until
