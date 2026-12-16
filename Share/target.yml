@@ -1,0 +1,34 @@
+# XcodeGen spec for the share extension, included from the root project.yml and embedded by App/target.yml.
+# Paths are relative to the repo root. Team, signing and version settings come from the project level: don't override them here.
+targets:
+  BufferSnapShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      # Copies Share/PrivacyInfo.xcprivacy, the extension's own privacy manifest, into its bundle as a resource
+      # (docs/decisions/47-privacy-manifest.md).
+      - path: Share
+        # Keep this spec and the area's CLAUDE.md out of the extension bundle.
+        excludes:
+          - "target.yml"
+          - "**/*.md"
+      # The Paper & Ink theme, its color sets and its fonts with their licenses. Not all of Shared/: its intents need
+      # BufferSnapCore, and nothing of that may be in here.
+      - path: Shared/Theme.swift
+      - path: Shared/ThemeStyles.swift
+      - path: Shared/Theme.xcassets
+      - path: Shared/Fonts
+    dependencies:
+      # Never the BufferSnapCore product (docs/decisions/164-the-extension-links-only-the-inbox.md).
+      - package: BufferSnapCore
+        product: BufferSnapInbox
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: me.southp.buffersnap.share
+        # Not XcodeGen's `entitlements:` key: without `properties` it overwrites this file with an empty one.
+        CODE_SIGN_ENTITLEMENTS: Share/BufferSnapShare.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        # Holds only NSExtension and UIAppFonts, which have no INFOPLIST_KEY_ settings; the rest is generated.
+        INFOPLIST_FILE: Share/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: BufSnap
+        TARGETED_DEVICE_FAMILY: "1"

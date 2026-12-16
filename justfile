@@ -223,6 +223,9 @@ deploy:
             BufferSnapWidget.appex)
                 entitlements=Widget/BufferSnapWidget.entitlements
                 ;;
+            BufferSnapShare.appex)
+                entitlements=Share/BufferSnapShare.entitlements
+                ;;
             *)
                 echo "error: add $(basename "$extension") and its entitlements to the deploy recipe." >&2
                 exit 1

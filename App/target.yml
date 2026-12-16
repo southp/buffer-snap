@@ -24,6 +24,7 @@ targets:
     dependencies:
       - package: BufferSnapCore
       - target: BufferSnapWidget
+      - target: BufferSnapShare
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.southp.buffersnap

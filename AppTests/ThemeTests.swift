@@ -19,11 +19,13 @@ struct ThemeTests {
         try expectFontsAndLicenses(in: Bundle.main)
     }
 
-    /// The widget extension is a process of its own, so it needs its own copy, listed in its own Info.plist.
+    /// An extension is a process of its own, so it needs its own copy, listed in its own Info.plist.
     @Test func theWidgetBundlesTheFontsAndTheirLicenses() throws {
-        let url = try #require(Bundle.main.builtInPlugInsURL?.appendingPathComponent("BufferSnapWidget.appex"))
-        let widget = try #require(Bundle(url: url))
-        try expectFontsAndLicenses(in: widget)
+        try expectFontsAndLicenses(in: Bundle.appExtension("BufferSnapWidget"))
+    }
+
+    @Test func theShareExtensionBundlesTheFontsAndTheirLicenses() throws {
+        try expectFontsAndLicenses(in: Bundle.appExtension("BufferSnapShare"))
     }
 
     private func expectFontsAndLicenses(in bundle: Bundle) throws {
