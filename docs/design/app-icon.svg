@@ -1,5 +1,6 @@
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-  <!-- Doodle Bulb (#84). Full-bleed square: iOS applies the rounded mask. Regenerate the PNGs with `just app-icon`.
+  <!-- Doodle Bulb (#84). Full-bleed square: iOS applies the rounded mask. Regenerate the PNGs with `just app-icon`, and the
+       launch screen's bulb with `just splash-bulb`.
        The drawing is the light icon. The style below recolors it for iOS 18's other appearances, which the recipe
        renders by wrapping this file in an element of that class: `dark`, the same bulb on ink with cream outlines,
        and `tinted`, a grayscale version on black that iOS tints. Viewed on its own, it shows the light icon. -->

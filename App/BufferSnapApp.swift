@@ -61,6 +61,7 @@ struct BufferSnapApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(appModel: appModel, environment: environment, snapIdea: snapIdea, viewfinder: viewfinder)
+                .coveredOffScreen()
                 .dictationNotice(appModel.dictationNotice, onDismiss: appModel.dismissDictationNotice)
                 // On the window's content, so the sheets and alerts it presents follow it too. Not on `RootView`,
                 // whose snapshot test sets its own appearance.
