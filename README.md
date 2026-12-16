@@ -39,7 +39,8 @@ Capture starts once the phone is unlocked, which with Face ID is usually just a 
    | Capture | How | When |
    |---|---|---|
    | Dictated text | Press the control or a widget, speak, press again or pause | 1.0 |
-   | Multiple pictures | One camera session: each shot adds a thumbnail to a strip in the corner, and you end it like a regular camera app. Buffer's API needs public URLs for images, so this depends on a hosting decision | Planned |
+   | Multiple pictures | One camera session, opened by a control: each shot adds a thumbnail to a strip in the corner, and you end it like a regular camera app | Planned for 1.2 |
+   | Pictures and videos you already have | Share them to BufSnap from Photos or another app | Planned for 1.2 |
 
 4. Smart batching: captures with less than 5 minutes between them (configurable) become one Buffer Create idea.
 5. Submission to Buffer Create is an offline-first experience: After each capture, the app stores the item locally. A background job submits each batch when its window ends, with exponential back-off retries. iOS doesn't guarantee a background wake-up, so a batch may wait until the app next opens, and "Send now" sends it early.
