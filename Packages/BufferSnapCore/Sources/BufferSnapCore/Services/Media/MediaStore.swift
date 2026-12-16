@@ -22,12 +22,6 @@ public protocol MediaStore: Sendable {
     func remove(_ fileNames: Set<String>) async throws
 }
 
-/// Why a file couldn't be added. Never holds its name or path, so it's safe to log.
-public enum MediaStoreError: Error, Equatable, Sendable {
-    /// Neither a picture nor a video, going by the file's extension.
-    case unsupportedType
-}
-
 /// A `MediaStore` that copies nothing, for tests, previews and the mocked app: a "file" is the original it was given,
 /// and its thumbnail is a few made-up bytes.
 public actor InMemoryMediaStore: MediaStore {

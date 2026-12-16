@@ -14,10 +14,16 @@ The app's logic: models, services and view models. Layers and data flow: [`docs/
 - **View models are `@Observable @MainActor final class`es** under `Features/`. They take services through `init`
   and never build them. Expose state as `public private(set) var`; change it only through actions.
 
+- **What the share extension needs goes in `BufferSnapInbox`,** a module of its own that BufferSnapCore builds on and
+  exports, so `import BufferSnapCore` brings it along. Keep it free of anything that signs in, talks to Buffer or touches
+  the captures: a module comes along whole in every binary that links it
+  (`docs/decisions/164-the-extension-links-only-the-inbox.md`). What only Core uses of it is `package`, not `public`.
+
 ## Layout
 
 | Folder | Holds |
 |---|---|
+| `Sources/BufferSnapInbox/` | The inbox for new pictures and videos, where it is in the App Group, and in `Share/` the rules of a share |
 | `Sources/BufferSnapCore/Models/` | Plain `Sendable` value types (`Capture`) |
 | `Sources/BufferSnapCore/Services/` | Service protocols, their mocks, and `AppEnvironment` |
 | `Sources/BufferSnapCore/Features/` | View models (`AppModel`, `CaptureListModel`) |

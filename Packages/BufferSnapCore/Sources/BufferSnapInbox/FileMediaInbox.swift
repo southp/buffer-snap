@@ -31,7 +31,7 @@ public actor FileMediaInbox: MediaInbox {
 
     public func start(from source: MediaSource, at date: Date) throws -> any MediaInboxWriter {
         let info = InboxEntryInfo(id: UUID(), source: source, startedAt: date, completedAt: nil)
-        let attributes: [FileAttributeKey: Any] = [.protectionKey: FileMediaStore.protection]
+        let attributes: [FileAttributeKey: Any] = [.protectionKey: MediaFiles.protection]
         try FileManager.default.createDirectory(
             at: directory, withIntermediateDirectories: true, attributes: attributes)
         // Made elsewhere and moved in, so an entry in the inbox always says what it is. If this process dies in
@@ -184,7 +184,7 @@ private final class FileMediaInboxWriter: MediaInboxWriter {
 
     private func add(fileExtension: String, write: (URL) throws -> Void) throws -> InboxFile {
         let fileExtension = fileExtension.lowercased()
-        guard CaptureMedia.Kind(fileExtension: fileExtension) != nil else {
+        guard MediaKind(fileExtension: fileExtension) != nil else {
             throw MediaStoreError.unsupportedType
         }
         return try state.withLock { state in
@@ -199,7 +199,7 @@ private final class FileMediaInboxWriter: MediaInboxWriter {
                 try write(partial)
                 // A copy keeps its original's protection, which may not let a background refresh read it.
                 try FileManager.default.setAttributes(
-                    [.protectionKey: FileMediaStore.protection],
+                    [.protectionKey: MediaFiles.protection],
                     ofItemAtPath: partial.path(percentEncoded: false)
                 )
                 try FileManager.default.moveItem(at: partial, to: file)
@@ -246,7 +246,7 @@ private struct InboxFolder {
             let file = URL(filePath: name)
             guard
                 let number = Int(file.deletingPathExtension().lastPathComponent),
-                CaptureMedia.Kind(fileExtension: file.pathExtension) != nil
+                MediaKind(fileExtension: file.pathExtension) != nil
             else {
                 return nil
             }

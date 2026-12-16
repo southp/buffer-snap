@@ -10,7 +10,7 @@ import OSLog
 /// else.
 public actor FileMediaStore: MediaStore {
     /// What every file here can be read with: after the first unlock, until the iPhone restarts.
-    public static let protection = FileProtectionType.completeUntilFirstUserAuthentication
+    public static let protection = MediaFiles.protection
 
     /// The folder the files are in. Nothing else goes in it, as the clean-up deletes whatever no capture names.
     public nonisolated let directory: URL
