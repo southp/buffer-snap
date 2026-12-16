@@ -29,7 +29,12 @@ public struct GraphQLBufferClient: BufferClient {
         )
     }
 
-    public func createIdea(text: String, organizationID: String, accessToken: String) async throws {
+    public func createIdea(
+        text: String?,
+        media: [IdeaMedia],
+        organizationID: String,
+        accessToken: String
+    ) async throws {
         // `__typename` tells success from each error, including types added later. The guide asks for the `message`.
         let query = """
             mutation CreateIdea($input: CreateIdeaInput!) {
@@ -40,7 +45,7 @@ public struct GraphQLBufferClient: BufferClient {
             }
             """
         let input = CreateIdeaVariables(
-            input: .init(organizationId: organizationID, content: .init(text: text))
+            input: .init(organizationId: organizationID, content: IdeaContent(text: text, media: media))
         )
         let result: CreateIdeaData = try await send(query, variables: input, accessToken: accessToken)
         switch result.createIdea.typeName {
@@ -165,8 +170,31 @@ private struct CreateIdeaVariables: Encodable {
     let input: Input
 }
 
+/// Either can be left out, and then it isn't sent at all.
 private struct IdeaContent: Encodable {
-    let text: String
+    struct Media: Encodable {
+        let id: String
+        let type: String
+    }
+
+    let text: String?
+    let media: [Media]?
+
+    init(text: String?, media: [IdeaMedia]) {
+        self.text = text
+        self.media = media.isEmpty ? nil : media.map { Media(id: $0.assetID, type: $0.kind.bufferType) }
+    }
+}
+
+extension CaptureMedia.Kind {
+    /// What `IdeaMediaInput.type` calls it.
+    fileprivate var bufferType: String {
+        switch self {
+        case .picture: "image"
+        case .gif: "gif"
+        case .video: "video"
+        }
+    }
 }
 
 private struct GraphQLResponse<Payload: Decodable>: Decodable {

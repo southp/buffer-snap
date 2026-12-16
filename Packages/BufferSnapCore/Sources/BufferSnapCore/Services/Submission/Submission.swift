@@ -4,12 +4,16 @@ import Foundation
 public struct Submission: Sendable, Equatable {
     public let batchID: Capture.BatchID
     public let captureIDs: [Capture.ID]
-    public let text: String
+    /// `nil` for an idea that's only pictures and videos.
+    public let text: String?
+    /// In the order they were captured.
+    public let media: [IdeaMedia]
 
-    public init(batchID: Capture.BatchID, captureIDs: [Capture.ID], text: String) {
+    public init(batchID: Capture.BatchID, captureIDs: [Capture.ID], text: String?, media: [IdeaMedia] = []) {
         self.batchID = batchID
         self.captureIDs = captureIDs
         self.text = text
+        self.media = media
     }
 }
 
@@ -42,11 +46,11 @@ public struct SubmissionPlanner: Sendable {
 
     /// The next idea to create from `pending`, or how long nothing should go for.
     ///
-    /// Batches with media are passed over, text and all, until something can upload it (#161): sending the text alone
-    /// would lose the pictures. They stay pending, and don't hold up what's behind them.
+    /// A batch that's due but still has files to upload is passed over, text and all: sending the text alone would lose
+    /// the pictures. It stays pending, and doesn't hold up what's behind it. `batchesToUpload` says which those are.
     public func plan(pending: [Capture], now: Date) -> SubmissionPlan {
         var nextWindowEnd: Date?
-        for batch in batches(of: pending) where batch.media.isEmpty {
+        for batch in batches(of: pending) {
             switch batch.state {
             case .open(let sendsAt) where sendsAt > now:
                 nextWindowEnd = min(sendsAt, nextWindowEnd ?? sendsAt)
@@ -60,10 +64,31 @@ public struct SubmissionPlanner: Sendable {
         }
         return nextWindowEnd.map { .wait(until: $0) } ?? .nothing
     }
+
+    /// The batches in `pending` that would go now if all their files were uploaded, oldest first.
+    public func batchesToUpload(pending: [Capture], now: Date) -> [CaptureBatch] {
+        batches(of: pending).filter { batch in
+            guard !batch.mediaToUpload.isEmpty else {
+                return false
+            }
+            return switch batch.state {
+            case .open(let sendsAt): sendsAt <= now
+            case .closed: true
+            case .submitted, .failed, .unsendable: false
+            }
+        }
+    }
 }
 
 extension CaptureBatch {
+    /// The idea to create, or `nil` if it has nothing in it or a file that isn't uploaded yet.
     fileprivate var submission: Submission? {
-        text.map { Submission(batchID: id, captureIDs: captures.map(\.id), text: $0) }
+        let uploaded = media.compactMap { file in
+            file.assetID.map { IdeaMedia(assetID: $0, kind: file.uploadedKind ?? file.kind) }
+        }
+        guard hasContent, uploaded.count == media.count else {
+            return nil
+        }
+        return Submission(batchID: id, captureIDs: captures.map(\.id), text: text, media: uploaded)
     }
 }
