@@ -506,16 +506,33 @@ flowchart LR
     Session --> Whole{"Every file whole,<br/>and the entry complete?"}
     Whole -->|yes| Saved["Saved, and it closes by itself"]
     Whole -->|no| Problem["How many are in BufSnap, and why<br/>the rest isn't, until it's closed"]
-    Inbox -.->|"the next time the app runs"| Intake["MediaIntake (in the app)"]
+    Inbox -.->|"once iOS starts the app"| Intake["MediaIntake (in the app)"]
 ```
 
 `ProvidedItem` asks for the best format that the other app offers, and copies the file while it has it. Nothing is decoded
 or loaded whole, except a picture that was never a file, such as a screenshot that's shared while it's being edited. What
 each case leads to: [`164-what-a-share-says.md`](decisions/164-what-a-share-says.md).
 
-The extension has no token, no captures and no connection:
-[`164-the-extension-never-sends.md`](decisions/164-the-extension-never-sends.md). It can't start the app either, so a share
-goes when the app is next opened or woken. `ShareWakeUp` is where a way to do that goes, once #170 has found one.
+The extension has no token and no captures, and never talks to Buffer. To get the share going with the app closed, it
+leaves iOS a tiny download that starts 20 seconds later, when the extension is suspended. iOS then starts the app to say
+that it ended: [`164-wake-the-app-with-a-download.md`](decisions/164-wake-the-app-with-a-download.md).
+
+```mermaid
+sequenceDiagram
+    participant Share as Share extension
+    participant iOS
+    participant Site as wake.txt on BufSnap's site
+    participant App
+    Share->>iOS: WakeUpDownloads.ask(), once the share is saved
+    Note over Share: The sheet closes, and iOS suspends the extension
+    iOS->>Site: GET, 20 s later or once there's a connection
+    iOS->>App: Start in the background: backgroundTask(.urlSession(matching:))
+    App->>App: BackgroundSubmission.takeInShare(): take in the inbox
+    App->>iOS: Wake me when the batching window ends
+    iOS->>App: Background refresh: send the idea
+```
+
+If iOS doesn't start it, the share goes the next time the app runs.
 
 ### Before uploading
 

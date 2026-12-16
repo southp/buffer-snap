@@ -6,7 +6,7 @@ struct ShareExtensionTests {
     /// The share extension must never sign in, talk to Buffer or write the captures, so none of that is in its code:
     /// `docs/decisions/164-the-extension-links-only-the-inbox.md`. The widget links all of BufferSnapCore, which shows
     /// that this would find it.
-    @Test(arguments: ["OAuthAuthService", "GraphQLBufferClient", "JSONFileCaptureStore"])
+    @Test(arguments: ["OAuthAuthService", "GraphQLBufferClient", "JSONFileCaptureStore", "https://api.buffer.com"])
     func itHasNothingThatSendsOrWritesCaptures(type: String) throws {
         #expect(try !code(of: "BufferSnapShare").contains { $0.contains(Data(type.utf8)) })
         #expect(try code(of: "BufferSnapWidget").contains { $0.contains(Data(type.utf8)) })
