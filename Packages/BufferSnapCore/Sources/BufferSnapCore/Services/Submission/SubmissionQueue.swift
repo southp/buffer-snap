@@ -53,6 +53,8 @@ public actor SubmissionQueue {
     var handedOver: Set<Capture.BatchID> = []
     /// Changes whenever captures may belong to another account from here on, so a pass can tell that its token doesn't.
     private var sessionGeneration = 0
+    /// What was held since `pauseSending()`, or `nil` while nothing is paused.
+    var heldWhilePaused: Set<Capture.ID>?
     var uploadEvents: Task<Void, Never>?
 
     /// `takeInMedia` adds what's waiting in the inbox to `store`, and says whether there was any.
@@ -123,7 +125,7 @@ public actor SubmissionQueue {
 
     func startDrain() -> Task<Void, Never>? {
         followUploads()
-        guard rateLimitedUntil == nil else {
+        guard rateLimitedUntil == nil, heldWhilePaused == nil else {
             return nil
         }
         if let drainTask {
@@ -177,6 +179,9 @@ public actor SubmissionQueue {
 
     private func sendNext() async throws -> Step {
         try await saveWhatWasSent()
+        guard heldWhilePaused == nil else {
+            return .nothingLeft
+        }
         // Nothing to send or upload means no token and no request.
         let uploads = try await nextUploads()
         let upcoming = try await nextPlan()
@@ -190,12 +195,12 @@ public actor SubmissionQueue {
             let organizationID = try await organizationID(token: token)
             // Read again now that there's a token: a capture held for an earlier sign-in mustn't leave on this one.
             let dueUploads = try await nextUploads()
-            guard generation == sessionGeneration else {
+            guard maySend(since: generation) else {
                 return .keepGoing
             }
             await handOver(dueUploads, organizationID: organizationID)
             let plan = try await nextPlan()
-            guard generation == sessionGeneration else {
+            guard maySend(since: generation) else {
                 return .keepGoing
             }
             guard let submission = plan.submission else {
@@ -236,6 +241,11 @@ public actor SubmissionQueue {
     func forgetAccount() {
         sessionGeneration += 1
         organizationID = nil
+    }
+
+    /// Whether a token from `generation` is still for the account that what's pending goes to, and nothing is paused.
+    private func maySend(since generation: Int) -> Bool {
+        generation == sessionGeneration && heldWhilePaused == nil
     }
 
     private func recover(
