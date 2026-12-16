@@ -12,8 +12,9 @@ public enum BufferOAuth {
     /// The scheme the redirect page forwards to, which the web sign-in session watches for.
     public static let callbackScheme = "buffersnap"
 
-    /// `offline_access` is what makes Buffer return a refresh token.
-    public static let scopes = "ideas:write account:read offline_access"
+    /// `assets:write` is for uploading pictures and videos. A sign-in from before 1.2 doesn't have it, and then Buffer
+    /// refuses the upload. `offline_access` is what makes Buffer return a refresh token.
+    public static let scopes = "ideas:write account:read assets:write offline_access"
 
     static let tokenEndpoint = url("https://auth.buffer.com/token")
 

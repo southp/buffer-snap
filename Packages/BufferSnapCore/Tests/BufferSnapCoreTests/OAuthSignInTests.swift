@@ -20,7 +20,7 @@ struct OAuthSignInTests {
         #expect(url.queryValue("client_id") == "U9uUzfVMfWkpU5P9PiVXL3W1o52xCFevd0B76yas3Br")
         #expect(url.queryValue("redirect_uri") == "https://southp.github.io/buffer-snap/oauth/")
         #expect(url.queryValue("response_type") == "code")
-        #expect(url.queryValue("scope") == "ideas:write account:read offline_access")
+        #expect(url.queryValue("scope") == "ideas:write account:read assets:write offline_access")
         #expect(url.queryValue("code_challenge_method") == "S256")
         #expect(url.queryValue("prompt") == "consent")
         #expect(url.queryValue("state")?.isEmpty == false)
