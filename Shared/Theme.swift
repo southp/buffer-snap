@@ -36,6 +36,8 @@ enum Theme {
 
     /// A card's corners.
     static let cornerRadius: CGFloat = 14
+    /// A picture's corners, in a card.
+    static let thumbnailCornerRadius: CGFloat = 8
     /// A card's or a button's outline.
     static let borderWidth: CGFloat = 2
     /// A pill's outline.

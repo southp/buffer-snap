@@ -1,0 +1,127 @@
+import BufferSnapCore
+import SwiftUI
+import Testing
+
+@testable import BufferSnap
+
+/// Pictures and videos in the capture list, rendered to AppTests/__Snapshots__/CaptureListMediaTests/.
+///
+/// The thumbnails are `SampleThumbnail`'s drawings, already loaded, unless a test says otherwise.
+@MainActor
+struct CaptureListMediaTests {
+    /// One picture, with nothing said about it: the row says what it is.
+    @Test func onePicture() {
+        let captures = [capture([.picture], minutesAgo: 1)]
+        assertScreenSnapshot(of: listScreen(captures), named: "onePicture")
+        assertScreenSnapshot(of: listScreen(captures), named: "onePicture-dark", appearance: .dark)
+    }
+
+    /// As many as one idea holds: two full rows.
+    @Test func tenPictures() {
+        let captures = [capture(Array(repeating: .picture, count: 10), minutesAgo: 1)]
+        assertScreenSnapshot(of: listScreen(captures), named: "tenPictures")
+        assertScreenSnapshot(of: listScreen(captures), named: "tenPictures-dark", appearance: .dark)
+    }
+
+    /// The narrowest iPhone: the tiles shrink, and it's still two full rows with room for a video's length.
+    @Test func tenOnASmallPhone() {
+        let kinds: [CaptureMedia.Kind] = Array(repeating: .picture, count: 8) + [.gif, .video]
+        let captures = [capture(kinds, minutesAgo: 1)]
+        assertScreenSnapshot(of: listScreen(captures).frame(width: 320), named: "tenOnASmallPhone")
+    }
+
+    /// Videos: the play symbol, and how long each is if it's known.
+    @Test func videos() {
+        let captures = [
+            capture([.video], minutesAgo: 1, status: .submitted, batch: UUID()),
+            capture([.video, .video, .video], minutesAgo: 10, status: .submitted, batch: UUID()),
+        ]
+        assertScreenSnapshot(of: listScreen(captures), named: "videos")
+        assertScreenSnapshot(of: listScreen(captures), named: "videos-dark", appearance: .dark)
+    }
+
+    /// Pictures, and what was dictated right after: one card, one idea, while it waits and once it's sent.
+    @Test func picturesAndWords() {
+        assertScreenSnapshot(of: listScreen(picturesAndWordsCaptures), named: "picturesAndWords")
+        assertScreenSnapshot(
+            of: listScreen(picturesAndWordsCaptures), named: "picturesAndWords-dark", appearance: .dark)
+    }
+
+    /// The largest size without the accessibility ones, and the largest there is, where the status goes below.
+    @Test func largeText() {
+        let captures = [capture(Array(repeating: .picture, count: 9) + [.video], minutesAgo: 1)]
+        assertScreenSnapshot(of: listScreen(captures).dynamicTypeSize(.xxxLarge), named: "xxxLarge")
+        // Only the row, as wide as in its card: the rest of the list would push it off the screen.
+        let row = CaptureRow(
+            capture: captures[0],
+            now: Capture.samplesReferenceDate,
+            thumbnail: SampleThumbnail.thumbnail,
+            onShowMedia: { _ in }
+        )
+        .padding(.horizontal, Theme.cardMargin + Theme.cardPadding)
+        .frame(maxHeight: .infinity)
+        .background(Theme.surface)
+        .dynamicTypeSize(.accessibility5)
+        assertScreenSnapshot(of: row, named: "largest")
+    }
+
+    /// No thumbnail, or not yet: the tiles keep their places.
+    @Test func withoutThumbnails() {
+        let captures = [capture([.picture, .gif, .video], minutesAgo: 1)]
+        assertScreenSnapshot(of: listScreen(captures) { _ in .missing }, named: "missing")
+        assertScreenSnapshot(of: listScreen(captures) { _ in .missing }, named: "missing-dark", appearance: .dark)
+        assertScreenSnapshot(of: listScreen(captures) { _ in .loading }, named: "loading")
+    }
+}
+
+extension CaptureListMediaTests {
+    /// Media whose names, and so whose pictures, follow from `minutesAgo` and their order.
+    private func capture(
+        _ kinds: [CaptureMedia.Kind],
+        minutesAgo: Int,
+        status: Capture.Status = .pending,
+        batch: UUID? = nil
+    ) -> Capture {
+        // The last has no length, as when a video won't say.
+        let durations: [TimeInterval?] = [42, 754, nil]
+        return Capture(
+            kind: .photo,
+            createdAt: Capture.samplesReferenceDate.addingTimeInterval(-Double(minutesAgo) * 60),
+            status: status,
+            batchID: batch,
+            media: kinds.enumerated().map { index, kind in
+                CaptureMedia(
+                    fileName: "\(minutesAgo)-\(index)",
+                    kind: kind,
+                    byteCount: 1,
+                    duration: kind == .video ? durations[index % durations.count] : nil
+                )
+            }
+        )
+    }
+
+    private func words(
+        _ text: String,
+        minutesAgo: Int,
+        status: Capture.Status = .pending,
+        batch: UUID? = nil
+    ) -> Capture {
+        Capture(
+            kind: .text,
+            createdAt: Capture.samplesReferenceDate.addingTimeInterval(-Double(minutesAgo) * 60),
+            status: status,
+            text: text,
+            batchID: batch
+        )
+    }
+
+    private var picturesAndWordsCaptures: [Capture] {
+        let sent = UUID()
+        return [
+            capture([.picture, .picture, .picture], minutesAgo: 3),
+            words("The new sign is up, and the light at noon is perfect for it", minutesAgo: 1),
+            capture([.video], minutesAgo: 92, status: .submitted, batch: sent),
+            words("How the sign was made", minutesAgo: 90, status: .submitted, batch: sent),
+        ]
+    }
+}

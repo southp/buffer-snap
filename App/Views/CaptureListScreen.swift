@@ -3,10 +3,11 @@ import SwiftUI
 
 /// The capture list's container: owns `CaptureListModel`, loads it on appearing, on returning to the foreground and
 /// when a send changes something, forwards deletes, resends, "Send now", Sync now and a confirmed Clear Submitted to
-/// it, and passes sign-out up to whoever owns the session.
+/// it, and passes sign-out up to whoever owns the session. It owns the list's `ThumbnailLoader` too.
 /// Everything it shows is drawn by the stateless `CaptureListView`.
 struct CaptureListScreen: View {
     @State private var model: CaptureListModel
+    @State private var thumbnails: ThumbnailLoader
     @State private var isShowingBatchingSettings = false
     @State private var isShowingAddDictationGuide = false
     /// The account menu's appearance choice. `BufferSnapApp` reads the same key and applies it to the window.
@@ -30,6 +31,7 @@ struct CaptureListScreen: View {
 
     init(
         store: any CaptureStore,
+        mediaStore: any MediaStore,
         submissions: SubmissionQueue,
         batchWindow: any BatchWindowSetting,
         signInPrompt: AppModel.SignInPrompt?,
@@ -40,6 +42,7 @@ struct CaptureListScreen: View {
         permissionNotice: DictationNotice?
     ) {
         _model = State(initialValue: CaptureListModel(store: store, submissions: submissions))
+        _thumbnails = State(initialValue: ThumbnailLoader(store: mediaStore))
         self.submissions = submissions
         self.batchWindow = batchWindow
         self.signInPrompt = signInPrompt
@@ -60,6 +63,8 @@ struct CaptureListScreen: View {
                 syncStatus: model.syncStatus(at: context.date),
                 isSyncing: model.isSyncing,
                 problem: model.problem,
+                thumbnail: thumbnails.thumbnail,
+                onShowMedia: thumbnails.load,
                 onSyncNow: {
                     Task {
                         await model.syncNow()
