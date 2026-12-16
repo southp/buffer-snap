@@ -45,22 +45,26 @@ questions about the `audio` background mode and the demo account are in [app-rev
 
 ## Submitting an update
 
-From 1.1 on, only these steps apply. App Information, age rating, pricing and export compliance carry over.
+From 1.1 on, only these steps apply. Age rating, pricing and export compliance carry over, and so does App Information,
+unless [listing.md](listing.md) has a new subtitle.
 
 1. **Smoke-test the newest build on TestFlight** on a real iPhone: dictate from the control with the app closed, sign
-   in, and send an idea that reaches Buffer.
+   in, snap a picture, share one, and check that each reaches Buffer.
 2. **Retake the screenshots** if what they show changed: `just store-screenshots` ([screenshots.md](screenshots.md)).
-3. **Sign in to the demo Buffer account** once from that build ([app-review-notes.md](app-review-notes.md)).
+3. **Sign in to the demo Buffer account** once from that build, and send a picture
+   ([app-review-notes.md](app-review-notes.md)). Then check that the pages in step 3 at the top are up to date.
 4. **App Store Connect → BufSnap → + (next to iOS App) → the new version number.** It must match `MARKETING_VERSION`.
 5. **On the new version page:**
-   - **What's New in This Version**, and the description and promotional text if they changed:
+   - **What's New in This Version**, and the description, keywords and promotional text if they changed:
      [listing.md](listing.md).
    - **Screenshots:** replace them only if step 2 retook them.
    - **Build:** pick the newest build of that version.
    - **App Review Information → Notes:** paste [app-review-notes.md](app-review-notes.md)'s, in case they changed.
      The demo account's sign-in carries over.
    - **Version release:** "Automatically release this version".
-6. **App Privacy:** change and **Publish** only if [app-privacy.md](app-privacy.md) changed.
+6. **App Privacy:** change and **Publish** only if [app-privacy.md](app-privacy.md) changed. **1.2 does change it:** Photos or
+   Videos is new, and "What to change for 1.2" there has the exact answers. Publishing takes effect at once, so do it
+   right before step 7.
 7. **Add for Review**, then **Submit to App Review**.
 8. **Once it's live,** raise `MARKETING_VERSION` in `project.yml` before the next merge: App Store Connect refuses more
    builds of a version once it's approved.
