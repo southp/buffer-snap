@@ -49,6 +49,9 @@ public actor InProcessUploadTransport: UploadTransport {
     public func discard(_ id: UUID) {
         uploads.removeValue(forKey: id)?.cancel()
     }
+
+    /// Nothing happens while the app is away.
+    public func collectAnswers() {}
 }
 
 extension InProcessUploadTransport {
