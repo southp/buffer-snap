@@ -38,6 +38,15 @@ struct ControlGuideViewTests {
         assertScreenSnapshot(of: guide(.controlCenter, for: .snapAnIdea), named: "snapAnIdea-controlCenter")
     }
 
+    /// At the largest text size, a step's number stays small enough to see its sketch.
+    @Test func stepsLargestText() {
+        let steps = List {
+            GuideStepRows(steps: ControlPlacement.controlCenter.steps(for: .snapAnIdea), animatesSketches: false)
+        }
+        .paperInkScreen(title: "Snap an Idea")
+        assertScreenSnapshot(of: steps.dynamicTypeSize(.accessibility5), named: "steps-accessibility5")
+    }
+
     private func assertGuide(
         showing placement: ControlPlacement,
         named name: String,
