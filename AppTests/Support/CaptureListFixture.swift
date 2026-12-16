@@ -8,6 +8,7 @@ import SwiftUI
 @MainActor
 func listScreen(
     _ captures: [Capture],
+    hasLoaded: Bool = true,
     isOffline: Bool = false,
     rateLimitedUntil: Date? = nil,
     isSyncing: Bool = false,
@@ -25,6 +26,7 @@ func listScreen(
     return NavigationStack {
         CaptureListView(
             batches: batches,
+            hasLoaded: hasLoaded,
             now: now,
             syncStatus: SyncStatus(
                 batches: batches,

@@ -9,6 +9,8 @@ import SwiftUI
 struct CaptureListView: View {
     /// The batches to show, in display order (newest first).
     let batches: [CaptureBatch]
+    /// Whether the captures have been read. Until then the list stays blank rather than say that there are none.
+    let hasLoaded: Bool
     /// The moment relative timestamps count from.
     let now: Date
     /// Whether everything reached Buffer.
@@ -177,7 +179,7 @@ struct CaptureListView: View {
     }
 
     private var showsEmptyState: Bool {
-        batches.isEmpty && problem == nil
+        hasLoaded && batches.isEmpty && problem == nil
     }
 
     /// The sign-in and permission rows: the empty state goes under them, and floats only on its own. The sync status

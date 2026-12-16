@@ -7,7 +7,8 @@ import Testing
 /// The whole app's root, rendered full-screen to AppTests/__Snapshots__/RootViewTests/.
 @MainActor
 struct RootViewTests {
-    /// A fresh install lands on the list, in offline mode, without a sign-in screen in the way.
+    /// A fresh install lands on the list, in offline mode, without a sign-in screen in the way. It's the first frame,
+    /// before anything has loaded. `CaptureListViewTests.offlineModeEmpty` shows what comes a moment later.
     @Test func firstLaunchShowsTheListInOfflineMode() async throws {
         let environment = Self.environment(auth: MockAuthService())
         let appModel = AppModel(auth: environment.auth)

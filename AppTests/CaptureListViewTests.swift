@@ -22,6 +22,11 @@ struct CaptureListViewTests {
         assertScreenSnapshot(of: listScreen([]), named: "noCaptures-dark", appearance: .dark)
     }
 
+    /// Still reading the captures, as for a moment after launch: it doesn't say that there are none.
+    @Test func loading() {
+        assertScreenSnapshot(of: listScreen([], hasLoaded: false), named: "loading")
+    }
+
     /// An open batch showing when it goes, with "Send now", above one that failed and one that was sent.
     @Test func batches() {
         let now = Capture.samplesReferenceDate

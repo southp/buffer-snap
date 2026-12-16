@@ -59,6 +59,7 @@ struct CaptureListScreen: View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             CaptureListView(
                 batches: model.batches,
+                hasLoaded: model.hasLoaded,
                 now: context.date,
                 syncStatus: model.syncStatus(at: context.date),
                 isSyncing: model.isSyncing,
