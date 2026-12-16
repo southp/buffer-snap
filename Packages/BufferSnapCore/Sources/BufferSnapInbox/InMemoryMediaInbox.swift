@@ -67,7 +67,7 @@ private final class InMemoryMediaInboxWriter: MediaInboxWriter {
     }
 
     private func add(_ url: URL?, fileExtension: String) throws -> InboxFile {
-        guard CaptureMedia.Kind(fileExtension: fileExtension) != nil else {
+        guard MediaKind(fileExtension: fileExtension) != nil else {
             throw MediaStoreError.unsupportedType
         }
         return try withOpenState { state in

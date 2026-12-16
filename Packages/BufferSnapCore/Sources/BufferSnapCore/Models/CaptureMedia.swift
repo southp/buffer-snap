@@ -1,30 +1,8 @@
 import Foundation
-import UniformTypeIdentifiers
 
 /// One picture, GIF or video that belongs to a capture. The file itself is in the `MediaStore`, under `fileName`.
 public struct CaptureMedia: Identifiable, Codable, Sendable, Equatable {
-    /// What the file is. Buffer takes a GIF as a type of its own, so it isn't a picture here either.
-    public enum Kind: String, Codable, Sendable, CaseIterable {
-        case picture
-        case gif
-        case video
-
-        /// What a file with `fileExtension` is, or `nil` if it's none of these.
-        public init?(fileExtension: String) {
-            guard let type = UTType(filenameExtension: fileExtension) else {
-                return nil
-            }
-            if type.conforms(to: .gif) {
-                self = .gif
-            } else if type.conforms(to: .image) {
-                self = .picture
-            } else if type.conforms(to: .movie) {
-                self = .video
-            } else {
-                return nil
-            }
-        }
-    }
+    public typealias Kind = MediaKind
 
     /// The file's name in the `MediaStore`, unique there. Never log it.
     public let fileName: String

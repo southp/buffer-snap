@@ -11,10 +11,13 @@ let package = Package(
         .macOS(.v15),
     ],
     products: [
-        .library(name: "BufferSnapCore", targets: ["BufferSnapCore"])
+        .library(name: "BufferSnapCore", targets: ["BufferSnapCore"]),
+        // The part that the share extension links, so that nothing which signs in or talks to Buffer is in it.
+        .library(name: "BufferSnapInbox", targets: ["BufferSnapInbox"]),
     ],
     targets: [
-        .target(name: "BufferSnapCore"),
+        .target(name: "BufferSnapInbox"),
+        .target(name: "BufferSnapCore", dependencies: ["BufferSnapInbox"]),
         .testTarget(name: "BufferSnapCoreTests", dependencies: ["BufferSnapCore"]),
     ]
 )
