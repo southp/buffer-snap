@@ -1,3 +1,16 @@
+/// A picture, GIF or video that's uploaded, as an idea names it.
+public struct IdeaMedia: Sendable, Equatable {
+    /// What Buffer calls the file. Never log it.
+    public let assetID: String
+    /// What the file was prepared as. Buffer refuses an idea that gets this wrong.
+    public let kind: CaptureMedia.Kind
+
+    public init(assetID: String, kind: CaptureMedia.Kind) {
+        self.assetID = assetID
+        self.kind = kind
+    }
+}
+
 /// Buffer's API, as far as this app needs it. Each call takes the token, so whoever calls decides what to do when
 /// Buffer rejects one.
 public protocol BufferClient: Sendable {
@@ -8,9 +21,17 @@ public protocol BufferClient: Sendable {
     /// Who the account is: its name, email and picture, to show which account ideas go to. Throws a `BufferError`.
     func account(accessToken: String) async throws -> BufferAccount
 
-    /// Creates one idea. Throws a `BufferError`. `.connection` and `.serverTrouble` don't mean that no idea was
-    /// created: `docs/decisions/44-duplicate-ideas.md`.
-    func createIdea(text: String, organizationID: String, accessToken: String) async throws
+    /// Creates one idea with text, media or both. `media` keeps its order, and every file in it must be uploaded
+    /// to the same organization first.
+    ///
+    /// Throws a `BufferError`. `.connection` and `.serverTrouble` don't mean that no idea was created:
+    /// `docs/decisions/44-duplicate-ideas.md`.
+    func createIdea(
+        text: String?,
+        media: [IdeaMedia],
+        organizationID: String,
+        accessToken: String
+    ) async throws
 }
 
 /// How a Buffer API call failed, sorted by what to do about it. Never holds a token, capture text or Buffer's own
@@ -31,7 +52,10 @@ public enum BufferError: Error, Equatable, Sendable {
 /// A `BufferClient` that never touches the network, for tests and the mocked app. Each call to `createIdea` throws the
 /// next of `failures`, and once they run out it succeeds. The account is always `BufferAccount.mock`.
 public actor MockBufferClient: BufferClient {
+    /// The text of each idea, empty for one that's only media.
     public private(set) var createdIdeas: [String] = []
+    /// The media of each idea, in the same order.
+    public private(set) var createdMedia: [[IdeaMedia]] = []
     private var failures: [BufferError]
 
     public init(failures: [BufferError] = []) {
@@ -46,10 +70,11 @@ public actor MockBufferClient: BufferClient {
         .mock
     }
 
-    public func createIdea(text: String, organizationID: String, accessToken: String) throws {
+    public func createIdea(text: String?, media: [IdeaMedia], organizationID: String, accessToken: String) throws {
         if !failures.isEmpty {
             throw failures.removeFirst()
         }
-        createdIdeas.append(text)
+        createdIdeas.append(text ?? "")
+        createdMedia.append(media)
     }
 }

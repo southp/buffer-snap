@@ -8,7 +8,7 @@ struct GraphQLBufferClientTests {
 
     private func createIdea(answering answer: CannedAnswer) async throws {
         let client = GraphQLBufferClient(transport: CannedTransport(answer))
-        try await client.createIdea(text: "An idea", organizationID: "org-1", accessToken: "token")
+        try await client.createIdea(text: "An idea", media: [], organizationID: "org-1", accessToken: "token")
     }
 
     private func createIdeaError(answering answer: CannedAnswer) async -> BufferError? {
@@ -24,7 +24,8 @@ struct GraphQLBufferClientTests {
         let transport = CannedTransport(.init(body: Self.success))
         let client = GraphQLBufferClient(transport: transport)
 
-        try await client.createIdea(text: "An \"idea\"\nwith lines", organizationID: "org-1", accessToken: "token")
+        try await client.createIdea(
+            text: "An \"idea\"\nwith lines", media: [], organizationID: "org-1", accessToken: "token")
 
         let request = try #require(await transport.requests.first)
         #expect(request.url?.absoluteString == "https://api.buffer.com")
@@ -42,6 +43,29 @@ struct GraphQLBufferClientTests {
         let content = try #require(input["content"] as? [String: Any])
         #expect(content["text"] as? String == "An \"idea\"\nwith lines")
         #expect(content["title"] == nil)
+        #expect(content["media"] == nil)
+    }
+
+    @Test func createIdeaSendsMediaInOrderEachWithItsType() async throws {
+        let transport = CannedTransport(.init(body: Self.success))
+        let client = GraphQLBufferClient(transport: transport)
+        let media = [
+            IdeaMedia(assetID: "a", kind: .video), IdeaMedia(assetID: "b", kind: .picture),
+            IdeaMedia(assetID: "c", kind: .gif),
+        ]
+
+        try await client.createIdea(text: nil, media: media, organizationID: "org-1", accessToken: "token")
+
+        let request = try #require(await transport.requests.first)
+        let body = try #require(try JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: Any])
+        let input = (body["variables"] as? [String: Any])?["input"] as? [String: Any]
+        let content = try #require(input?["content"] as? [String: Any])
+        // Buffer takes an idea without text only if the field is left out.
+        #expect(content.keys.sorted() == ["media"])
+        #expect(
+            content["media"] as? [[String: String]] == [
+                ["id": "a", "type": "video"], ["id": "b", "type": "image"], ["id": "c", "type": "gif"],
+            ])
     }
 
     /// The schema's union has both success types, and the guide's example only mentions the first.

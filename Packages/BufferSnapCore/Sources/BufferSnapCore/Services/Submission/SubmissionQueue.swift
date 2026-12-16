@@ -11,18 +11,6 @@ import OSLog
 ///
 /// There's one of these, in the app's process, because it asks `AuthService` for tokens: see `AuthService`.
 public actor SubmissionQueue {
-    /// How a pass through the queue goes on, or why it stops.
-    fileprivate enum Step: Equatable {
-        case keepGoing
-        case nothingLeft
-        case waiting(until: Date)
-        case retryLater
-        /// Like `retryLater`, because there was no connection.
-        case offline
-        case rateLimited(retryAfter: TimeInterval?)
-        case sessionLost
-    }
-
     /// Server failures one capture gets before it shows as failed. Buffer may have acted on each of them, so without a
     /// limit a server that creates the idea and then answers 500 would fill someone's Buffer.
     public static let maxServerFailures = 5
@@ -215,7 +203,12 @@ public actor SubmissionQueue {
                 return Step(doneFor: plan)
             }
             sending = submission
-            try await client.createIdea(text: submission.text, organizationID: organizationID, accessToken: token)
+            try await client.createIdea(
+                text: submission.text,
+                media: submission.media,
+                organizationID: organizationID,
+                accessToken: token
+            )
             sentButUnsaved.formUnion(submission.captureIDs)
         } catch let error as BufferError {
             return try await recover(from: error, token: token, sending: sending, upcoming: upcoming)
@@ -371,25 +364,5 @@ extension SubmissionQueue {
             subscribers.publish(.rateLimitChanged)
         }
         _ = startDrain()
-    }
-}
-
-extension SubmissionQueue.Step {
-    /// Why a pass ends when there's nothing it can send.
-    fileprivate init(doneFor plan: SubmissionPlan) {
-        if case .wait(let date) = plan {
-            self = .waiting(until: date)
-        } else {
-            self = .nothingLeft
-        }
-    }
-
-    fileprivate var isDoneForNow: Bool {
-        switch self {
-        case .nothingLeft, .waiting:
-            true
-        case .keepGoing, .retryLater, .offline, .rateLimited, .sessionLost:
-            false
-        }
     }
 }

@@ -35,6 +35,11 @@ public struct CaptureBatch: Identifiable, Sendable, Equatable {
         captures.flatMap(\.attachments)
     }
 
+    /// The files Buffer doesn't have yet. The idea can't go before there are none.
+    public var mediaToUpload: [CaptureMedia] {
+        media.filter { $0.assetID == nil }
+    }
+
     /// Whether there's anything to make an idea of: text, media or both.
     public var hasContent: Bool {
         captures.contains(where: \.hasContent)

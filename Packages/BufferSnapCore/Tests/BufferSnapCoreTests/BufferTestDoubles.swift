@@ -61,6 +61,8 @@ actor FakeIdeasServer: HTTPTransport {
     struct Idea: Sendable, Equatable {
         let text: String
         let organizationID: String
+        /// Each file as "type:id".
+        var media: [String] = []
     }
 
     private(set) var ideas: [Idea] = []
@@ -154,10 +156,12 @@ actor FakeIdeasServer: HTTPTransport {
         let variables = body?["variables"] as? [String: Any]
         let input = variables?["input"] as? [String: Any]
         let content = input?["content"] as? [String: Any]
+        let media = content?["media"] as? [[String: String]] ?? []
         ideas.append(
             Idea(
                 text: content?["text"] as? String ?? "",
-                organizationID: input?["organizationId"] as? String ?? ""
+                organizationID: input?["organizationId"] as? String ?? "",
+                media: media.map { "\($0["type"] ?? ""):\($0["id"] ?? "")" }
             ))
         return try respond(fault: fault, success: #"{"data":{"createIdea":{"__typename":"Idea"}}}"#)
     }
