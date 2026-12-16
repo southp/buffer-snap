@@ -23,12 +23,12 @@ Your name, phone and email, which only Apple sees.
 
 ## Notes
 
-Paste this into **Notes**. It's 3,812 characters, under the 4,000-character limit.
+Paste this into **Notes**. It's 3,949 characters, under the 4,000-character limit.
 
 ```
 BufSnap sends ideas to a Buffer account. Capturing works without one, but sending needs one, so please use the demo account above.
 
-The app opens on its list of captures. Every capture starts outside the app, by pressing a control or a widget, so the list has no button for it.
+The app opens on its list of captures. Every capture starts outside the app, with a control, a widget or the share sheet, so the list has no button for it.
 
 FIRST LAUNCH
 1. Open BufSnap. iOS asks for the microphone and then for speech recognition: please allow both. If either is refused, the list says which, with Open Settings.
@@ -44,15 +44,18 @@ DICTATING WITHOUT OPENING THE APP
    - Action button (iPhone 15 Pro and later): Settings → Action Button → Controls → Choose a Control → "Dictate an Idea".
    - Lock Screen: touch and hold the Lock Screen → Customize → Lock Screen, remove a bottom button, tap +, and choose "Dictate an Idea".
    Or add a widget: touch and hold the Home Screen → Edit → Add Widget → BufSnap → "Dictate an Idea".
-   The app shows these steps too, with a sketch of each: account menu (the round button at the top right) → "How to Add Dictate an Idea", or "Show Me How" on the empty list.
-6. Press the control or the widget and speak. The app stays closed: a Live Activity shows the words on the Lock Screen and in the Dynamic Island. It stops when you press again, tap Stop, pause for 3 seconds, or after 60 seconds, then shows "Saved".
+   The app shows these steps too: account menu (the round button at the top right) → "How to Add Dictate an Idea", or "Show Me How" on the empty list.
+6. Press the control or the widget and speak. The app stays closed: a Live Activity shows the words. It stops when you press again, tap Stop, pause for 3 seconds, or after 60 seconds, then shows "Saved".
 
 TAKING PICTURES
 7. Add the "Snap an Idea" control the same way, and press it. BufSnap opens on its camera and asks for it the first time. Take up to 10 pictures (tap one to remove it), then tap Done: they become one capture. Nothing is saved to Photos, and the app never asks for a location.
 
+SHARING PICTURES AND VIDEOS
+8. In Photos, select pictures or videos, tap Share, then BufSnap (or More → BufSnap). It says "Saved" and closes. They become one idea, or several for more than 10.
+
 SEEING IT REACH BUFFER
-8. Open BufSnap to see the idea in the list. Captures made within 5 minutes of each other are combined into one Buffer idea and sent once 5 minutes have passed since the last one. Tap "Send now" to send at once. The batching window is under the account menu → Batching.
-9. Sign in to https://buffer.com with the same account to see the ideas under Create → Ideas.
+9. Open BufSnap to see the idea in the list. Captures made within 5 minutes of each other are combined into one Buffer idea and sent once 5 minutes have passed since the last one. Tap "Send now" to send at once. The batching window is under the account menu → Batching.
+10. Sign in to https://buffer.com with the same account to see the ideas under Create → Ideas.
 
 ACCOUNT MENU
 The signed-in account, Batching, Appearance, How to Add Dictate an Idea, Report a Problem (the support page in Safari), Source Code on GitHub, Sign Out and the app's version.
