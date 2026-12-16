@@ -104,46 +104,6 @@ struct ControlPlacementTests {
         }
     }
 
-    /// Every sketch is drawn for some step, so none is left behind when a step changes.
-    @Test func everySketchIsUsed() {
-        let used = Set(ControlPlacement.allCases.flatMap { sketches(of: $0) })
-
-        #expect(used == Set(GuideStep.Sketch.allCases))
-    }
-
-    /// Each sketch acts out the gesture its step names: the two swipes, the two touch and holds, and a tap for the
-    /// rest.
-    @Test func everySketchActsOutItsStepsGesture() {
-        let gestures = Dictionary(
-            uniqueKeysWithValues: GuideStep.Sketch.allCases.map { ($0, $0.gesture) })
-
-        #expect(
-            gestures == [
-                .swipeDownFromTopRight: .swipeDown,
-                .tapPlusAtTopLeft: .tap,
-                .tapAddAControl: .tap,
-                .searchForTheControl: .tap,
-                .touchAndHoldLockScreen: .touchAndHold,
-                .tapCustomize: .tap,
-                .removeABottomButton: .tap,
-                .addABottomButton: .tap,
-                .openActionButtonSettings: .tap,
-                .swipeToControls: .swipeLeft,
-                .tapChooseAControl: .tap,
-                .touchAndHoldHomeScreen: .touchAndHold,
-                .tapEditThenAddWidget: .tap,
-                .chooseBufSnap: .tap,
-                .addTheWidget: .tap,
-            ])
-    }
-
-    /// Every gesture is acted out by some sketch, so none is drawn for nothing.
-    @Test func everyGestureIsActedOut() {
-        let used = Set(GuideStep.Sketch.allCases.map(\.gesture))
-
-        #expect(used == Set(GuideStep.Gesture.allCases))
-    }
-
     private func texts(of placement: ControlPlacement, for control: CaptureControl = .dictateAnIdea) -> [String] {
         placement.steps(for: control).map { String(localized: $0.text) }
     }

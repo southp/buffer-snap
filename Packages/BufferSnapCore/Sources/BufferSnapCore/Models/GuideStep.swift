@@ -35,19 +35,28 @@ public struct GuideStep: Sendable {
         case tapEditThenAddWidget
         case chooseBufSnap
         case addTheWidget
+        case tapShare
+        case shareToBufSnap
+        case swipeToMore
+        case editTheApps
+        case addBufSnapToTheFavorites
+        case dragBufSnapToTheTop
 
         /// What the finger does in this step, which the sketch acts out unless Reduce Motion is on.
         public var gesture: Gesture {
             switch self {
             case .swipeDownFromTopRight:
                 .swipeDown
-            case .swipeToControls:
+            case .swipeToControls, .swipeToMore:
                 .swipeLeft
             case .touchAndHoldLockScreen, .touchAndHoldHomeScreen:
                 .touchAndHold
+            case .dragBufSnapToTheTop:
+                .dragUp
             case .tapPlusAtTopLeft, .tapAddAControl, .searchForTheControl, .tapCustomize,
                 .removeABottomButton, .addABottomButton, .openActionButtonSettings, .tapChooseAControl,
-                .tapEditThenAddWidget, .chooseBufSnap, .addTheWidget:
+                .tapEditThenAddWidget, .chooseBufSnap, .addTheWidget, .tapShare, .shareToBufSnap, .editTheApps,
+                .addBufSnapToTheFavorites:
                 .tap
             }
         }
@@ -59,5 +68,7 @@ public struct GuideStep: Sendable {
         case touchAndHold
         case swipeDown
         case swipeLeft
+        /// Like a swipe, but pressed down all along, and slower.
+        case dragUp
     }
 }
