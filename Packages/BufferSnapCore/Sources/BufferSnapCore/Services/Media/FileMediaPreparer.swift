@@ -4,9 +4,7 @@ import ImageIO
 import OSLog
 import UniformTypeIdentifiers
 
-/// The `MediaPreparer` for real files, so far without videos.
-///
-/// `docs/decisions/160-always-remove-location.md` says why each format goes the way
+/// The `MediaPreparer` for real files. `docs/decisions/160-always-remove-location.md` says why each format goes the way
 /// it does.
 ///
 /// Each copy gets a folder of its own in Caches, as it can always be made again. Files are read from disk as the copy
@@ -14,13 +12,16 @@ import UniformTypeIdentifiers
 public struct FileMediaPreparer: MediaPreparer {
     private let directory: URL
     private let limits: MediaSizeLimits
+    private let videoExporter: any VideoExporter
 
     public init(
         directory: URL = .cachesDirectory.appending(path: "PreparedMedia", directoryHint: .isDirectory),
-        limits: MediaSizeLimits = .buffer
+        limits: MediaSizeLimits = .buffer,
+        videoExporter: any VideoExporter = AVVideoExporter()
     ) {
         self.directory = directory
         self.limits = limits
+        self.videoExporter = videoExporter
     }
 
     public func prepare(_ file: URL) async throws -> PreparedMedia {
@@ -54,7 +55,7 @@ public struct FileMediaPreparer: MediaPreparer {
             throw MediaPreparationError.failed(.unreadableMedia)
         }
         guard let picture = PictureWriter(file) else {
-            throw MediaPreparationError.failed(.unreadableMedia)
+            return try await prepareVideo(file, byteCount: byteCount, in: folder)
         }
         if picture.type.conforms(to: .gif) {
             return try await prepareGIF(file, in: folder)
@@ -99,6 +100,61 @@ public struct FileMediaPreparer: MediaPreparer {
         // What an earlier try left.
         try? FileManager.default.removeItem(at: url)
         return url
+    }
+}
+
+// MARK: - Videos
+
+extension FileMediaPreparer {
+    /// A way to compress a video, and the bits per second it needs to still look good.
+    private struct Compression {
+        let preset: String
+        let minimumBitRate: Double
+    }
+
+    /// From the best. The first barely goes below its own rate, and the others take any.
+    private static let compressions = [
+        Compression(preset: AVAssetExportPresetHEVC1920x1080, minimumBitRate: 9_000_000),
+        Compression(preset: AVAssetExportPreset1280x720, minimumBitRate: 2_000_000),
+        Compression(preset: AVAssetExportPreset960x540, minimumBitRate: 1_000_000),
+    ]
+
+    private func prepareVideo(_ file: URL, byteCount: Int, in folder: URL) async throws -> PreparedMedia {
+        let asset = AVURLAsset(url: file)
+        guard
+            let tracks = try? await asset.loadTracks(withMediaType: .video), !tracks.isEmpty,
+            let duration = try? await asset.load(.duration).seconds, duration.isFinite, duration > 0
+        else {
+            throw MediaPreparationError.failed(.unreadableMedia)
+        }
+        let isMP4 = ["mp4", "m4v"].contains(file.pathExtension.lowercased())
+        let url = { Self.file(in: folder, withExtension: isMP4 ? "mp4" : "mov") }
+        let exports = byteCount <= limits.video ? [.passthrough] : compressions(forSeconds: duration)
+        guard !exports.isEmpty else {
+            throw MediaPreparationError.failed(.videoTooLong)
+        }
+        return try await firstSafe(of: exports) { export in
+            let url = url()
+            do {
+                try await videoExporter.export(file, to: url, as: export)
+            } catch {
+                throw Self.reported(error)
+            }
+            // Aiming for a size must never cut the end off.
+            let length = try? await AVURLAsset(url: url).load(.duration).seconds
+            guard let length, length > duration - 1 else {
+                throw MediaPreparationError.failed(export == .passthrough ? .unreadableMedia : .videoTooLong)
+            }
+            return try await PreparedMedia.checked(url, kind: .video, limits: limits)
+        }
+    }
+
+    private func compressions(forSeconds duration: Double) -> [VideoExport] {
+        // Room for the exporter to go a little over.
+        let target = Double(limits.video) * 0.95
+        return Self.compressions
+            .filter { target * 8 / duration >= $0.minimumBitRate }
+            .map { VideoExport(preset: $0.preset, targetByteCount: Int(target)) }
     }
 }
 

@@ -349,6 +349,29 @@ session's once the app has been relaunched, and a share's after an hour. Why, an
 the inbox too, before each pass and before it holds captures for a sign-in, so a dictation that wakes the app brings along
 a picture shared just before it.
 
+### Before uploading
+
+`MediaPreparer` makes the copy that gets uploaded, without its location and within Buffer's limits. `PreparedMedia` is the
+proof: `checked(_:kind:limits:)` reads the copy back, and nothing else can make one. Nothing calls it yet: the uploader is
+#161.
+
+```mermaid
+flowchart LR
+    File["The file in the MediaStore"] --> Kind{"What's in it?"}
+    Kind -->|picture| Picture["PictureWriter<br/>same pixels if it fits, or a JPEG"]
+    Kind -->|GIF| GIF["GIFMetadata<br/>same frames"]
+    Kind -->|video| Video["VideoExporter<br/>same frames if it fits, or compressed"]
+    Picture --> Check{"PreparedMedia.checked<br/>no location, and it fits?"}
+    GIF --> Check
+    Video --> Check
+    Check -->|yes| Upload["PreparedMedia, for the uploader"]
+    Check -->|"no"| Next["The next smaller copy,<br/>or failed(Capture.Failure)"]
+```
+
+An export that iOS stops throws `interrupted` instead, and the capture stays pending. Why:
+[`160-always-remove-location.md`](decisions/160-always-remove-location.md),
+[`160-hundred-megabytes-per-video.md`](decisions/160-hundred-megabytes-per-video.md).
+
 ## Dictating without opening the app
 
 ```mermaid
