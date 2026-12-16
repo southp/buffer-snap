@@ -41,6 +41,11 @@ public struct FileMediaPreparer: MediaPreparer {
             values.isExcludedFromBackup = true
             try parent.setResourceValues(values)
             let media = try await prepare(file, in: folder)
+            // Whatever wrote it: iOS reads it by itself, for as long as the upload takes, on a locked phone too.
+            try FileManager.default.setAttributes(
+                [.protectionKey: FileMediaStore.protection],
+                ofItemAtPath: media.url.path(percentEncoded: false)
+            )
             try Task.checkCancellation()
             return media
         } catch {
