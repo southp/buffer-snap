@@ -18,6 +18,7 @@ public final class SnapIdeaModel {
     private let inbox: any MediaInbox
     private let keepAlive: any KeepAlive
     private let now: @Sendable () -> Date
+    private let takeIn: @MainActor () async -> Void
     private let onSaved: @MainActor () async -> Void
 
     private var isOnScreen = false
@@ -30,19 +31,23 @@ public final class SnapIdeaModel {
 
     /// - Parameters:
     ///   - inbox: The app's one inbox. It leaves a session alone for as long as the app that started it runs.
-    ///   - onSaved: Runs once a session's pictures are ready to be made a capture of. The process is kept awake until
-    ///     it returns.
+    ///   - takeIn: Makes a capture of what a session left in the inbox. The list shows only once it returns, as it
+    ///     would look empty before that.
+    ///   - onSaved: Runs after that, which is when the capture can start on its way to Buffer. The process is kept
+    ///     awake until it returns.
     public init(
         camera: any Camera,
         inbox: any MediaInbox,
         keepAlive: any KeepAlive,
         now: @escaping @Sendable () -> Date = { .now },
+        takeIn: @escaping @MainActor () async -> Void,
         onSaved: @escaping @MainActor () async -> Void = {}
     ) {
         self.camera = camera
         self.inbox = inbox
         self.keepAlive = keepAlive
         self.now = now
+        self.takeIn = takeIn
         self.onSaved = onSaved
     }
 
@@ -112,7 +117,7 @@ public final class SnapIdeaModel {
         return task
     }
 
-    /// Returns whether there are pictures to make a capture of.
+    /// Returns whether there's a new capture.
     private func finish(_ closing: SnapIdeaSession, endedAt: Date) async -> Bool {
         let isEverythingSaved = await closing.settle()
         // Checked each time after waiting: they may have left, or pressed Snap an Idea again, after Done.
@@ -134,6 +139,9 @@ public final class SnapIdeaModel {
             unfinished.append((closing, endedAt))
             hasPictures = false
         }
+        if hasPictures {
+            await takeIn()
+        }
         if session === closing {
             session = nil
         }
@@ -147,7 +155,12 @@ public final class SnapIdeaModel {
         for (session, endedAt) in waiting {
             do {
                 if try session.complete(at: endedAt) {
-                    sendOnItsWay()
+                    hold()
+                    Task {
+                        await takeIn()
+                        sendOnItsWay()
+                        release()
+                    }
                 }
             } catch {
                 unfinished.append((session, endedAt))

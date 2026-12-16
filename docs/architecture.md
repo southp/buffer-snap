@@ -529,8 +529,9 @@ sequenceDiagram
     Note over Model,Session: Done, or the app goes to the background
     Model->>Session: Wait for the picture under way
     Session->>Inbox: complete(at:)
+    Model->>Model: takeIn: the inbox becomes captures, and only then the list shows
     Model->>Camera: stop()
-    Model->>Model: onSaved: take in the inbox, then send or schedule, as after a dictation
+    Model->>Model: onSaved: send or schedule, as after a dictation
 ```
 
 `SnapIdeaModel` keeps the process awake from the end of a session until what it saved is on its way. Every way a session

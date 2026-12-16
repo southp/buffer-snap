@@ -25,6 +25,44 @@ struct SnapIdeaModelTests {
         }
     }
 
+    /// Before that, the list would look as if the pictures were gone.
+    @Test func theListShowsOnceThePicturesAreInItAndSendingDoesntKeepItWaiting() async throws {
+        try await SnapIdeaFixture.run { fixture in
+            var sessionWhileTakingIn: SnapIdeaSession?
+            let (sending, finishSending) = AsyncStream<Void>.makeStream()
+            let box = ModelBox()
+            let model = SnapIdeaModel(
+                camera: fixture.camera,
+                inbox: fixture.environment.mediaInbox,
+                keepAlive: fixture.keepAlive,
+                takeIn: {
+                    sessionWhileTakingIn = box.model?.session
+                    await fixture.environment.takeInMedia()
+                },
+                onSaved: {
+                    for await _ in sending {}
+                }
+            )
+            box.model = model
+            model.open()
+            let session = try #require(model.session)
+            Task {
+                await session.run()
+            }
+            await waitFor { session.canTakePicture }
+            await fixture.take(1, in: session)
+
+            await model.done()
+
+            #expect(sessionWhileTakingIn === session)
+            #expect(model.session == nil)
+            #expect(try await fixture.captured() == [["1"]])
+            #expect(fixture.keepAlive.isHolding)
+            finishSending.finish()
+            await fixture.settle()
+        }
+    }
+
     @Test func doneWithNoPicturesSavesNothing() async throws {
         try await SnapIdeaFixture.run { fixture in
             _ = try await fixture.open()
@@ -190,4 +228,10 @@ struct SnapIdeaModelTests {
             #expect(try await fixture.captured() == [["1"]])
         }
     }
+}
+
+/// Lets a model's own callback look at the model.
+@MainActor
+private final class ModelBox {
+    weak var model: SnapIdeaModel?
 }

@@ -14,7 +14,8 @@ struct RootViewTests {
         let appModel = AppModel(auth: environment.auth)
 
         let snapIdea = SnapIdeaModel(
-            camera: MockCamera(), inbox: environment.mediaInbox, keepAlive: MockKeepAlive())
+            camera: MockCamera(), inbox: environment.mediaInbox, keepAlive: MockKeepAlive(),
+            takeIn: {})
 
         let root = RootView(
             appModel: appModel, environment: environment, snapIdea: snapIdea, viewfinder: { AnyView(Color.clear) })
@@ -25,7 +26,8 @@ struct RootViewTests {
     @Test func snapAnIdeaShowsTheCameraInPlaceOfTheList() async throws {
         let environment = Self.environment(auth: MockAuthService())
         let snapIdea = SnapIdeaModel(
-            camera: MockCamera(statusOnceStarted: .starting), inbox: environment.mediaInbox, keepAlive: MockKeepAlive())
+            camera: MockCamera(statusOnceStarted: .starting), inbox: environment.mediaInbox, keepAlive: MockKeepAlive(),
+            takeIn: {})
         snapIdea.open()
 
         let root = RootView(

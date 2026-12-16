@@ -50,7 +50,7 @@ struct SnapIdeaFixture {
             inbox: environment.mediaInbox,
             keepAlive: keepAlive,
             now: { clock.now },
-            onSaved: { await environment.takeInMedia() }
+            takeIn: { await environment.takeInMedia() }
         )
         model.appBecameActive()
     }

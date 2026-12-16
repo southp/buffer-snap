@@ -104,7 +104,8 @@ struct SnapIdeaInterruptionTests {
 
     /// The control can launch the app in the background, before it's ever on screen.
     @Test func startingInTheBackgroundDoesntEndTheSession() async throws {
-        let model = SnapIdeaModel(camera: MockCamera(), inbox: InMemoryMediaInbox(), keepAlive: MockKeepAlive())
+        let model = SnapIdeaModel(
+            camera: MockCamera(), inbox: InMemoryMediaInbox(), keepAlive: MockKeepAlive(), takeIn: {})
         model.open()
 
         model.appLeftTheScreen()
@@ -118,7 +119,8 @@ struct SnapIdeaInterruptionTests {
     /// Someone who leaves with the question still up never gets a camera turned on behind their back.
     @Test func answeringThePermissionQuestionAfterLeavingLeavesTheCameraOff() async throws {
         let camera = SlowPermissionCamera()
-        let model = SnapIdeaModel(camera: camera, inbox: InMemoryMediaInbox(), keepAlive: MockKeepAlive())
+        let model = SnapIdeaModel(
+            camera: camera, inbox: InMemoryMediaInbox(), keepAlive: MockKeepAlive(), takeIn: {})
         model.appBecameActive()
         model.open()
         let session = try #require(model.session)

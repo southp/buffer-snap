@@ -32,7 +32,8 @@ struct SnapIdeaSessionTests {
         let model = SnapIdeaModel(
             camera: MockCamera { _, _ in CameraPicture(data: picture, fileExtension: "jpg") },
             inbox: FileMediaInbox(directory: files.folder.appending(path: "Inbox")),
-            keepAlive: MockKeepAlive()
+            keepAlive: MockKeepAlive(),
+            takeIn: {}
         )
         model.open()
         let session = try #require(model.session)
