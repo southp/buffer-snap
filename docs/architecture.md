@@ -313,6 +313,9 @@ sequenceDiagram
 - **Asset IDs belong to one account.** Any change of a capture's status forgets them in the same write, which covers a
   hold for a sign-in and a Resend, and an answer to an upload from before that isn't saved:
   [`161-upload-ids.md`](decisions/161-upload-ids.md). Uploads also stop then, and when someone signs out.
+- **What Buffer answers** decides what's next. No connection only ever waits, however long. The fifth `408`, `5xx` or
+  unreadable success for one file fails its batch with `serverTrouble`, as a large video that goes again and again uses
+  up mobile data, and Resend starts the count again.
 - **A sign-in that can't upload** isn't a failure: pictures wait, text goes on, and `needsSignInForMedia` says so.
 - **For the list,** `uploadProgress` has the files done and in total of each batch that's uploading right now. The events
   `uploadsChanged` and `signInForMediaChanged` say when to ask again.

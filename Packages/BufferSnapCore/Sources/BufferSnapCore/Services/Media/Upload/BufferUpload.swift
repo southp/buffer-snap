@@ -38,7 +38,7 @@ enum UploadAnswer: Equatable {
     /// The sign-in is from before BufSnap asked for uploads, or someone turned that down on Buffer's page.
     case needsNewSignIn
     case rateLimited(retryAfter: TimeInterval?)
-    /// An error that may pass. Sending a file twice does no harm, so it just goes again.
+    /// An error that may pass, so the file goes again, a few times: `UploadWaits.serverFailed(_:at:)`.
     case serverTrouble
     /// Asking again the same way won't change it.
     case refused(Capture.Failure)

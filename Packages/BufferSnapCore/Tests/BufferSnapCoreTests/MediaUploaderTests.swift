@@ -149,31 +149,6 @@ struct MediaUploaderTests {
 
     // MARK: - Answers
 
-    /// It stays pending, waits, and goes again. There's no limit: sending a file twice does no harm.
-    @Test(arguments: [
-        FakeUploadServer.Answer.noConnection, .response(UploadResponse(status: 408)),
-        .response(UploadResponse(status: 500)), .response(UploadResponse(status: 503)),
-        .response(UploadResponse(status: 201, body: Data("not JSON".utf8))),
-    ])
-    func aPassingProblemBacksOffAndTriesAgain(answer: FakeUploadServer.Answer) async throws {
-        let store = InMemoryCaptureStore(seed: [try await fixture.capture("a.jpg")])
-        let uploader = fixture.makeUploader(store: store)
-        await server.answer("a.jpg", with: answer, answer, answer, answer, answer, answer)
-
-        await upload(uploader)
-        for (index, delay) in [5.0, 10, 20, 40, 80, 160].enumerated() {
-            #expect(await store.all().map(\.status) == [.pending])
-            #expect(await fixture.clock.waitForSleep(number: index + 1) == delay)
-            #expect(await server.names.count == index + 1)
-            fixture.clock.finishLatestSleep()
-            let count = index + 2
-            #expect(await eventually { await server.names.count == count })
-            await uploader.waitUntilIdle()
-        }
-
-        #expect(try await store.assetIDs() == ["a.jpg/7"])
-    }
-
     /// Such as the connection coming back, or Sync now.
     @Test func askingAgainEndsABackoff() async throws {
         let store = InMemoryCaptureStore(seed: [try await fixture.capture("a.jpg", "b.jpg")])
