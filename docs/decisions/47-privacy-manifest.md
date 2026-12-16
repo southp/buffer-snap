@@ -1,7 +1,8 @@
 ---
 date: 2026-11-08
 issue: 47
-status: accepted
+status: superseded
+superseded_by: 165-privacy-manifest.md
 ---
 
 # Declare UserDefaults in both bundles, and the captures' text as collected

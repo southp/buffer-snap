@@ -2,7 +2,9 @@
 
 App Store Connect → the app → **App Privacy**. These match the app's privacy manifest (`App/PrivacyInfo.xcprivacy`) and
 the [privacy policy](https://southp.github.io/buffer-snap/privacy/). Why each one:
-[`47-privacy-manifest.md`](../decisions/47-privacy-manifest.md).
+[`165-privacy-manifest.md`](../decisions/165-privacy-manifest.md).
+
+**Change these in App Store Connect when 1.2 is submitted:** Photos or Videos is new in it.
 
 ## Privacy Policy URL
 
@@ -14,23 +16,28 @@ https://southp.github.io/buffer-snap/privacy/
 
 **"Do you or your third-party partners collect data from this app?"** → **Yes, we collect data from this app**
 
-Why: the text of each capture leaves the iPhone for the user's Buffer account and stays there.
+Why: the text and pictures of each capture leave the iPhone for the user's Buffer account and stay there.
+
+What only stays on the iPhone isn't collected, so it needs no answer here. The privacy policy lists it: a copy of each
+picture without its location, a record of each upload with Buffer's answer, and the upload request that iOS keeps until
+it ends ([`161-background-uploads.md`](../decisions/161-background-uploads.md)).
 
 ## Data types
 
-Tick only this one:
+Tick only these two:
 
 | Category | Type | Tick? | Why |
 |---|---|---|---|
 | Contact Info | all | No | The app never asks for a name, email or phone. Buffer's sign-in page does, on Buffer's side. The app reads the account's name and email from Buffer to show who's signed in, but they stay on the iPhone, so they aren't collected |
 | Health & Fitness | all | No | None |
 | Financial Info | all | No | None |
-| Location | all | No | None |
+| Location | all | No | The app never asks for it, and checks that there's none in a picture before sending it |
 | Sensitive Info | | No | None |
 | Contacts | | No | None |
+| **User Content** | **Photos or Videos** | **Yes** | The pictures taken with Snap an Idea, sent to Buffer as part of an idea |
 | **User Content** | **Other User Content** | **Yes** | The text of captures, sent to Buffer as ideas |
 | User Content | Audio Data | No | Audio goes only to Apple's speech recognition and is never kept or sent anywhere else. Apple's processing isn't the app's collection |
-| User Content | Emails or Text Messages, Photos or Videos, Gameplay Content, Customer Support | No | None |
+| User Content | Emails or Text Messages, Gameplay Content, Customer Support | No | None |
 | Browsing History | | No | None |
 | Search History | | No | None |
 | Identifiers | User ID, Device ID | No | No IDs of the app's own. Buffer's tokens and organization ID only go back to Buffer |
@@ -40,7 +47,9 @@ Tick only this one:
 | Surroundings, Body | | No | None |
 | Other Data | | No | None |
 
-## Other User Content
+## Photos or Videos, and Other User Content
+
+The answers are the same for both:
 
 | Question | Answer | Why |
 |---|---|---|
@@ -55,6 +64,6 @@ Tick only this one:
 
 ## If you'd rather answer "Data Not Collected"
 
-That's arguable too: the app has no server, and the text goes only to a service the user signed in to themselves.
+That's arguable too: the app has no server, and the ideas go only to a service the user signed in to themselves.
 If you choose it, empty `NSPrivacyCollectedDataTypes` in `App/PrivacyInfo.xcprivacy` in the same build, so the two
 agree. Declaring it, as above, is the safer side: App Review rejects for too little disclosure, never for too much.
