@@ -74,7 +74,24 @@ public final class SnapIdeaModel {
     /// The app came to the foreground.
     public func appBecameActive() {
         isOnScreen = true
-        completeUnfinished()
+        guard completeUnfinished() else {
+            return
+        }
+        hold()
+        Task {
+            await takeIn()
+            sendOnItsWay()
+            release()
+        }
+    }
+
+    /// Hands over what earlier sessions still have, for before a sign-in. That holds everything that's waiting, as it
+    /// may be another account. Handed over later, these pictures would go to that account by themselves.
+    public func finishEarlierSessions() async {
+        await lastClosing?.value
+        if completeUnfinished() {
+            await takeIn()
+        }
     }
 
     /// The app went to the background, also because the iPhone was locked or a call was answered: ends the session, as
@@ -149,23 +166,19 @@ public final class SnapIdeaModel {
         return hasPictures
     }
 
-    private func completeUnfinished() {
+    /// Returns whether there are pictures to take in now.
+    private func completeUnfinished() -> Bool {
         let waiting = unfinished
         unfinished = []
+        var hasPictures = false
         for (session, endedAt) in waiting {
             do {
-                if try session.complete(at: endedAt) {
-                    hold()
-                    Task {
-                        await takeIn()
-                        sendOnItsWay()
-                        release()
-                    }
-                }
+                hasPictures = try session.complete(at: endedAt) || hasPictures
             } catch {
                 unfinished.append((session, endedAt))
             }
         }
+        return hasPictures
     }
 
     /// Nobody waits for this, as it can take as long as the network does.
