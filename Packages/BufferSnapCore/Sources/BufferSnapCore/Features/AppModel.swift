@@ -64,6 +64,10 @@ public final class AppModel {
     /// a saved one found later is over (a sign-out that failed leaves its tokens behind), so nothing looks again until
     /// the next launch.
     private var mayHaveMissedSavedSession: Bool
+    /// Changes when someone signs in or out, so a sign-in or a check that started before can tell.
+    private var sessionGeneration = 0
+    /// Whether someone is signing in again and it's still open how that ends, so what it held is its to release.
+    private var isReplacingSession = false
 
     private let auth: any AuthService
     private let ideas: any IdeasAtSignIn
@@ -107,6 +111,12 @@ public final class AppModel {
         isSignedIn ? nil : SignInPrompt(notice: signInNotice, isSigningIn: isSigningIn)
     }
 
+    /// What the list's row for pictures and videos that need a new sign-in shows, or `nil` if it shouldn't be there.
+    /// `isMediaWaiting` is `CaptureListModel.isMediaWaitingForSignIn`. Never there together with `signInPrompt`.
+    public func signInAgainPrompt(isMediaWaiting: Bool) -> SignInPrompt? {
+        isSignedIn && isMediaWaiting ? SignInPrompt(notice: signInNotice, isSigningIn: isSigningIn) : nil
+    }
+
     /// What the list's permission row says while Dictate an Idea can't listen, or `nil` while there's nothing to fix.
     /// Never `.liveActivitiesOff`: only a press finds that out.
     public var permissionNotice: DictationNotice? {
@@ -125,25 +135,56 @@ public final class AppModel {
         }
     }
 
-    private func signInAndAsk() async {
+    /// Signs in once more while signed in, for a permission the session doesn't have. If that works, it's a sign-in
+    /// like any other, as it may be another account. If it doesn't, nothing has changed: the session and the account
+    /// are the ones from before, and what was waiting goes on. Meanwhile nothing leaves:
+    /// `docs/decisions/162-keep-the-session-until-the-next-one.md`.
+    public func signInAgain() async {
+        guard isSignedIn, !isSigningIn else {
+            return
+        }
+        await signInAndAsk(isAgain: true)
+        if isSignedIn {
+            await accountCache.refreshAvatar()
+        }
+    }
+
+    private func signInAndAsk(isAgain: Bool = false) async {
         isSigningIn = true
         signInNotice = nil
         defer {
             isSigningIn = false
         }
+        isReplacingSession = isAgain
+        let generation = sessionGeneration
         do {
+            if isAgain {
+                await ideas.pauseSending()
+            }
             try await ideas.holdPendingCaptures()
             try await auth.signIn()
         } catch {
-            signInNotice = Self.notice(for: error)
-            await releaseHeldCaptures()
+            // Already set if the session before ended meanwhile, which says more.
+            signInNotice = signInNotice ?? Self.notice(for: error)
+            await releaseAfterFailedSignIn(isAgain: isAgain)
+            return
+        }
+        guard generation == sessionGeneration else {
+            // They signed out just as Buffer answered, and that counts.
+            await releaseAfterFailedSignIn(isAgain: isAgain)
             return
         }
         await ideas.sessionChanged()
         isSignedIn = true
+        isReplacingSession = false
+        signInNotice = nil
+        sessionGeneration += 1
         // It may not be the account that was signed in before.
         accountCache.forget()
         let heldIdeas = await holdIdeasToAskAbout()
+        if isAgain {
+            await ideas.resumeSending()
+        }
         await accountCache.refresh()
         // They may have signed out while Buffer was answering, which released what was held.
         if isSignedIn {
@@ -170,6 +211,7 @@ public final class AppModel {
 
     /// Signs out. The list stays, with every idea on it.
     public func signOut() async {
+        sessionGeneration += 1
         do {
             try await auth.signOut()
             signInNotice = nil
@@ -204,18 +246,21 @@ public final class AppModel {
             }
             return
         }
+        let generation = sessionGeneration
         do {
             _ = try await auth.validAccessToken()
         } catch let error as AuthError where error.requiresSignIn {
-            // They may have signed out during the check. That's not a session that ended on them.
-            if isSignedIn {
+            // They may have signed out or in again during the check. That's not a session that ended on them.
+            if isSignedIn, generation == sessionGeneration {
                 isSignedIn = false
                 mayHaveMissedSavedSession = false
                 signInNotice = .sessionEnded
                 ideasToConfirm = nil
                 accountCache.forget()
                 await ideas.sessionChanged()
-                await releaseHeldCaptures()
+                if !isReplacingSession {
+                    await releaseHeldCaptures()
+                }
             }
             return
         } catch {
@@ -259,6 +304,27 @@ public final class AppModel {
             Logger.auth.error("Can't ask about what's held at sign-in: \(Self.describe(error), privacy: .public)")
             return nil
         }
+    }
+
+    /// The sign-in didn't happen. Someone who's still signed in gets back only what it held: what they said "Not Now"
+    /// about earlier would go by itself otherwise.
+    private func releaseAfterFailedSignIn(isAgain: Bool) async {
+        isReplacingSession = false
+        guard isAgain else {
+            await releaseHeldCaptures()
+            return
+        }
+        if isSignedIn {
+            do {
+                try await ideas.releaseCapturesHeldWhilePaused()
+            } catch {
+                // It stays held, with Resend, so nothing is lost.
+                Logger.auth.error("Can't release what's held: \(Self.describe(error), privacy: .public)")
+            }
+        } else {
+            await releaseHeldCaptures()
+        }
+        await ideas.resumeSending()
     }
 
     /// Nobody ended up signed in, so what's held can go back to waiting. Failing to write that loses nothing: it's
