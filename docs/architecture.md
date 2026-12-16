@@ -12,7 +12,7 @@ SwiftUI shells over it.
   `MediaPreparer`, `MediaUploader`, `UploadTransport`). Each one starts with a mock or
   in-memory implementation, and a real one replaces it later without touching the models. `JSONFileCaptureStore`,
   `OAuthAuthService`, `GraphQLBufferClient`, `NetworkPathConnectivityMonitor`, `FileMediaStore`, `FileMediaInbox`,
-  `FileMediaPreparer`, `BufferMediaUploader` and `InProcessUploadTransport` are the real ones so far.
+  `FileMediaPreparer`, `BufferMediaUploader` and `BackgroundUploadTransport` are the real ones so far.
   `SubmissionQueue` and `MediaIntake` are actors on top of them. `AppleSpeechTranscriber` lives in the app rather than Core, because
   `AVAudioSession` doesn't exist on macOS, where Core's tests run.
 - **`AppEnvironment`** bundles the services. `BufferSnapApp` builds it once, as the composition root, and is the
@@ -80,7 +80,7 @@ flowchart TD
             MediaImpls["FileMediaStore, InMemoryMediaStore"]
             InboxImpls["FileMediaInbox, InMemoryMediaInbox"]
             BufferUploader["BufferMediaUploader, MockMediaUploader"]
-            InProcess["InProcessUploadTransport"]
+            Transports["BackgroundUploadTransport, InProcessUploadTransport (mock)"]
             PreparerImpls["FileMediaPreparer, MockMediaPreparer"]
             OAuth["OAuthAuthService → KeychainSessionStore"]
             GraphQL["GraphQLBufferClient, MockBufferClient"]
@@ -133,7 +133,7 @@ flowchart TD
     BufferUploader --> AuthService
     BufferUploader --> Preparer
     BufferUploader --> Transport
-    InProcess -->|implements| Transport
+    Transports -->|implements| Transport
     PreparerImpls -->|implements| Preparer
     Intake --> MediaInbox
     Intake --> MediaStore
@@ -249,7 +249,7 @@ flowchart LR
         Launch["Launch, foreground"]
         Saved["A dictation saved"]
         Back["Connection returns"]
-        Bg["Background refresh, leaving the screen"]
+        Bg["Background refresh, leaving the screen,<br/>an upload that ended without the app"]
         Timer["Back-off or rate limit ends, or a batch's window"]
     end
     subgraph queue["SubmissionQueue: one pass at a time"]
@@ -278,7 +278,7 @@ While Buffer rate limits the queue, `rateLimitedUntil` says until when, and no p
 "Buffer asked BufSnap to wait. Trying again in 2 min" and turns Sync now off until then, so it doesn't flash "Syncing…"
 for a pass that can't start: [`105-say-when-buffer-asks-to-wait.md`](decisions/105-say-when-buffer-asks-to-wait.md).
 
-All of this runs in the app's process, on the one `AuthService`: [`44-background-sending.md`](decisions/44-background-sending.md). Signed out, the queue waits quietly without calling Buffer. Before any sign-in, pending captures are held, so they can't reach the next account by themselves, and it asks once what to do with them: [`68-ideas-at-sign-in.md`](decisions/68-ideas-at-sign-in.md).
+All of this runs in the app's process, on the one `AuthService`, except the bytes of pictures and videos, which iOS sends: [`161-background-uploads.md`](decisions/161-background-uploads.md). Signed out, the queue waits quietly without calling Buffer. Before any sign-in, pending captures are held, so they can't reach the next account by themselves, and it asks once what to do with them: [`68-ideas-at-sign-in.md`](decisions/68-ideas-at-sign-in.md).
 
 ### Pictures and videos
 
@@ -296,12 +296,12 @@ sequenceDiagram
     participant Transport as UploadTransport
     participant Buffer as uploads.buffer.com
     Queue->>Uploader: upload(batches, organizationID)
-    loop Each file without an asset ID, three at a time
+    loop Each file without an asset ID, ten at a time
         Uploader->>Preparer: prepare(): no location, within the limits
         Uploader->>Store: record(.sending): the upload's ID
         Uploader->>Transport: start(request, file)
-        Transport->>Buffer: POST /uploads
-        Buffer->>Transport: 201 with the asset ID
+        Transport->>Buffer: POST /uploads, done by iOS, with or without the app
+        Buffer->>Transport: 201 with the asset ID, saved at once
         Transport->>Uploader: response(to:)
         Uploader->>Store: record(.finished), if it still waits for that ID
         Uploader->>Transport: discard()
@@ -322,8 +322,30 @@ sequenceDiagram
 - **For the list,** `uploadProgress` has the files done and in total of each batch that's uploading right now. The events
   `uploadsChanged` and `signInForMediaChanged` say when to ask again. `CaptureListModel` reads the progress with each
   load, and the batch's header says "Sending 2 of 5".
-- **With the app off the screen,** uploads get the time iOS gives a background refresh or an app that just left. What
-  isn't done by then starts over later: the transport's uploads end with the app, until #170 has an answer.
+- **With the app off the screen,** iOS goes on with the uploads it has, and wakes the app once they've ended:
+  [`161-background-uploads.md`](decisions/161-background-uploads.md). The app itself stays awake for up to 18 seconds
+  after leaving, so that a picture gets in and its idea goes. A video that's still being compressed waits for the app to
+  run again.
+
+```mermaid
+sequenceDiagram
+    participant iOS as iOS (background URLSession)
+    participant App as BufferSnapApp
+    participant Transport as BackgroundUploadTransport
+    participant Queue as SubmissionQueue
+    participant Uploader as BufferMediaUploader
+    Note over iOS: An upload ends with the app suspended or gone
+    iOS->>App: Start or resume in the background
+    App->>Transport: init: connect to the session, and read the records in Uploads/
+    iOS->>Transport: Each answer, saved to its record
+    iOS->>Transport: Everything was told
+    App->>Transport: collectAnswers() returns
+    App->>Queue: run()
+    Queue->>Uploader: upload(batches)
+    Uploader->>Transport: knownUploads(), response(to:)
+    Uploader-->>Queue: batchReady, so createIdea
+    App->>iOS: Done, after 18 seconds of waiting at most
+```
 
 To try it on a simulator, a Debug build adds a made-up picture with the launch argument `-samplePicture YES`. With
 `-mockAuth signedIn` its upload goes nowhere and takes 3 seconds, and `-mockUpload missingScope` or
