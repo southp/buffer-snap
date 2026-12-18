@@ -56,12 +56,31 @@ struct WidgetViewTests {
         assertScreenSnapshot(of: framed(vibrant, background: Color(white: 0.9)), named: "snap-vibrant")
     }
 
+    /// The Lock Screen's round face, vibrant over a wallpaper. The Lock Screen draws its widgets light on dark,
+    /// whatever the iPhone's appearance, and blends them with the wallpaper itself, which only a screenshot shows.
+    @Test func snapLockScreen() {
+        assertScreenSnapshot(
+            of: lockScreen(SnapLockScreenView(), wallpaper: Color(white: 0.15)), named: "snapLockScreen",
+            appearance: .dark)
+    }
     private var dictateWidget: some View {
         framed(DictateWidgetView(), background: CaptureWidgetBackground())
     }
 
     private var snapWidget: some View {
         framed(SnapWidgetView(), background: CaptureWidgetBackground())
+    }
+
+    /// A Lock Screen's round widget, 72 points on iPhone 16, on a patch of wallpaper. `AccessoryWidgetBackground` draws
+    /// nothing outside the Lock Screen, so a translucent circle stands in for it.
+    private func lockScreen(_ face: some View, wallpaper: Color) -> some View {
+        face
+            .environment(\.widgetRenderingMode, .vibrant)
+            .frame(width: 72, height: 72)
+            .background(.white.opacity(0.25), in: .circle)
+            .clipShape(.circle)
+            .padding(43)
+            .background(wallpaper, in: .rect(cornerRadius: 22, style: .continuous))
     }
 
     private func framed(_ face: some View, background: some View) -> some View {

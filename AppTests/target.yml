@@ -24,6 +24,7 @@ targets:
       - path: Widget/CaptureWidgetFace.swift
       - path: Widget/DictateWidgetView.swift
       - path: Widget/SnapWidgetView.swift
+      - path: Widget/SnapLockScreenView.swift
       - path: Widget/DictationActivityView.swift
       - path: Share/ShareView.swift
       - path: Shared
