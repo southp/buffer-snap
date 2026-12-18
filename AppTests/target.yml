@@ -21,6 +21,7 @@ targets:
           - "__Snapshots__/**"
       # A test can't import an extension, so the widget's and the share extension's stateless views are compiled in here,
       # with the intents that the widget's run.
+      - path: Widget/CaptureWidgetFace.swift
       - path: Widget/DictateWidgetView.swift
       - path: Widget/DictationActivityView.swift
       - path: Share/ShareView.swift
