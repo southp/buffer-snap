@@ -75,7 +75,7 @@ public enum ControlPlacement: CaseIterable, Hashable, Identifiable, Sendable {
                     "Touch and hold an empty spot on the Home Screen.", sketch: .touchAndHoldHomeScreen),
                 GuideStep("Tap Edit, then Add Widget.", sketch: .tapEditThenAddWidget),
                 GuideStep("Search for BufSnap and tap it.", sketch: .chooseBufSnap),
-                GuideStep("Tap Add Widget under \(control.name).", sketch: .addTheWidget),
+                GuideStep("Tap Add Widget under \(control.name).", sketch: .addTheWidget, control: control),
             ]
         }
     }

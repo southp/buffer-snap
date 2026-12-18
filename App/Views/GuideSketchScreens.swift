@@ -238,10 +238,12 @@ struct SketchCarousel: View {
     }
 }
 
-/// The Dictate an Idea widget, as `DictateWidgetView` draws it: the bulb in a Tomato circle on Sun.
+/// A control's Home Screen widget, as `CaptureWidgetFace` draws it: its symbol in a Tomato circle on Sun.
 struct SketchWidget: View {
+    let control: CaptureControl
+
     var body: some View {
-        SketchControl(control: .dictateAnIdea, diameter: 18)
+        SketchControl(control: control, diameter: 18)
             .frame(width: 32, height: 32)
             .background {
                 OutlinedShape(

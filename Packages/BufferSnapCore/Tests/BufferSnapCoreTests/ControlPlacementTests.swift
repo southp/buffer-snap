@@ -77,14 +77,19 @@ struct ControlPlacementTests {
             ])
     }
 
-    /// Dictate an Idea goes everywhere. Snap an Idea has no widget, so not on the Home Screen.
-    @Test func onlyDictateAnIdeaGoesOnTheHomeScreen() {
-        #expect(CaptureControl.dictateAnIdea.placements == [.controlCenter, .lockScreen, .actionButton, .homeScreen])
-        #expect(CaptureControl.snapAnIdea.placements == [.controlCenter, .lockScreen, .actionButton])
+    /// Both go everywhere, the Home Screen included: each has a widget there.
+    @Test(arguments: CaptureControl.allCases)
+    func bothControlsGoEverywhere(control: CaptureControl) {
+        #expect(control.placements == [.controlCenter, .lockScreen, .actionButton, .homeScreen])
+    }
+
+    /// Snap an Idea's Home Screen steps name its own widget.
+    @Test func snapAnIdeasHomeScreenSteps() {
+        #expect(texts(of: .homeScreen, for: .snapAnIdea).last == "Tap Add Widget under Snap an Idea.")
     }
 
     /// Both controls have the same steps and sketches, and each step names its own control and no other.
-    @Test(arguments: CaptureControl.snapAnIdea.placements)
+    @Test(arguments: ControlPlacement.allCases)
     func bothControlsShareTheSteps(placement: ControlPlacement) {
         let dictate = texts(of: placement, for: .dictateAnIdea)
         let snap = texts(of: placement, for: .snapAnIdea)
@@ -99,7 +104,7 @@ struct ControlPlacementTests {
     func theSketchesShowTheirOwnControl(control: CaptureControl) {
         let steps = control.placements.flatMap { $0.steps(for: control) }
 
-        for step in steps where [.searchForTheControl, .addABottomButton].contains(step.sketch) {
+        for step in steps where [.searchForTheControl, .addABottomButton, .addTheWidget].contains(step.sketch) {
             #expect(step.control == control)
         }
     }

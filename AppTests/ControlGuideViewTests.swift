@@ -30,12 +30,17 @@ struct ControlGuideViewTests {
         assertGuide(showing: .homeScreen, named: "homeScreen")
     }
 
-    /// Snap an Idea has the same steps with its own name and symbol, and no Home Screen to pick.
+    /// Snap an Idea has the same steps with its own name and symbol.
     @Test func snapAnIdea() {
         let page = guide(.lockScreen, for: .snapAnIdea)
         assertScreenSnapshot(of: page, named: "snapAnIdea")
         assertScreenSnapshot(of: page, named: "snapAnIdea-dark", appearance: .dark)
         assertScreenSnapshot(of: guide(.controlCenter, for: .snapAnIdea), named: "snapAnIdea-controlCenter")
+    }
+
+    /// Snap an Idea's Home Screen page: the same four places to pick, and its own widget in the last step's sketch.
+    @Test func snapAnIdeaHomeScreen() {
+        assertScreenSnapshot(of: guide(.homeScreen, for: .snapAnIdea), named: "snapAnIdea-homeScreen")
     }
 
     /// At the largest text size, a step's number stays small enough to see its sketch.

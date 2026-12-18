@@ -26,13 +26,9 @@ public enum CaptureControl: CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// Where it can go, in the guide's order. Only Dictate an Idea has a Home Screen widget.
+    /// Where it can go, in the guide's order: everywhere, as each one has a Home Screen widget too
+    /// (`docs/decisions/187-snap-home-screen-widget.md`).
     public var placements: [ControlPlacement] {
-        switch self {
-        case .dictateAnIdea:
-            ControlPlacement.allCases
-        case .snapAnIdea:
-            ControlPlacement.allCases.filter { $0 != .homeScreen }
-        }
+        ControlPlacement.allCases
     }
 }
