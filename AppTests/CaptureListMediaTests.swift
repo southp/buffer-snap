@@ -83,6 +83,26 @@ struct CaptureListMediaTests {
         assertScreenSnapshot(of: header, named: "largestFailure")
     }
 
+    /// At the largest size, the idea's one status goes below what the header says, and Send now below that.
+    @Test func largestBatchOfSeveral() throws {
+        let captures = [
+            capture([.picture, .picture], minutesAgo: 2),
+            words("What the sign says", minutesAgo: 1),
+        ]
+        let batch = try #require(CaptureBatch.batches(of: captures, window: 300).first)
+        let header = CaptureBatchHeader(
+            batch: batch,
+            now: Capture.samplesReferenceDate,
+            onSendNow: {},
+            onResend: {}
+        )
+        .padding(.horizontal, Theme.cardMargin + 6)
+        .frame(maxHeight: .infinity)
+        .background(Theme.paper)
+        .dynamicTypeSize(.accessibility5)
+        assertScreenSnapshot(of: header, named: "largestBatchOfSeveral")
+    }
+
     /// Being uploaded: the header counts the files, and there's nothing left to tap. A note beside it reads as ever.
     @Test func uploading() {
         let uploading = UUID()

@@ -1,8 +1,8 @@
 import BufferSnapCore
 import SwiftUI
 
-/// One capture in the list: its kind's symbol, its text (or what it holds), how long ago it was made, its status, and
-/// its pictures and videos.
+/// One capture in the list: its kind's symbol, its text (or what it holds), how long ago it was made, its status unless
+/// its batch's header shows it, and its pictures and videos.
 struct CaptureRow: View {
     let capture: Capture
     /// The moment "5 minutes ago" counts from. Passed in rather than read from the clock, so snapshots are stable.
@@ -11,6 +11,9 @@ struct CaptureRow: View {
     let thumbnail: (CaptureMedia) -> ThumbnailLoader.Thumbnail
     /// Called with the capture's media when the row comes on screen.
     let onShowMedia: ([CaptureMedia]) async -> Void
+    /// Whether it shows its own status. Not in a batch of several, whose header shows the idea's:
+    /// `docs/decisions/189-one-status-per-idea.md`.
+    var showsStatus = true
 
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
@@ -26,7 +29,7 @@ struct CaptureRow: View {
                         description
                     }
                     strip
-                    CaptureStatusBadge(status: capture.status)
+                    statusBadge
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -36,7 +39,7 @@ struct CaptureRow: View {
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             description
                             Spacer(minLength: 8)
-                            CaptureStatusBadge(status: capture.status)
+                            statusBadge
                         }
                         strip
                     }
@@ -64,6 +67,13 @@ struct CaptureRow: View {
             Text(relativeTimestamp)
                 .font(.inter(.footnote))
                 .foregroundStyle(Theme.muted)
+        }
+    }
+
+    @ViewBuilder
+    private var statusBadge: some View {
+        if showsStatus {
+            CaptureStatusBadge(status: capture.status)
         }
     }
 

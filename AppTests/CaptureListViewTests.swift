@@ -38,30 +38,18 @@ struct CaptureListViewTests {
         assertScreenSnapshot(of: listScreen([], hasLoaded: false), named: "loading")
     }
 
-    /// An open batch showing when it goes, with "Send now", above one that failed and one that was sent.
+    /// An open batch showing when it goes, with "Send now", above one that failed and one that was sent. Each shows one
+    /// status, in its header, and none on its rows.
     @Test func batches() {
-        let now = Capture.samplesReferenceDate
-        func capture(_ text: String, minutesAgo: TimeInterval, status: Capture.Status, batch: UUID?) -> Capture {
-            Capture(
-                kind: .text,
-                createdAt: now.addingTimeInterval(-minutesAgo * 60),
-                status: status,
-                text: text,
-                batchID: batch
-            )
-        }
-        let failed = UUID()
-        let sent = UUID()
-        let captures = [
-            capture("Friday's post", minutesAgo: 3, status: .pending, batch: nil),
-            capture("Add a photo of the team", minutesAgo: 1, status: .pending, batch: nil),
-            capture("Newsletter intro", minutesAgo: 90, status: .failed, batch: failed),
-            capture("Link to the launch", minutesAgo: 88, status: .failed, batch: failed),
-            capture("Thread hook idea", minutesAgo: 600, status: .submitted, batch: sent),
-            capture("A second angle on it", minutesAgo: 598, status: .submitted, batch: sent),
-        ]
-        assertScreenSnapshot(of: listScreen(captures), named: "openFailedAndSent")
-        assertScreenSnapshot(of: listScreen(captures), named: "openFailedAndSent-dark", appearance: .dark)
+        assertScreenSnapshot(of: listScreen(batchesOfSeveral), named: "openFailedAndSent")
+        assertScreenSnapshot(of: listScreen(batchesOfSeveral), named: "openFailedAndSent-dark", appearance: .dark)
+    }
+
+    /// The largest size without the accessibility ones: the header's text wraps beside Send now or Resend, and the
+    /// status.
+    @Test func batchesLargeText() {
+        let screen = listScreen(batchesOfSeveral).dynamicTypeSize(.xxxLarge)
+        assertScreenSnapshot(of: screen, named: "openFailedAndSent-xxxLarge")
     }
 
     /// Its window has ended, or it's closed: it goes when it can, with nothing left to tap. Several captures say that
@@ -327,6 +315,30 @@ struct CaptureListViewTests {
 
 /// Shared fixtures, out of the struct's body so the tests themselves stay within its length limit.
 extension CaptureListViewTests {
+    /// An open batch of two notes, a failed one and a sent one.
+    private var batchesOfSeveral: [Capture] {
+        let now = Capture.samplesReferenceDate
+        func capture(_ text: String, minutesAgo: TimeInterval, status: Capture.Status, batch: UUID?) -> Capture {
+            Capture(
+                kind: .text,
+                createdAt: now.addingTimeInterval(-minutesAgo * 60),
+                status: status,
+                text: text,
+                batchID: batch
+            )
+        }
+        let failed = UUID()
+        let sent = UUID()
+        return [
+            capture("Friday's post", minutesAgo: 3, status: .pending, batch: nil),
+            capture("Add a photo of the team", minutesAgo: 1, status: .pending, batch: nil),
+            capture("Newsletter intro", minutesAgo: 90, status: .failed, batch: failed),
+            capture("Link to the launch", minutesAgo: 88, status: .failed, batch: failed),
+            capture("Thread hook idea", minutesAgo: 600, status: .submitted, batch: sent),
+            capture("A second angle on it", minutesAgo: 598, status: .submitted, batch: sent),
+        ]
+    }
+
     private var signedOut: AppModel.SignInPrompt {
         AppModel.SignInPrompt(notice: nil, isSigningIn: false)
     }
