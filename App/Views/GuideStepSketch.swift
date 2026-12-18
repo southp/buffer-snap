@@ -123,7 +123,9 @@ struct GuideStepSketch: View {
             }
         case .addTheWidget:
             SketchPhone {
-                SketchWidget().position(x: 25, y: 34)
+                if let control = step.control {
+                    SketchWidget(control: control).position(x: 25, y: 34)
+                }
                 SketchPill(width: 36, fill: Theme.tomato).position(x: 25, y: 66)
                 touch(x: 37, y: 70)
             }
