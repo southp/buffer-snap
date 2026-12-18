@@ -43,8 +43,14 @@ Views live in `App/Views/`. `BufferSnapApp` is the composition root: it builds `
 Snap an Idea's control and its Home Screen widget are the only ways to the camera: never add a button for it in the
 app (`docs/decisions/165-camera-from-the-control.md`, `docs/decisions/187-snap-home-screen-widget.md`). `SnapIdeaModel.session` says whether it's open.
 
-- **Every picture goes through `environment.mediaInbox`**, in `SnapIdeaSession`. Never keep one in memory as if it were
-  saved (`docs/decisions/165-camera-session.md`).
+- **Every picture and clip goes through `environment.mediaInbox`**, in `SnapIdeaSession`. Never keep one in memory as if
+  it were saved (`docs/decisions/165-camera-session.md`).
+- **A tap takes a picture, a hold records a clip** (`docs/decisions/190-record-clips-in-snap.md`). The shutter only
+  forwards its touch, down, up or taken away, through `SnapShutterActions`; `SnapIdeaSession` decides what it was. Keep
+  a picture on the finger coming up, with no wait, and the shutter red only while it records.
+- **The microphone is the session's only while a clip records.** `ClipRecorder` adds it for a clip with sound and
+  removes it after. Set up or turn off the audio session only through `AppAudioSession`, which dictation shares: never
+  let the capture session configure it, or a clip would end a dictation that's running.
 - **Keep `coveredOffScreen()`**, or iOS starts the camera with a picture of the list. It shows the same as the launch
   screen in `App/Info.plist`, so change both (`docs/decisions/165-doodle-bulb-off-screen.md`).
 - **Nothing may come up over it,** such as an alert or a permission prompt. Make it wait until `snapIdea.session` is
@@ -53,7 +59,11 @@ app (`docs/decisions/165-camera-from-the-control.md`, `docs/decisions/187-snap-h
   control, and `-snapIdea YES` opens it at launch. Add `-mockCamera refused` to see it refused:
   `xcrun simctl launch "$(just _sim-udid)" me.southp.buffersnap -mockAuth signedIn -snapIdea YES`
 - **`AppleCamera` only runs on an iPhone** (`just device`). Check a change to it there: the first frame, a close-up,
-  the flash, both sides, a picture held sideways, and a video call that takes the camera.
+  the flash, both sides, a picture held sideways, and a video call that takes the camera. For clips: a tap still takes a
+  picture at once, a clip has sound and plays the right way up, it stops at a minute, and locking the iPhone or a call
+  mid-clip keeps what was recorded.
+- **On the simulator, a hold needs a touch that stays down:** `axe touch -x <x> -y <y> --down`, then `--up` later. The
+  drawn camera records a real movie of its scene, so the strip and the list show a clip with its length.
 
 ## UI loop
 

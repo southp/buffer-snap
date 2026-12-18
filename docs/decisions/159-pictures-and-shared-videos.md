@@ -1,7 +1,8 @@
 ---
 date: 2026-12-16
 issue: 159
-status: accepted
+status: superseded
+superseded_by: 190-record-clips-in-snap.md
 ---
 
 # Capture pictures, and take finished videos from the share sheet
