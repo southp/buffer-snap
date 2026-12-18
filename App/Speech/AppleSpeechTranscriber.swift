@@ -61,10 +61,17 @@ actor AppleSpeechTranscriber: BufferSnapCore.SpeechTranscriber {
             throw SpeechTranscriberError.unavailable
         }
         do {
+            // Shared with a clip that Snap an Idea may be recording.
+            try AppAudioSession.begin()
+        } catch {
+            logger.error("Can't start listening: \(error)")
+            throw SpeechTranscriberError.unavailable
+        }
+        do {
             return try listen(with: recognizer)
         } catch {
             logger.error("Can't start listening: \(error)")
-            Self.deactivateAudioSession(logger: logger)
+            AppAudioSession.end(logger: logger)
             throw SpeechTranscriberError.unavailable
         }
     }
@@ -85,7 +92,7 @@ actor AppleSpeechTranscriber: BufferSnapCore.SpeechTranscriber {
     }
 
     private func listen(with recognizer: SFSpeechRecognizer) throws -> AsyncThrowingStream<String, any Error> {
-        let session = try Self.activateAudioSession()
+        let session = AVAudioSession.sharedInstance()
 
         let engine = AVAudioEngine()
         let request = SFSpeechAudioBufferRecognitionRequest()
@@ -164,7 +171,7 @@ actor AppleSpeechTranscriber: BufferSnapCore.SpeechTranscriber {
         current.engine.stop()
         current.engine.inputNode.removeTap(onBus: 0)
         run?.isAudioRunning = false
-        Self.deactivateAudioSession(logger: logger)
+        AppAudioSession.end(logger: logger)
     }
 
     private func end(_ run: Run) {
@@ -243,25 +250,6 @@ actor AppleSpeechTranscriber: BufferSnapCore.SpeechTranscriber {
             return .noSpeech
         }
         return recognizer.isAvailable ? .failed : .unavailable
-    }
-
-    private nonisolated static func activateAudioSession() throws -> AVAudioSession {
-        let session = AVAudioSession.sharedInstance()
-        // What recorded from a control with the app closed, on an iPhone (#57). An app in the background can't take the
-        // audio from others: `.record` fails there with `!int`.
-        try session.setCategory(.playAndRecord, mode: .default, options: .mixWithOthers)
-        // Recording silences haptics and system sounds by default, and a dictation shouldn't take those from the phone.
-        try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
-        try session.setActive(true, options: .notifyOthersOnDeactivation)
-        return session
-    }
-
-    private nonisolated static func deactivateAudioSession(logger: Logger) {
-        do {
-            try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        } catch {
-            logger.error("Can't deactivate the audio session: \(error)")
-        }
     }
 
 }
