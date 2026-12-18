@@ -31,9 +31,11 @@ alone: [`164-the-extension-links-only-the-inbox.md`](decisions/164-the-extension
   Signing in is a row on the list. A screen feeds a stateless view (`CaptureListView`) plain values and closures, and
   `CaptureListScreen` owns its feature model. Conventions: [`App/CLAUDE.md`](../App/CLAUDE.md).
 - **The widget** (`Widget/`) is a WidgetKit extension: the "Dictate an Idea" control and widget, and the "Snap an
-  Idea" control and widget. The Dictate pair run `DictateIdeaIntent` (`Shared/`, compiled into both the app and the
-  widget), which dictates without opening the app, and the extension draws its Live Activity. The Snap pair run
-  `SnapIdeaIntent`, which opens the app on its camera. Conventions: [`Widget/CLAUDE.md`](../Widget/CLAUDE.md).
+  Idea" control and widget, which is on the Home Screen and the Lock Screen. The Dictate pair run `DictateIdeaIntent`
+  (`Shared/`, compiled into both the app and the widget), which dictates without opening the app, and the extension
+  draws its Live Activity. The Snap pair run `SnapIdeaIntent`, which opens the app on its camera. A tap on the Snap
+  widget that only opens the app comes with an `NSUserActivity` naming the widget's kind, from which
+  `SnapWidgetActivity` opens the camera too. Conventions: [`Widget/CLAUDE.md`](../Widget/CLAUDE.md).
 - **The share extension** (`Share/`) saves pictures and videos from other apps' share sheets to the inbox, says so, and
   closes. Conventions: [`Share/CLAUDE.md`](../Share/CLAUDE.md).
 
@@ -571,6 +573,7 @@ sequenceDiagram
     participant Inbox as MediaInboxWriter
     Control->>Intent: Press
     Intent->>Model: open(), before the app is on screen
+    Note over Control,Model: A Lock Screen widget tap may only open the app: SnapWidgetActivity calls open() instead
     Model->>Session: A new one, so RootView shows the camera
     Session->>Camera: permission, start()
     loop Each tap: a picture
@@ -596,7 +599,8 @@ sequenceDiagram
 
 `SnapIdeaModel` keeps the process awake from the end of a session until what it saved is on its way. Every way a session
 can end, and what becomes of its pictures: [`165-camera-session.md`](decisions/165-camera-session.md). Why the app opens
-for this: [`165-camera-from-the-control.md`](decisions/165-camera-from-the-control.md).
+for this: [`165-camera-from-the-control.md`](decisions/165-camera-from-the-control.md). How the Lock Screen widget
+gets there: [`191-snap-lock-screen-widget.md`](decisions/191-snap-lock-screen-widget.md).
 
 A clip is a movie from the same capture session as the pictures: `AppleCamera`'s `ClipRecorder` keeps a movie output
 there, and adds the microphone only while a clip with sound records. A dictation can run at the same time, so both use
