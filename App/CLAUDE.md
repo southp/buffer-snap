@@ -40,8 +40,8 @@ Views live in `App/Views/`. `BufferSnapApp` is the composition root: it builds `
 
 ## The camera
 
-Snap an Idea's control is the only way to the camera: never add a button for it
-(`docs/decisions/165-camera-from-the-control.md`). `SnapIdeaModel.session` says whether it's open.
+Snap an Idea's control and its Home Screen widget are the only ways to the camera: never add a button for it in the
+app (`docs/decisions/165-camera-from-the-control.md`, `docs/decisions/187-snap-home-screen-widget.md`). `SnapIdeaModel.session` says whether it's open.
 
 - **Every picture goes through `environment.mediaInbox`**, in `SnapIdeaSession`. Never keep one in memory as if it were
   saved (`docs/decisions/165-camera-session.md`).

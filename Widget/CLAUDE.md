@@ -10,12 +10,18 @@ in [`docs/architecture.md`](../docs/architecture.md).
 | Action button, Control Center, the Lock Screen's bottom buttons | `DictateIdeaControl` | `DictateIdeaIntent` |
 | The same three places | `SnapIdeaControl` | `SnapIdeaIntent`, which opens the app on its camera |
 | Home Screen and Today View (`systemSmall`) | `DictateWidget`, drawn by `DictateWidgetView` | `DictateIdeaIntent` |
+| The same two places, beside it | `SnapWidget`, drawn by `SnapWidgetView` | `SnapIdeaIntent` |
 | Lock Screen and Dynamic Island, while dictating | `DictationLiveActivity`, drawn by `DictationActivityView` | Stop: `StopDictationIntent` |
 
 `SnapperWidgetBundle` is the extension's `@main` and lists them all. Nothing captures in this extension's process: every
 press runs in the app's process, for a dictation with the app closed. Nothing here reads or writes the captures either, so the
-extension isn't in the App Group (`docs/decisions/106-widget-without-app-group.md`), and `DictateWidget`'s face never
-changes, so nothing needs to reload its timeline.
+extension isn't in the App Group (`docs/decisions/106-widget-without-app-group.md`), and the widgets' faces never
+change (`UnchangingWidgetProvider`), so nothing needs to reload a timeline.
+
+Both widgets draw the same face, `CaptureWidgetFace`, with their own symbol and intent. Keep a widget's face
+(`…WidgetView`) apart from its configuration (`…Widget`), so another family, such as a Lock Screen one, gets a face of
+its own without touching the Home Screen's. The bundle lists `DictateWidget` and `SnapWidget` next to each other, which
+is what puts them side by side in the gallery.
 
 ## Dictating without opening the app
 
@@ -34,27 +40,29 @@ changes, so nothing needs to reload its timeline.
 
 ## Opening the camera
 
-`SnapIdeaIntent` is a plain `AppIntent` in `Shared/`, with an `onRun` hook like the dictation's.
+`SnapIdeaIntent` is a plain `AppIntent` in `Shared/`, with an `onRun` hook like the dictation's. The control and the
+Home Screen widget both run it, the widget with `Button(intent:)`: never give either a URL, which any other app could
+open too (`docs/decisions/187-snap-home-screen-widget.md`).
 
 - **Don't change its `supportedModes`.** `.foreground(.deferred)` is what makes iOS 26 run it before the app is on screen.
   With `openAppWhenRun` alone, which iOS 18 to 25 use, the app drew the list and asked for the microphone first
   (`docs/decisions/165-camera-from-the-control.md`).
-- Check a change to it from a cold start too (`xcrun simctl terminate`, then press the control), on an install that was
-  never asked for the microphone: `xcrun simctl privacy "$UDID" reset microphone me.southp.buffersnap`.
+- Check a change to it from a cold start too (`xcrun simctl terminate`, then press the control or the widget), on an
+  install that was never asked for the microphone: `xcrun simctl privacy "$UDID" reset microphone me.southp.buffersnap`.
 
 ## The controls' symbols
 
-`SnapIdeaControl` draws `bufsnap.snap`, a camera with the bulb for a lens
+`SnapIdeaControl` and `SnapWidget` draw `bufsnap.snap`, a camera with the bulb for a lens
 (`docs/decisions/165-snap-symbol.md`). Its source is `docs/design/snap-symbol.svg`, and what's below goes for both.
 
-The dictate control and the widget's face draw `bufsnap.dictate`, a custom SF Symbol: the Doodle Bulb filled, with its
+The dictate control and the Dictate widget's face draw `bufsnap.dictate`, a custom SF Symbol: the Doodle Bulb filled, with its
 sound-wave filament cut out, on two base bars. Controls only take one-color template symbols, which the system tints,
 so it's a symbol rather than the app icon. The Live Activity keeps its system symbols: they describe a state, not the
 brand (`docs/decisions/103-filled-bulb-dictate-symbol.md`).
 
 - **Source:** `docs/design/control-symbol.svg`, a 100×100 drawing whose comment says which SVG it accepts.
 - **Regenerate:** edit the SVG, run `just control-symbol`, and commit both the SVG and its
-  template, such as `Shared/Theme.xcassets/bufsnap.dictate.symbolset/bufsnap.dictate.svg`. Then re-record the widget's snapshots
+  template, such as `Shared/Theme.xcassets/bufsnap.dictate.symbolset/bufsnap.dictate.svg`. Then re-record the widgets' snapshots
   (`just snapshots-record`) and read them. Never edit the generated template by hand.
 - **How:** `docs/design/control-symbol.swift` outlines the strokes with CoreGraphics into all nine weights at all three
   scales of an SF Symbols template (`docs/decisions/103-generated-symbol-template.md`). Weights scale the stroke
@@ -84,8 +92,8 @@ brand (`docs/decisions/103-filled-bulb-dictate-symbol.md`).
 
 ## Seeing it run
 
-`AppTests/WidgetViewTests.swift` snapshots the widget's face, and `AppTests/DictationActivityViewTests.swift` each
-state of the Live Activity on the Lock Screen. To see it for real, run the app (`just run`) and add the widget
+`AppTests/WidgetViewTests.swift` snapshots both widgets' faces, and `AppTests/DictationActivityViewTests.swift` each
+state of the Live Activity on the Lock Screen. To see them for real, run the app (`just run`) and add the widgets
 from the gallery. The control also works on the simulator: open Control Center, tap the + at the top left, then
 "Add a Control".
 

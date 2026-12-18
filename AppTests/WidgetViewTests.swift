@@ -2,18 +2,18 @@ import SwiftUI
 import Testing
 import WidgetKit
 
-/// The widget's face, rendered to AppTests/__Snapshots__/WidgetViewTests/ at its size on the pinned iPhone 16, on its
-/// own background with the Home Screen's corners. This shows the widget, not a whole Home Screen.
+/// The widgets' faces, rendered to AppTests/__Snapshots__/WidgetViewTests/ at their size on the pinned iPhone 16, on
+/// their own background with the Home Screen's corners. This shows a widget, not a whole Home Screen.
 @MainActor
 struct WidgetViewTests {
     /// The dictation widget: one button, with BufSnap's dictate symbol, that starts listening without opening the app.
     @Test func dictate() {
-        assertScreenSnapshot(of: widget, named: "dictate")
+        assertScreenSnapshot(of: dictateWidget, named: "dictate")
     }
 
     /// Sun stays Sun in dark mode, and so does the ink on it.
     @Test func dictateDark() {
-        assertScreenSnapshot(of: widget, named: "dictate-dark", appearance: .dark)
+        assertScreenSnapshot(of: dictateWidget, named: "dictate-dark", appearance: .dark)
     }
 
     /// A tinted or clear Home Screen draws the face in one color, by its shapes' opacity, without its Sun background.
@@ -32,8 +32,36 @@ struct WidgetViewTests {
         assertScreenSnapshot(of: framed(vibrant, background: Color(white: 0.9)), named: "dictate-vibrant")
     }
 
-    private var widget: some View {
+    /// The Snap an Idea widget: the same face, with BufSnap's snap symbol, that opens the camera.
+    @Test func snap() {
+        assertScreenSnapshot(of: snapWidget, named: "snap")
+    }
+
+    /// Like the dictation widget, it stays Sun in dark mode.
+    @Test func snapDark() {
+        assertScreenSnapshot(of: snapWidget, named: "snap-dark", appearance: .dark)
+    }
+
+    /// On a tinted or clear Home Screen, the camera stays visible inside the circle's outline.
+    @Test func snapTinted() {
+        let tinted = SnapWidgetView()
+            .environment(\.widgetRenderingMode, .accented)
+        assertScreenSnapshot(of: framed(tinted, background: Color(white: 0.9)), named: "snap-tinted")
+    }
+
+    /// Vibrant, as in StandBy, it takes the same outline path.
+    @Test func snapVibrant() {
+        let vibrant = SnapWidgetView()
+            .environment(\.widgetRenderingMode, .vibrant)
+        assertScreenSnapshot(of: framed(vibrant, background: Color(white: 0.9)), named: "snap-vibrant")
+    }
+
+    private var dictateWidget: some View {
         framed(DictateWidgetView(), background: CaptureWidgetBackground())
+    }
+
+    private var snapWidget: some View {
+        framed(SnapWidgetView(), background: CaptureWidgetBackground())
     }
 
     private func framed(_ face: some View, background: some View) -> some View {

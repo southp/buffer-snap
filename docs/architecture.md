@@ -31,9 +31,9 @@ alone: [`164-the-extension-links-only-the-inbox.md`](decisions/164-the-extension
   Signing in is a row on the list. A screen feeds a stateless view (`CaptureListView`) plain values and closures, and
   `CaptureListScreen` owns its feature model. Conventions: [`App/CLAUDE.md`](../App/CLAUDE.md).
 - **The widget** (`Widget/`) is a WidgetKit extension: the "Dictate an Idea" control and widget, and the "Snap an
-  Idea" control. The first two run `DictateIdeaIntent` (`Shared/`, compiled into both the app and the widget), which
-  dictates without opening the app, and the extension draws its Live Activity. The last runs `SnapIdeaIntent`, which
-  opens the app on its camera. Conventions: [`Widget/CLAUDE.md`](../Widget/CLAUDE.md).
+  Idea" control and widget. The Dictate pair run `DictateIdeaIntent` (`Shared/`, compiled into both the app and the
+  widget), which dictates without opening the app, and the extension draws its Live Activity. The Snap pair run
+  `SnapIdeaIntent`, which opens the app on its camera. Conventions: [`Widget/CLAUDE.md`](../Widget/CLAUDE.md).
 - **The share extension** (`Share/`) saves pictures and videos from other apps' share sheets to the inbox, says so, and
   closes. Conventions: [`Share/CLAUDE.md`](../Share/CLAUDE.md).
 
@@ -47,7 +47,7 @@ Arrows point from a layer to what it uses.
 flowchart TD
     subgraph shells["UI shells (SwiftUI)"]
         App["App: BufferSnapApp → RootView<br/>(CaptureListScreen, BatchingSettingsScreen, SnapIdeaScreen)"]
-        Widget["Widget: DictateWidget, DictateIdeaControl, SnapIdeaControl"]
+        Widget["Widget: DictateWidget, DictateIdeaControl, SnapWidget, SnapIdeaControl"]
         Intent["Shared: DictateIdeaIntent, SnapIdeaIntent"]
         Share["Share: ShareViewController → ShareView"]
         AppleSpeech["App: AppleSpeechTranscriber"]
