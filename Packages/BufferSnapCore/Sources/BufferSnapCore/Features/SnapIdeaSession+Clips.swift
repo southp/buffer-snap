@@ -112,10 +112,12 @@ extension SnapIdeaSession {
             await camera.stopRecording()
         }
         var clip: CameraClip?
+        var hasStarted = false
         do {
             for try await event in events {
                 switch event {
                 case .started:
+                    hasStarted = true
                     if recording == .starting {
                         recording = .recording(since: now())
                     }
@@ -127,20 +129,24 @@ extension SnapIdeaSession {
             log(error, "The camera gave no clip")
         }
         isCameraRecording = false
+        // Let go before the camera recorded anything: that was a tap, also if no file came of it.
+        let wasTap = !hasStarted && recording == .stopping
         recording = nil
-        keep(clip)
+        keep(clip, wasTap: wasTap)
     }
 
-    private func keep(_ clip: CameraClip?) {
+    private func keep(_ clip: CameraClip?, wasTap: Bool) {
         guard let clip else {
-            notice = .clipNotRecorded
+            if wasTap {
+                takePictureIfShort()
+            } else {
+                notice = .clipNotRecorded
+            }
             return
         }
         guard clip.duration >= CameraClip.shortest else {
             Self.delete(clip.url)
-            if takesPictureIfShort {
-                takePicture()
-            }
+            takePictureIfShort()
             return
         }
         lastID += 1
@@ -148,6 +154,12 @@ extension SnapIdeaSession {
         shots.append(Shot(id: id, kind: .clip(duration: clip.duration), state: .saving))
         enqueue {
             await self.save(clip, as: id)
+        }
+    }
+
+    private func takePictureIfShort() {
+        if takesPictureIfShort {
+            takePicture()
         }
     }
 
