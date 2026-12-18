@@ -11,6 +11,7 @@ in [`docs/architecture.md`](../docs/architecture.md).
 | The same three places | `SnapIdeaControl` | `SnapIdeaIntent`, which opens the app on its camera |
 | Home Screen and Today View (`systemSmall`) | `DictateWidget`, drawn by `DictateWidgetView` | `DictateIdeaIntent` |
 | The same two places, beside it | `SnapWidget`, drawn by `SnapWidgetView` | `SnapIdeaIntent` |
+| The Lock Screen, in the row under the clock (`accessoryCircular`) | `SnapWidget`, drawn by `SnapLockScreenView` | `SnapIdeaIntent`, or the app opens the camera from the tap's activity |
 | Lock Screen and Dynamic Island, while dictating | `DictationLiveActivity`, drawn by `DictationActivityView` | Stop: `StopDictationIntent` |
 
 `SnapperWidgetBundle` is the extension's `@main` and lists them all. Nothing captures in this extension's process: every
@@ -32,9 +33,10 @@ is what puts them side by side in the gallery.
   draws `DictationActivityAttributes`, whose content state is Core's `DictationStatus`.
 - **Only a listening status shows the timer and Stop.** A timer left in any other state kept running after "Saved" on
   the #57 spike. `DictationActivityView` takes `timerPausedAt` so a snapshot can freeze the timer.
-- **There's no Lock Screen widget, on purpose.** On an iPhone, an `accessoryCircular` `Button(intent:)` only opened the
-  app, even with `DictateIdeaIntent`. The way to dictate from the Lock Screen is the control, in its bottom buttons
-  (`docs/decisions/81-only-the-dictate-widget.md`).
+- **Dictate an Idea has no Lock Screen widget, on purpose.** On an iPhone, an `accessoryCircular` `Button(intent:)`
+  only opened the app, even with `DictateIdeaIntent`. The way to dictate from the Lock Screen is the control, in its
+  bottom buttons (`docs/decisions/81-only-the-dictate-widget.md`). Snap an Idea has one, as it opens the app anyway
+  (see below).
 - **Check it on an iPhone** (`just device`): listening with the app closed, the background audio and the Lock Screen
   are what the #57 spike proved there, and none of it is something the simulator can show.
 
@@ -44,6 +46,11 @@ is what puts them side by side in the gallery.
 Home Screen widget both run it, the widget with `Button(intent:)`: never give either a URL, which any other app could
 open too (`docs/decisions/187-snap-home-screen-widget.md`).
 
+- **The Lock Screen face may not run the intent.** On the simulator, a tap on it only opened the app, as decision 81
+  found on an iPhone, with an `NSUserActivity` whose type and `WidgetCenter.UserInfoKey.kind` are the widget's kind,
+  `SnapIdeaIntent.widgetKind`. `SnapWidgetActivity` opens the camera from that, through the same `onRun`. Keep the
+  kind, or placed widgets and that path both break (`docs/decisions/191-snap-lock-screen-widget.md`). Both paths log
+  which one fired: in Console, `subsystem:me.southp.buffersnap category:snapIdea`.
 - **Don't change its `supportedModes`.** `.foreground(.deferred)` is what makes iOS 26 run it before the app is on screen.
   With `openAppWhenRun` alone, which iOS 18 to 25 use, the app drew the list and asked for the microphone first
   (`docs/decisions/165-camera-from-the-control.md`).
@@ -107,4 +114,5 @@ what worked on the iOS 27.2 simulator:
 | Change Home Screen page | `axe drag --start-x 360 --start-y 600 --end-x 40 --end-y 600 --udid "$UDID"` (`axe swipe` didn't page) |
 | Open the Edit menu, then the gallery | Enter edit mode, `axe touch` Edit, wait until `axe describe-ui` lists Add Widget, then `axe touch` it. A touch sent before the menu is ready closes edit mode and lands on whatever is underneath |
 | Open Control Center | `axe drag --start-x 340 --start-y 5 --end-x 340 --end-y 500 --udid "$UDID"` |
+| Reach the Lock Screen | The simulator can't lock (`axe button lock` does nothing), but its Notification Center is the Lock Screen: `axe drag --start-x 120 --start-y 5 --end-x 120 --end-y 600 --udid "$UDID"`. Touch and hold it (`--delay 2.0`) to customize, and a tap on a widget there acts as on an unlocked iPhone |
 | Leave the app without killing it | `xcrun simctl launch "$UDID" com.apple.Preferences`, then `xcrun simctl terminate "$UDID" com.apple.Preferences` (`axe button home` and a bottom-edge swipe didn't leave it). This lands on the first page |
