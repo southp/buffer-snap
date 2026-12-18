@@ -62,6 +62,21 @@ public struct CaptureBatch: Identifiable, Sendable, Equatable {
         return texts.isEmpty ? nil : texts.joined(separator: "\n\n")
     }
 
+    /// The one status the idea shows, as it reaches Buffer or fails as a whole: pending until it's sent, then submitted
+    /// or failed. `nil` if there's nothing in it to send, which shows no status.
+    public var status: Capture.Status? {
+        switch state {
+        case .open, .closed:
+            .pending
+        case .submitted:
+            .submitted
+        case .failed:
+            .failed
+        case .unsendable:
+            nil
+        }
+    }
+
     /// Why it failed, if it did and that was kept. A batch fails as a whole, so its captures share the reason.
     public var failure: Capture.Failure? {
         guard state == .failed else {
