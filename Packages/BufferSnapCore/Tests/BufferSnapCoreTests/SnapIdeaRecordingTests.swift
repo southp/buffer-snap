@@ -116,6 +116,18 @@ struct SnapIdeaRecordingTests {
         #expect(session.shots.count == 2)
     }
 
+    /// The time and the ring around the shutter, which stop at the limit.
+    @Test func aClipSaysHowLongItsRecorded() {
+        let since = Date(timeIntervalSinceReferenceDate: 100)
+        let recording = SnapIdeaSession.Recording.recording(since: since)
+
+        #expect(recording.seconds(at: since.addingTimeInterval(12.5)) == 12.5)
+        #expect(recording.seconds(at: since.addingTimeInterval(-1)) == 0)
+        #expect(recording.seconds(at: since.addingTimeInterval(75)) == CameraClip.maxDuration)
+        #expect(SnapIdeaSession.Recording.starting.seconds(at: since) == nil)
+        #expect(SnapIdeaSession.Recording.stopping.seconds(at: since) == nil)
+    }
+
     /// VoiceOver can't hold, so it has an action of its own.
     @Test func aClipCanStartAndStopWithoutAHold() async throws {
         try await SnapIdeaFixture.run { fixture in

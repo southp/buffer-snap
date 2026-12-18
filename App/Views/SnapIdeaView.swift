@@ -12,9 +12,13 @@ struct SnapIdeaView<Viewfinder: View>: View {
     let isEnding: Bool
     let flash: CameraFlash
     let position: CameraPosition
-    let canTakePicture: Bool
+    let recording: SnapIdeaSession.Recording?
+    let isShutterPressed: Bool
+    let canUseShutter: Bool
     let canTurnCamera: Bool
-    let onTakePicture: () -> Void
+    /// For how long the clip under way has recorded.
+    let now: Date
+    let shutter: SnapShutterActions
     let onRemove: (SnapIdeaSession.Shot.ID) -> Void
     let onChangeFlash: () -> Void
     let onTurnCamera: () -> Void
@@ -23,8 +27,13 @@ struct SnapIdeaView<Viewfinder: View>: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            SnapViewfinder(camera: camera, shotCount: shots.count) {
+            SnapViewfinder(camera: camera, shotCount: shots.count { $0.kind == .picture }) {
                 viewfinder
+            }
+            .overlay(alignment: .top) {
+                if let seconds = recording?.seconds(at: now) {
+                    recordingTime(seconds)
+                }
             }
             .frame(maxHeight: .infinity)
             if camera.isUsable || !shots.isEmpty {
@@ -43,14 +52,32 @@ struct SnapIdeaView<Viewfinder: View>: View {
             }
         }
         .onChange(of: savedCount) { old, new in
-            if new > old {
-                AccessibilityNotification.Announcement(String(localized: "Picture \(new) saved")).post()
+            guard new > old else {
+                return
             }
+            let saved: String =
+                shots.last(where: { $0.state != .saving })?.kind == .picture
+                ? String(localized: "Picture \(new) saved") : String(localized: "Clip \(new) saved")
+            AccessibilityNotification.Announcement(saved).post()
         }
     }
 
     private var savedCount: Int {
         shots.count { $0.state != .saving }
+    }
+
+    private var hasClips: Bool {
+        shots.contains { $0.kind != .picture }
+    }
+
+    /// How long the clip has recorded, as a clock shows it, on top of the viewfinder where the Camera app shows it.
+    private func recordingTime(_ seconds: TimeInterval) -> some View {
+        let time = Duration.seconds(Int(seconds)).formatted(.time(pattern: .minuteSecond))
+        return Pill(text: Text(verbatim: time), fill: Theme.tomato)
+            .monospacedDigit()
+            .padding(.top, 12)
+            .accessibilityElement()
+            .accessibilityLabel("Recording, \(Duration.seconds(Int(seconds)).formatted(.units(width: .wide)))")
     }
 
     /// What went wrong, what it's waiting for, or that it's full, or else what becomes of the pictures.
@@ -60,16 +87,23 @@ struct SnapIdeaView<Viewfinder: View>: View {
                 Text(notice.message)
                     .foregroundStyle(Theme.tomatoText)
             } else if isEnding {
-                Text("Saving your pictures…")
+                Text(hasClips ? "Saving your pictures and clips…" : "Saving your pictures…")
                     .foregroundStyle(Theme.muted)
-            } else if isFull {
-                Text("That's \(shots.count) pictures, the most one idea holds.")
+            } else if recording != nil {
+                Text("Recording a clip, up to a minute.")
                     .foregroundStyle(Theme.ink)
+            } else if isFull {
+                Text(
+                    hasClips
+                        ? "That's \(shots.count) pictures and clips, the most one idea holds."
+                        : "That's \(shots.count) pictures, the most one idea holds."
+                )
+                .foregroundStyle(Theme.ink)
             } else if shots.isEmpty {
-                Text("The pictures you take become one idea.")
+                Text("Tap for a picture, hold for a clip. They become one idea.")
                     .foregroundStyle(Theme.muted)
             } else {
-                Text("Tap a picture to remove it.")
+                Text(hasClips ? "Tap a picture or clip to remove it." : "Tap a picture to remove it.")
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -84,13 +118,16 @@ struct SnapIdeaView<Viewfinder: View>: View {
             if camera.isUsable {
                 HStack(spacing: 10) {
                     SnapFlashButton(flash: flash, onChange: onChangeFlash)
-                        .disabled(!camera.hasFlash || isEnding)
+                        .disabled(!camera.hasFlash || isEnding || recording != nil)
                     SnapTurnCameraButton(position: position, onTurn: onTurnCamera)
                         .disabled(!canTurnCamera)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                SnapShutterButton(onTakePicture: onTakePicture)
-                    .disabled(!canTakePicture)
+                SnapShutterButton(
+                    recording: recording, isPressed: isShutterPressed,
+                    progress: (recording?.seconds(at: now) ?? 0) / CameraClip.maxDuration, actions: shutter
+                )
+                .disabled(!canUseShutter)
             }
             Button(isEnding ? "Saving…" : "Done", action: onDone)
                 .buttonStyle(.paperInkChip)

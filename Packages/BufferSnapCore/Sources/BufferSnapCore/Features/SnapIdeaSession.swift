@@ -25,21 +25,6 @@ public final class SnapIdeaSession: Identifiable {
         }
     }
 
-    public enum ShotKind: Sendable, Equatable {
-        case picture
-        /// `duration` is in seconds.
-        case clip(duration: TimeInterval)
-    }
-
-    /// The clip under way.
-    public enum Recording: Sendable, Equatable {
-        /// Held long enough, and waiting for the camera to record.
-        case starting
-        case recording(since: Date)
-        /// Let go, and waiting for the camera to finish the file.
-        case stopping
-    }
-
     public enum ShotState: Sendable, Equatable {
         /// Being taken or written. If the app is killed now, it's lost, so it must not look saved.
         case saving

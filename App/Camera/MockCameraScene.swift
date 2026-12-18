@@ -1,4 +1,5 @@
 #if DEBUG
+    import AVFoundation
     import BufferSnapCore
     import SwiftUI
     import UIKit
@@ -18,6 +19,85 @@
                 draw(in: $0.cgContext, size: size, at: taken, position: position)
             }
             return CameraPicture(data: image, fileExtension: "jpg")
+        }
+
+        /// A real movie of the scene, as it moved over the `seconds` just recorded, so the strip and the list show
+        /// a clip as they would an iPhone's: its first frame and its length. Small and silent, for the simulator.
+        static func clip(_ position: CameraPosition, seconds: TimeInterval) async throws -> CameraClip {
+            let url = FileManager.default.temporaryDirectory.appending(path: "Clip-\(UUID().uuidString).mov")
+            let width = 240
+            let height = 320
+            let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
+            let input = AVAssetWriterInput(
+                mediaType: .video,
+                outputSettings: [
+                    AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: width, AVVideoHeightKey: height,
+                ]
+            )
+            let adaptor = AVAssetWriterInputPixelBufferAdaptor(
+                assetWriterInput: input,
+                sourcePixelBufferAttributes: [
+                    kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+                    kCVPixelBufferWidthKey as String: width, kCVPixelBufferHeightKey as String: height,
+                ]
+            )
+            writer.add(input)
+            guard writer.startWriting() else {
+                throw CameraError.noClip
+            }
+            writer.startSession(atSourceTime: .zero)
+            let framesPerSecond = 10
+            let started = Date.now.addingTimeInterval(-seconds)
+            for frame in 0..<max(Int(seconds * Double(framesPerSecond)), 1) {
+                while !input.isReadyForMoreMediaData {
+                    try await Task.sleep(for: .milliseconds(5))
+                }
+                let offset = Double(frame) / Double(framesPerSecond)
+                guard
+                    let buffer = pixelBuffer(from: adaptor, at: started.addingTimeInterval(offset), position: position),
+                    adaptor.append(buffer, withPresentationTime: CMTime(value: Int64(frame), timescale: 10))
+                else {
+                    throw CameraError.noClip
+                }
+            }
+            input.markAsFinished()
+            writer.endSession(atSourceTime: CMTime(seconds: seconds, preferredTimescale: 600))
+            await writer.finishWriting()
+            guard writer.status == .completed else {
+                throw CameraError.noClip
+            }
+            return CameraClip(url: url, duration: seconds)
+        }
+
+        private static func pixelBuffer(
+            from adaptor: AVAssetWriterInputPixelBufferAdaptor, at date: Date, position: CameraPosition
+        ) -> CVPixelBuffer? {
+            var made: CVPixelBuffer?
+            guard let pool = adaptor.pixelBufferPool,
+                CVPixelBufferPoolCreatePixelBuffer(nil, pool, &made) == kCVReturnSuccess, let buffer = made
+            else {
+                return nil
+            }
+            CVPixelBufferLockBaseAddress(buffer, [])
+            defer {
+                CVPixelBufferUnlockBaseAddress(buffer, [])
+            }
+            let size = CGSize(width: CVPixelBufferGetWidth(buffer), height: CVPixelBufferGetHeight(buffer))
+            guard
+                let context = CGContext(
+                    data: CVPixelBufferGetBaseAddress(buffer), width: Int(size.width), height: Int(size.height),
+                    bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(buffer),
+                    space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+                )
+            else {
+                return nil
+            }
+            // The scene is drawn from the top, as UIKit draws.
+            context.translateBy(x: 0, y: size.height)
+            context.scaleBy(x: 1, y: -1)
+            draw(in: context, size: size, at: date, position: position)
+            return buffer
         }
 
         static func draw(in context: CGContext, size: CGSize, at date: Date, position: CameraPosition) {
@@ -68,6 +148,8 @@
         static func mock(permission: CameraPermission) -> SnapCamera {
             let camera = MockCamera(permission: permission) { _, position in
                 try await MockCameraScene.picture(position)
+            } clip: { _, position, seconds in
+                try await MockCameraScene.clip(position, seconds: seconds)
             }
             return SnapCamera(camera: camera) {
                 AnyView(MockViewfinder(camera: camera))
