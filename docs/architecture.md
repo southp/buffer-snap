@@ -426,6 +426,7 @@ stateDiagram-v2
 
 - Changing the setting applies at once to whatever is open: [`45-changing-the-window.md`](decisions/45-changing-the-window.md). On a simulator, the launch argument `-batchWindow 20` makes the window 20 seconds, which saves waiting while trying it out.
 - Resend works on a batch, and delete on a capture: [`45-resend-and-delete.md`](decisions/45-resend-and-delete.md).
+- A batch of several captures shows one status, `CaptureBatch.status`, in its header, and its rows show none: [`189-one-status-per-idea.md`](decisions/189-one-status-per-idea.md).
 - A joined batch has no length limit of its own: [`45-joined-batch-length.md`](decisions/45-joined-batch-length.md).
 - The wake-up iOS is asked for: [`45-background-wake-at-window-end.md`](decisions/45-background-wake-at-window-end.md).
 
