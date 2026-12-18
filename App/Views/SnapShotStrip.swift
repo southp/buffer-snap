@@ -2,8 +2,9 @@ import BufferSnapCore
 import SwiftUI
 import UIKit
 
-/// The pictures taken so far, the newest in view. Only one that's saved shows itself. Tapping it asks whether to remove
-/// it, as a slip of the thumb next to the shutter mustn't lose a picture.
+/// The pictures and clips taken so far, the newest in view, a clip with its length as the list shows it. Only one
+/// that's saved shows itself. Tapping it asks whether to remove it, as a slip of the thumb next to the shutter mustn't
+/// lose a picture.
 struct SnapShotStrip: View {
     let shots: [SnapIdeaSession.Shot]
     let isEnabled: Bool
@@ -13,6 +14,7 @@ struct SnapShotStrip: View {
     /// The picture being asked about, the only state here.
     @State private var removing: SnapIdeaSession.Shot.ID?
     @ScaledMetric(relativeTo: .body) private var scaledSide: CGFloat = 60
+    @Environment(\.locale) private var locale
 
     /// Grows with the text, up to what leaves room for the viewfinder.
     private var side: CGFloat {
@@ -45,22 +47,27 @@ struct SnapShotStrip: View {
                     .tint(Theme.ink)
             }
             .accessibilityElement()
-            .accessibilityLabel("Picture \(number) of \(shots.count), saving")
+            .accessibilityLabel(Text("\(name(of: shot, number: number)), saving"))
         case .saved(let thumbnail):
             Button {
                 removing = shot.id
             } label: {
                 framed {
                     picture(thumbnail)
+                        .overlay {
+                            mark(shot.kind)
+                        }
                 }
             }
             .buttonStyle(.plain)
             .disabled(!isEnabled)
-            .accessibilityLabel("Picture \(number) of \(shots.count)")
+            .accessibilityLabel(name(of: shot, number: number))
             .accessibilityHint("Asks whether to remove it")
             // On the picture rather than the strip, so it points at the one it's about.
             .confirmationDialog(
-                "Remove this picture?", isPresented: isConfirming(shot.id), titleVisibility: .visible
+                shot.kind == .picture ? "Remove this picture?" : "Remove this clip?",
+                isPresented: isConfirming(shot.id),
+                titleVisibility: .visible
             ) {
                 Button("Remove", role: .destructive) {
                     onRemove(shot.id)
@@ -68,6 +75,35 @@ struct SnapShotStrip: View {
                 Button("Keep", role: .cancel) {}
             } message: {
                 Text("It's deleted from this iPhone, and won't be in your idea.")
+            }
+        }
+    }
+
+    /// "Picture 2 of 3", or "Clip 2 of 3, 12 seconds".
+    private func name(of shot: SnapIdeaSession.Shot, number: Int) -> Text {
+        switch shot.kind {
+        case .picture:
+            Text("Picture \(number) of \(shots.count)")
+        case .clip(let duration):
+            Text("Clip \(number) of \(shots.count), \(Self.spoken(duration))")
+        }
+    }
+
+    /// "12 seconds", for VoiceOver, where "0:12" would be read out as a time of day.
+    private static func spoken(_ seconds: TimeInterval) -> String {
+        Duration.seconds(seconds.rounded()).formatted(.units(width: .wide))
+    }
+
+    /// A clip's play symbol and length, as on a video in the list.
+    @ViewBuilder
+    private func mark(_ kind: SnapIdeaSession.ShotKind) -> some View {
+        if case .clip(let duration) = kind {
+            VStack(spacing: 2) {
+                Badge(diameter: 20) {
+                    Image(systemName: "play.fill")
+                        .font(.inter(.caption2))
+                }
+                ThumbnailLabel(text: Text(verbatim: VideoLength.text(duration, locale: locale)))
             }
         }
     }

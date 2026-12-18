@@ -100,8 +100,9 @@ private struct CaptureMediaTile: View {
     }
 }
 
-/// A few letters on top of a picture, on a surface of their own so they can be read on any.
-private struct ThumbnailLabel: View {
+/// A few letters on top of a picture, on a surface of their own so they can be read on any. The camera's strip uses it
+/// too, for a clip's length.
+struct ThumbnailLabel: View {
     let text: Text
 
     var body: some View {

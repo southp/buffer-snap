@@ -2,6 +2,29 @@ import Foundation
 
 /// The shutter, and the clips it records: `docs/decisions/190-record-clips-in-snap.md`.
 extension SnapIdeaSession {
+    public enum ShotKind: Sendable, Equatable {
+        case picture
+        /// `duration` is in seconds.
+        case clip(duration: TimeInterval)
+    }
+
+    /// The clip under way.
+    public enum Recording: Sendable, Equatable {
+        /// Held long enough, and waiting for the camera to record.
+        case starting
+        case recording(since: Date)
+        /// Let go, and waiting for the camera to finish the file.
+        case stopping
+
+        /// How long it's recorded at `date`, in seconds, up to the limit, or `nil` unless it's recording.
+        public func seconds(at date: Date) -> TimeInterval? {
+            guard case .recording(let since) = self else {
+                return nil
+            }
+            return min(max(date.timeIntervalSince(since), 0), CameraClip.maxDuration)
+        }
+    }
+
     /// A finger came down on the shutter. Held for `holdToRecord`, it records a clip. Let go sooner, it takes a picture
     /// then, as a button would, so a picture takes no longer than it did before there were clips.
     public func pressShutter() {
