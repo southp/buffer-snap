@@ -104,37 +104,6 @@ struct CaptureRow: View {
     }
 }
 
-/// A capture's status as a pill: Sun while it waits, Mint once it's in Buffer, Tomato if it didn't get there.
-private struct CaptureStatusBadge: View {
-    let status: Capture.Status
-
-    var body: some View {
-        Pill(text: Text(label), fill: fill)
-    }
-
-    private var label: String {
-        switch status {
-        case .pending:
-            "Pending"
-        case .submitted:
-            "Submitted"
-        case .failed:
-            "Failed"
-        }
-    }
-
-    private var fill: Color {
-        switch status {
-        case .pending:
-            Theme.sun
-        case .submitted:
-            Theme.mint
-        case .failed:
-            Theme.tomato
-        }
-    }
-}
-
 extension Capture.Kind {
     /// The SF Symbol shown for this kind.
     fileprivate var symbolName: String {
