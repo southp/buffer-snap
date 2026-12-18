@@ -1,7 +1,8 @@
 import BufferSnapCore
 import SwiftUI
 
-/// Takes a picture: Tomato, as the screen's main action, and the largest thing to tap.
+/// Takes a picture: a white disc in a ring, the shutter people know from the Camera app, and the largest thing to tap.
+/// Red is kept for recording (`docs/decisions/188-photo-shutter.md`).
 struct SnapShutterButton: View {
     let onTakePicture: () -> Void
 
@@ -19,6 +20,7 @@ struct SnapShutterButton: View {
 
     private struct ShutterStyle: ButtonStyle {
         @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.self) private var environment
 
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
@@ -26,13 +28,20 @@ struct SnapShutterButton: View {
                     OutlinedShape(shape: Circle(), shadow: Theme.cardShadow)
                 }
                 .overlay {
-                    OutlinedShape(shape: Circle(), fill: Theme.tomato)
+                    OutlinedShape(shape: Circle(), fill: disc)
                         .padding(configuration.isPressed ? 12 : 7)
                 }
                 // As one, or the shadow would show through the rest.
                 .compositingGroup()
                 .opacity(isEnabled ? 1 : 0.45)
                 .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+        }
+
+        /// Paper as light mode draws it, in dark mode too, where Paper is nearly black and the disc has to stay white.
+        private var disc: Color {
+            var light = environment
+            light.colorScheme = .light
+            return Color(Theme.paper.resolve(in: light))
         }
     }
 }
