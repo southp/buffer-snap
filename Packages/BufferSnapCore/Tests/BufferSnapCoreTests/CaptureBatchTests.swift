@@ -143,6 +143,48 @@ struct CaptureBatchTests {
         #expect(CaptureBatch.batches(of: captures, window: window).map(\.state) == [state])
     }
 
+    // MARK: - Status
+
+    /// An idea reaches Buffer or fails as a whole, so it shows one status: pending until it's sent, open or closed.
+    @Test(arguments: [
+        (Capture.Status.pending, Capture.Status.pending),
+        (.submitted, .submitted),
+        (.failed, .failed),
+    ])
+    func aClosedBatchShowsOneStatus(captures status: Capture.Status, shows expected: Capture.Status) {
+        let batchID = UUID()
+        let captures = ["A", "B"].map { Capture(kind: .text, status: status, text: $0, batchID: batchID) }
+
+        #expect(CaptureBatch.batches(of: captures, window: window).map(\.status) == [expected])
+    }
+
+    @Test func anOpenBatchShowsPending() {
+        let batches = CaptureBatch.batches(of: [.text("A", at: 0), .text("B", at: 100)], window: window)
+
+        #expect(batches.map(\.status) == [.pending])
+    }
+
+    /// If its captures ever disagree, it shows what the batch does: what's pending still goes, then what failed asks
+    /// for a tap.
+    @Test(arguments: [
+        ([Capture.Status.pending, .failed], Capture.Status.pending),
+        ([.pending, .submitted], .pending),
+        ([.failed, .submitted], .failed),
+    ])
+    func capturesThatDisagreeShowWhatTheBatchDoes(captures statuses: [Capture.Status], shows expected: Capture.Status) {
+        let batchID = UUID()
+        let captures = statuses.map { Capture(kind: .text, status: $0, text: "A", batchID: batchID) }
+
+        #expect(CaptureBatch.batches(of: captures, window: window).map(\.status) == [expected])
+    }
+
+    /// Nothing in it would make an idea, so there's no status to show.
+    @Test func anUnsendableBatchShowsNoStatus() {
+        let photo = Capture(kind: .photo, createdAt: .init(timeIntervalSinceReferenceDate: 1), text: "A caption")
+
+        #expect(CaptureBatch.batches(of: [photo], window: window).map(\.status) == [nil])
+    }
+
     /// From before batches: nothing says they went together, and they were each their own idea.
     @Test func sentOrFailedCapturesWithNoBatchStandAlone() {
         let captures = [
