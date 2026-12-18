@@ -24,7 +24,8 @@ struct SnapIdeaIntent: AppIntent {
         [.background, .foreground(.deferred)]
     }
 
-    /// The Snap an Idea widget's kind, on the Home Screen and the Lock Screen.
+    /// The Snap an Idea widget's kind. If a tap on it only opens the app, iOS names it in the activity it passes,
+    /// which is how the app still opens the camera (`SnapWidgetActivity`).
     static let widgetKind = "SnapWidget"
 
     /// Set once by the app at launch: `SnapIdeaModel.open()`.
@@ -33,10 +34,17 @@ struct SnapIdeaIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         guard let onRun = Self.onRun else {
-            Logger().error("Snap an Idea ran where there's no camera")
+            Logger.snapIdea.error("Snap an Idea ran where there's no camera")
             return .result()
         }
+        // Says which way a press reached the app, for a check on an iPhone (#191).
+        Logger.snapIdea.notice("Snap an Idea's intent ran: opening the camera")
         onRun()
         return .result()
     }
+}
+
+extension Logger {
+    /// How Snap an Idea opened the camera. In Console, filter on `subsystem:me.southp.buffersnap category:snapIdea`.
+    static let snapIdea = Logger(subsystem: "me.southp.buffersnap", category: "snapIdea")
 }

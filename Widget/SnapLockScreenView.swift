@@ -9,7 +9,8 @@ import WidgetKit
 /// backdrop with the snap symbol on it, and no Paper & Ink colors, which it would wash out.
 ///
 /// It runs `SnapIdeaIntent`, as the control and the Home Screen face do, never a URL
-/// (`docs/decisions/165-camera-from-the-control.md`).
+/// (`docs/decisions/165-camera-from-the-control.md`). If iOS only opens the app instead, as it did for
+/// `81-only-the-dictate-widget.md`, the app opens the camera from the widget's kind (`SnapWidgetActivity`).
 struct SnapLockScreenView: View {
     var body: some View {
         Button(intent: SnapIdeaIntent()) {
