@@ -28,7 +28,7 @@ public enum CaptureMethod: CaseIterable, Hashable, Identifiable, Sendable {
         case .say:
             "Dictate an Idea listens without opening BufSnap."
         case .snap:
-            "Snap an Idea opens BufSnap on its camera."
+            "Snap an Idea opens BufSnap on its camera. Tap for a picture, hold for a clip."
         case .share:
             "Send pictures and videos from Photos or another app."
         }

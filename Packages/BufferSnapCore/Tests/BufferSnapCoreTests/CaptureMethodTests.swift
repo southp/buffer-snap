@@ -12,7 +12,7 @@ struct CaptureMethodTests {
         #expect(
             CaptureMethod.allCases.map { String(localized: $0.summary) } == [
                 "Dictate an Idea listens without opening BufSnap.",
-                "Snap an Idea opens BufSnap on its camera.",
+                "Snap an Idea opens BufSnap on its camera. Tap for a picture, hold for a clip.",
                 "Send pictures and videos from Photos or another app.",
             ])
     }
