@@ -10,7 +10,7 @@ alone: [`164-the-extension-links-only-the-inbox.md`](decisions/164-the-extension
   they hold the state and the actions on it. `ThumbnailLoader` holds the thumbnails the list is showing. Dictating
   outside the app is `HandsFreeDictation`, a pure state machine, run
   by `HandsFreeDictationSession`. Snap an Idea is `SnapIdeaModel`, which opens and ends a `SnapIdeaSession`, one per
-  time the camera is open.
+  time the camera is open. The session tells a tap on the shutter, a picture, from a hold, a clip.
 - **Services** are `Sendable` protocols with `async throws` methods (`CaptureStore`, `AuthService`,
   `SpeechTranscriber`, `BufferClient`, `ConnectivityMonitor`, `BatchWindowSetting`, `MediaStore`, `MediaInbox`,
   `MediaPreparer`, `MediaUploader`, `UploadTransport`, `Camera`). Each one starts with a mock or
@@ -573,13 +573,21 @@ sequenceDiagram
     Intent->>Model: open(), before the app is on screen
     Model->>Session: A new one, so RootView shows the camera
     Session->>Camera: permission, start()
-    loop Each picture
-        Session->>Camera: takePicture(flash:)
+    loop Each tap: a picture
+        Session->>Camera: takePicture(flash:), as the finger comes up
         Camera-->>Session: HEIC, without a location
         Session->>Inbox: add(), then its thumbnail shows in the strip
     end
+    loop Each hold of 0.3 s or more: a clip
+        Session->>Camera: record(withSound:), after asking for the microphone the first time
+        Camera-->>Session: started
+        Note over Session,Camera: Let go, 60 s, 95 MB, Done or leaving the app
+        Session->>Camera: stopRecording()
+        Camera-->>Session: finished(CameraClip): a movie that plays, or none
+        Session->>Inbox: add(copying:), then delete the camera's file. Under 0.5 s, a picture instead
+    end
     Note over Model,Session: Done, or the app goes to the background
-    Model->>Session: Wait for the picture under way
+    Model->>Session: Stop the clip under way, and wait for it and the picture under way
     Session->>Inbox: complete(at:)
     Model->>Model: takeIn: the inbox becomes captures, and only then the list shows
     Model->>Camera: stop()
@@ -589,6 +597,11 @@ sequenceDiagram
 `SnapIdeaModel` keeps the process awake from the end of a session until what it saved is on its way. Every way a session
 can end, and what becomes of its pictures: [`165-camera-session.md`](decisions/165-camera-session.md). Why the app opens
 for this: [`165-camera-from-the-control.md`](decisions/165-camera-from-the-control.md).
+
+A clip is a movie from the same capture session as the pictures: `AppleCamera`'s `ClipRecorder` keeps a movie output
+there, and adds the microphone only while a clip with sound records. A dictation can run at the same time, so both use
+`AppAudioSession`, the app's one audio session, which only the last of them turns off. Every way a clip ends, and why:
+[`190-record-clips-in-snap.md`](decisions/190-record-clips-in-snap.md).
 
 ## Dictating without opening the app
 
@@ -622,7 +635,7 @@ The `audio` background mode keeps the app running while it listens, and a backgr
 from the stop until the outcome is gone and the capture is on its way. Why:
 [`58-dictate-outside-app.md`](decisions/58-dictate-outside-app.md).
 
-The microphone and speech recognition can only be asked for with the app on screen, so `askForPermissionIfNeeded()` asks when the app opens on the list, until both are decided. It doesn't over the camera, which asks for its own permission.
+The microphone and speech recognition can only be asked for with the app on screen, so `askForPermissionIfNeeded()` asks when the app opens on the list, until both are decided. It doesn't over the camera, which asks for its own permission, and for the microphone's the first time someone holds the shutter to record a clip.
 
 When only the app can say what went wrong, `press()` returns `.needsTheApp` with a reason: `.liveActivitiesOff` when
 there was no Live Activity to show the press on ([`69-no-live-activity-no-mic.md`](decisions/69-no-live-activity-no-mic.md)),
