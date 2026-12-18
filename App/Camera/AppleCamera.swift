@@ -6,7 +6,8 @@ import Synchronization
 /// The iPhone's camera, on AVFoundation. It lives in the app rather than Core because most of this doesn't exist on
 /// macOS, where Core's tests run, and the simulator has no camera to try it with: `MockCamera` stands in there.
 ///
-/// It never asks for a location, so none of its pictures has one.
+/// It never asks for a location, so none of its pictures or clips has one. A clip is a movie from the same session that
+/// takes pictures, with the microphone added only while it records (`docs/decisions/190-record-clips-in-snap.md`).
 actor AppleCamera: Camera {
     /// What the viewfinder shows. Only the viewfinder uses this from outside.
     nonisolated let session = AVCaptureSession()
@@ -19,10 +20,15 @@ actor AppleCamera: Camera {
     private let output = AVCapturePhotoOutput()
     private let logger = Logger()
     private var input: AVCaptureDeviceInput?
+    private let clips: ClipRecorder
     /// Knows which way up the iPhone is held, as the app itself is always upright.
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var statuses: AsyncStream<CameraStatus>.Continuation?
     private var observers: [any NSObjectProtocol] = []
+
+    init() {
+        clips = ClipRecorder(session: session)
+    }
 
     nonisolated var unownedExecutor: UnownedSerialExecutor {
         queue.asUnownedSerialExecutor()
@@ -96,12 +102,17 @@ actor AppleCamera: Camera {
         return try await capture.picture()
     }
 
-    /// Not yet: this camera has no movie output so far.
     func record(withSound: Bool) -> AsyncThrowingStream<CameraRecording, any Error> {
-        AsyncThrowingStream { $0.finish(throwing: CameraError.noClip) }
+        clips.record(withSound: withSound, angle: rotation?.videoRotationAngleForHorizonLevelCapture) { [weak self] in
+            Task { [weak self] in
+                await self?.clipEnded()
+            }
+        }
     }
 
-    func stopRecording() {}
+    func stopRecording() {
+        clips.stop()
+    }
 
     func microphonePermission() -> CameraPermission {
         switch AVAudioApplication.shared.recordPermission {
@@ -166,6 +177,7 @@ actor AppleCamera: Camera {
                 }
                 session.addOutput(output)
             }
+            clips.addOutput()
         } catch {
             logger.error("Can't use the camera: \(error, privacy: .public)")
             return false
@@ -173,6 +185,10 @@ actor AppleCamera: Camera {
         rotation = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil)
         zoomToWide(device)
         return true
+    }
+
+    private func clipEnded() {
+        clips.ended()
     }
 
     /// On the back, the one that combines the most lenses, which changes to the ultra wide one by itself for something
