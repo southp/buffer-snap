@@ -124,7 +124,7 @@ struct CaptureBatchHeader: View {
             .foregroundStyle(Theme.muted)
             // Read once, with what the header says, and not again for each capture.
             .accessibilityElement(children: .combine)
-            .accessibilityValue(status.map { Text($0.displayName) } ?? Text(verbatim: ""))
+            .modifier(IdeaStatusValue(status: status))
             if isStacked {
                 statusBadge
             } else {
@@ -144,5 +144,19 @@ struct CaptureBatchHeader: View {
         .font(.inter(.subheadline, weight: .medium))
         // Section headers can capitalize their text by default, and this one reads as a sentence.
         .textCase(nil)
+    }
+}
+
+/// The idea's status as VoiceOver's value for the header's text, so it's read once, with what the header says. A single
+/// capture's header has none: its row reads its own.
+private struct IdeaStatusValue: ViewModifier {
+    let status: Capture.Status?
+
+    func body(content: Content) -> some View {
+        if let status {
+            content.accessibilityValue(Text(status.displayName))
+        } else {
+            content
+        }
     }
 }
