@@ -96,6 +96,31 @@ actor AppleCamera: Camera {
         return try await capture.picture()
     }
 
+    /// Not yet: this camera has no movie output so far.
+    func record(withSound: Bool) -> AsyncThrowingStream<CameraRecording, any Error> {
+        AsyncThrowingStream { $0.finish(throwing: CameraError.noClip) }
+    }
+
+    func stopRecording() {}
+
+    func microphonePermission() -> CameraPermission {
+        switch AVAudioApplication.shared.recordPermission {
+        case .undetermined:
+            .undetermined
+        case .granted:
+            .granted
+        case .denied:
+            .denied
+        @unknown default:
+            .denied
+        }
+    }
+
+    func requestMicrophonePermission() async -> CameraPermission {
+        _ = await AVAudioApplication.requestRecordPermission()
+        return microphonePermission()
+    }
+
     func stop() {
         for observer in observers {
             NotificationCenter.default.removeObserver(observer)

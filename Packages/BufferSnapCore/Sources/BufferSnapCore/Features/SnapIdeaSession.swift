@@ -2,23 +2,42 @@ import Foundation
 import OSLog
 import Observation
 
-/// One camera session: the pictures taken between a press of Snap an Idea and Done, or leaving the app. They become one
-/// capture.
+/// One camera session: the pictures taken and the clips recorded between a press of Snap an Idea and Done, or leaving
+/// the app. They become one capture.
 ///
-/// Each picture goes into the inbox as soon as it's taken, so from then on nothing that happens to the app can lose it
-/// (`docs/decisions/165-camera-session.md`). `SnapIdeaModel` starts and ends these.
+/// A tap on the shutter takes a picture, and holding it records a clip until it's let go
+/// (`docs/decisions/190-record-clips-in-snap.md`). Each picture or clip goes into the inbox as soon as it's taken, so
+/// from then on nothing that happens to the app can lose it (`docs/decisions/165-camera-session.md`).
+/// `SnapIdeaModel` starts and ends these.
 @Observable
 @MainActor
 public final class SnapIdeaSession: Identifiable {
-    /// One picture in the strip.
+    /// One picture or clip in the strip.
     public struct Shot: Identifiable, Sendable, Equatable {
         public let id: Int
+        public let kind: ShotKind
         public let state: ShotState
 
-        public init(id: Int, state: ShotState) {
+        public init(id: Int, kind: ShotKind = .picture, state: ShotState) {
             self.id = id
+            self.kind = kind
             self.state = state
         }
+    }
+
+    public enum ShotKind: Sendable, Equatable {
+        case picture
+        /// `duration` is in seconds.
+        case clip(duration: TimeInterval)
+    }
+
+    /// The clip under way.
+    public enum Recording: Sendable, Equatable {
+        /// Held long enough, and waiting for the camera to record.
+        case starting
+        case recording(since: Date)
+        /// Let go, and waiting for the camera to finish the file.
+        case stopping
     }
 
     public enum ShotState: Sendable, Equatable {
@@ -32,6 +51,12 @@ public final class SnapIdeaSession: Identifiable {
     public enum Notice: Sendable, Equatable {
         /// The camera gave no picture.
         case notTaken
+        /// The camera gave no clip, or one that can't be played.
+        case clipNotRecorded
+        /// The clip couldn't be written, most likely because the iPhone is full.
+        case clipNotSaved
+        /// The microphone is off, so clips are recorded without sound. Said once a session.
+        case noSound
         /// The picture couldn't be written, most likely because the iPhone is full.
         case notSaved
         case notRemoved
@@ -39,8 +64,10 @@ public final class SnapIdeaSession: Identifiable {
         case notFinished
     }
 
-    /// How many pictures one session takes: what fits in one idea.
+    /// How many pictures and clips one session takes: what fits in one idea.
     public static let maxShots = CaptureBatch.maxAttachments
+    /// How long the shutter is held before it records, rather than taking a picture once it's let go.
+    public static let holdToRecord = Duration.milliseconds(300)
 
     /// `nil` until it's been read.
     public private(set) var permission: CameraPermission?
@@ -48,35 +75,55 @@ public final class SnapIdeaSession: Identifiable {
     public private(set) var position = CameraPosition.back
     public private(set) var flash = CameraFlash.auto
     /// In the order they were taken. One that couldn't be saved leaves, and `notice` says so.
-    public private(set) var shots: [Shot] = []
-    public private(set) var notice: Notice?
+    public internal(set) var shots: [Shot] = []
+    public internal(set) var notice: Notice?
     /// Waiting for the last pictures to be saved, after Done. Nothing else can be done meanwhile.
     public private(set) var isEnding = false
+    public internal(set) var recording: Recording?
+    /// A finger is on the shutter.
+    public internal(set) var isShutterPressed = false
 
-    private let camera: any Camera
+    let camera: any Camera
     private let inbox: any MediaInbox
-    private let now: @Sendable () -> Date
+    let now: @Sendable () -> Date
     private let waitForCamera: @MainActor () async -> Void
+    let holdToRecord: Duration
 
     private var starting: Task<AsyncStream<CameraStatus>, Never>?
     /// Saves and removals, one after the other, so the files are in the order the pictures were taken.
     private var lastStep: Task<Void, Never>?
     /// There's none before the first picture, so a session without any leaves nothing behind.
     private var writer: (any MediaInboxWriter)?
-    private var files: [Shot.ID: InboxFile] = [:]
-    private var lastID = 0
+    // Internal from here on, for the clips in `SnapIdeaSession+Clips.swift`.
+    var files: [Shot.ID: InboxFile] = [:]
+    var lastID = 0
     private var hasLostShot = false
+
+    /// Waits to tell a hold from a tap.
+    var holding: Task<Void, Never>?
+    /// The finger on the shutter has held it long enough to record, so letting go never takes a picture.
+    var isHold = false
+    /// From the hold until the clip is in line to be saved.
+    var recordingTask: Task<Void, Never>?
+    /// The camera has been told to record, so a stop can go to it.
+    var isCameraRecording = false
+    /// A clip too short to keep becomes a picture, unless the touch was taken away rather than let go.
+    var takesPictureIfShort = true
+    var isAskingForMicrophone = false
+    var hasSaidNoSound = false
 
     /// `waitForCamera` returns once the session before this one is done with the camera.
     init(
         camera: any Camera,
         inbox: any MediaInbox,
         now: @escaping @Sendable () -> Date,
+        holdToRecord: Duration = SnapIdeaSession.holdToRecord,
         waitForCamera: @escaping @MainActor () async -> Void
     ) {
         self.camera = camera
         self.inbox = inbox
         self.now = now
+        self.holdToRecord = holdToRecord
         self.waitForCamera = waitForCamera
     }
 
@@ -85,12 +132,18 @@ public final class SnapIdeaSession: Identifiable {
         shots.count >= Self.maxShots
     }
 
+    /// Also whether a clip can start.
     public var canTakePicture: Bool {
-        isReady && !isFull
+        isReady && !isFull && recording == nil
+    }
+
+    /// Whether the shutter does anything: take a picture or a clip, or stop the clip under way.
+    public var canUseShutter: Bool {
+        canTakePicture || recording != nil
     }
 
     public var canTurnCamera: Bool {
-        isReady
+        isReady && recording == nil
     }
 
     private var isReady: Bool {
@@ -169,16 +222,23 @@ public final class SnapIdeaSession: Identifiable {
 
     // MARK: Ending, for `SnapIdeaModel`
 
-    /// Takes no more pictures.
+    /// Takes no more pictures, and ends the clip under way, which is kept.
     func stopTaking() {
         isEnding = true
         hasLostShot = false
+        holding?.cancel()
+        holding = nil
+        isShutterPressed = false
+        takesPictureIfShort = false
+        stopRecording()
     }
 
-    /// Waits until the pictures under way are saved. Returns false if any of them wasn't.
+    /// Waits until the pictures and clips under way are saved. Returns false if any of them wasn't.
     func settle() async -> Bool {
         // So that turning the camera off afterwards can't come before turning it on.
         _ = await starting?.value
+        // It adds the clip to the steps below once it's whole.
+        await recordingTask?.value
         await lastStep?.value
         return !hasLostShot
     }
@@ -208,7 +268,7 @@ public final class SnapIdeaSession: Identifiable {
 
     // MARK: The inbox
 
-    private func enqueue(_ step: @escaping @MainActor () async -> Void) {
+    func enqueue(_ step: @escaping @MainActor () async -> Void) {
         let previous = lastStep
         lastStep = Task {
             await previous?.value
@@ -231,7 +291,7 @@ public final class SnapIdeaSession: Identifiable {
             // Made from the file, so it can't show a picture that isn't there.
             let thumbnail = await MediaThumbnail.data(for: file.url, kind: .picture)
             if let index = shots.firstIndex(where: { $0.id == id }) {
-                shots[index] = Shot(id: id, state: .saved(thumbnail: thumbnail))
+                shots[index] = Shot(id: id, kind: .picture, state: .saved(thumbnail: thumbnail))
             }
         } catch {
             log(error, "Can't save a picture")
@@ -239,7 +299,7 @@ public final class SnapIdeaSession: Identifiable {
         }
     }
 
-    private func lose(_ id: Shot.ID, saying notice: Notice) {
+    func lose(_ id: Shot.ID, saying notice: Notice) {
         shots.removeAll { $0.id == id }
         hasLostShot = true
         self.notice = notice
@@ -260,7 +320,7 @@ public final class SnapIdeaSession: Identifiable {
         }
     }
 
-    private func startedWriter() async throws -> any MediaInboxWriter {
+    func startedWriter() async throws -> any MediaInboxWriter {
         if let writer {
             return writer
         }
@@ -280,7 +340,7 @@ public final class SnapIdeaSession: Identifiable {
         try writer.remove(file)
     }
 
-    private func log(_ error: any Error, _ what: String) {
+    func log(_ error: any Error, _ what: String) {
         Logger.media.error("\(what, privacy: .public): \(String(describing: type(of: error)), privacy: .public)")
     }
 }
