@@ -66,6 +66,12 @@ struct BufferSnapApp: App {
                 // On the window's content, so the sheets and alerts it presents follow it too. Not on `RootView`,
                 // whose snapshot test sets its own appearance.
                 .preferredColorScheme(Appearance(storedValue: storedAppearance).colorScheme)
+                // A tap on the Snap an Idea widget that only opened the app: it opens the camera, as the intent would.
+                .onContinueUserActivity(SnapWidgetActivity.activityType) { activity in
+                    SnapWidgetActivity.handle(activity) {
+                        SnapIdeaIntent.onRun?()
+                    }
+                }
                 .task {
                     await removeMockCaptures()
                     await environment.cleanUpMedia()
