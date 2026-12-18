@@ -64,6 +64,12 @@ struct CaptureBatchHeader: View {
         batch.captures.count > 1
     }
 
+    /// The idea's one status, shown here for several captures, whose rows then show none. A single capture's row shows
+    /// its own: `docs/decisions/189-one-status-per-idea.md`.
+    private var status: Capture.Status? {
+        hasSeveralCaptures ? batch.status : nil
+    }
+
     private func sendsTitle(at sendsAt: Date) -> Text {
         hasSeveralCaptures
             ? Text("Sends as one idea at \(sendsAt, format: .dateTime.hour().minute())")
@@ -84,6 +90,14 @@ struct CaptureBatchHeader: View {
             row(Text("Sent as one idea"))
         case .submitted, .unsendable:
             EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private var statusBadge: some View {
+        if let status {
+            CaptureStatusBadge(status: status)
+                .accessibilityHidden(true)
         }
     }
 
@@ -108,7 +122,12 @@ struct CaptureBatchHeader: View {
                 }
             }
             .foregroundStyle(Theme.muted)
-            if !isStacked {
+            // Read once, with what the header says, and not again for each capture.
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(status.map { Text($0.displayName) } ?? Text(verbatim: ""))
+            if isStacked {
+                statusBadge
+            } else {
                 Spacer(minLength: 8)
             }
             if let action {
@@ -117,6 +136,9 @@ struct CaptureBatchHeader: View {
                     .buttonStyle(.borderless)
                     .font(.inter(.subheadline, weight: .bold))
                     .foregroundStyle(Theme.tomatoText)
+            }
+            if !isStacked {
+                statusBadge
             }
         }
         .font(.inter(.subheadline, weight: .medium))

@@ -132,13 +132,19 @@ struct CaptureListView: View {
                 Section {
                     let captures = batch.newestFirst
                     ForEach(Array(captures.enumerated()), id: \.element.id) { index, capture in
-                        CaptureRow(capture: capture, now: now, thumbnail: thumbnail, onShowMedia: onShowMedia)
-                            .cardRow(CardPart(index: index, count: captures.count))
-                            .swipeActions {
-                                Button("Delete", systemImage: "trash", role: .destructive) {
-                                    onDelete(capture)
-                                }
+                        CaptureRow(
+                            capture: capture,
+                            now: now,
+                            thumbnail: thumbnail,
+                            onShowMedia: onShowMedia,
+                            showsStatus: captures.count == 1
+                        )
+                        .cardRow(CardPart(index: index, count: captures.count))
+                        .swipeActions {
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                onDelete(capture)
                             }
+                        }
                     }
                 } header: {
                     CaptureBatchHeader(
