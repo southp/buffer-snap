@@ -33,7 +33,7 @@ struct WidgetViewTests {
     }
 
     private var widget: some View {
-        framed(DictateWidgetView(), background: DictateWidgetBackground())
+        framed(DictateWidgetView(), background: CaptureWidgetBackground())
     }
 
     private func framed(_ face: some View, background: some View) -> some View {
