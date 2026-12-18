@@ -248,5 +248,19 @@ private actor SlowPermissionCamera: Camera {
         throw CameraError.noPicture
     }
 
+    func record(withSound: Bool) -> AsyncThrowingStream<CameraRecording, any Error> {
+        AsyncThrowingStream { $0.finish(throwing: CameraError.noClip) }
+    }
+
+    func stopRecording() {}
+
+    func microphonePermission() -> CameraPermission {
+        .granted
+    }
+
+    func requestMicrophonePermission() -> CameraPermission {
+        .granted
+    }
+
     func stop() {}
 }

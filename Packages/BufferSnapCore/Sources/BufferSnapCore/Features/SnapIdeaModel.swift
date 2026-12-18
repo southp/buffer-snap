@@ -20,6 +20,7 @@ public final class SnapIdeaModel {
     private let now: @Sendable () -> Date
     private let takeIn: @MainActor () async -> Void
     private let onSaved: @MainActor () async -> Void
+    private let holdToRecord: Duration
 
     private var isOnScreen = false
     private var lastClosing: Task<Void, Never>?
@@ -35,11 +36,13 @@ public final class SnapIdeaModel {
     ///     would look empty before that.
     ///   - onSaved: Runs after that, which is when the capture can start on its way to Buffer. The process is kept
     ///     awake until it returns.
+    ///   - holdToRecord: How long the shutter is held before it records a clip.
     public init(
         camera: any Camera,
         inbox: any MediaInbox,
         keepAlive: any KeepAlive,
         now: @escaping @Sendable () -> Date = { .now },
+        holdToRecord: Duration = SnapIdeaSession.holdToRecord,
         takeIn: @escaping @MainActor () async -> Void,
         onSaved: @escaping @MainActor () async -> Void = {}
     ) {
@@ -49,6 +52,7 @@ public final class SnapIdeaModel {
         self.now = now
         self.takeIn = takeIn
         self.onSaved = onSaved
+        self.holdToRecord = holdToRecord
     }
 
     /// A press of Snap an Idea: shows the camera. During a session it changes nothing, so the pictures stay together.
@@ -57,7 +61,7 @@ public final class SnapIdeaModel {
             return
         }
         let previous = lastClosing
-        session = SnapIdeaSession(camera: camera, inbox: inbox, now: now) {
+        session = SnapIdeaSession(camera: camera, inbox: inbox, now: now, holdToRecord: holdToRecord) {
             await previous?.value
         }
     }

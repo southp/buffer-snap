@@ -16,17 +16,26 @@ struct SnapIdeaFixture {
     let environment: AppEnvironment
     let model: SnapIdeaModel
 
-    /// `reusing` starts the app again on what an earlier one left behind.
+    /// `reusing` starts the app again on what an earlier one left behind. A press of the shutter becomes a hold as soon
+    /// as the test lets the main actor go on.
     init(
         reusing earlier: SnapIdeaFixture? = nil,
         permission: CameraPermission = .granted,
-        answer: CameraPermission = .granted
+        answer: CameraPermission = .granted,
+        microphone: CameraPermission = .granted,
+        microphoneAnswer: CameraPermission = .granted,
+        clipLimit: Duration = .seconds(CameraClip.maxDuration)
     ) throws {
         let files = try earlier?.files ?? MediaFixtures()
         self.files = files
         let shutter = shutter
-        let camera = MockCamera(permission: permission, answer: answer) { number, _ in
+        let camera = MockCamera(
+            permission: permission, answer: answer, microphone: microphone, microphoneAnswer: microphoneAnswer,
+            clipLimit: clipLimit
+        ) { number, _ in
             try await shutter.picture(number)
+        } clip: { number, _, _ in
+            try await shutter.clip(number)
         }
         self.camera = camera
         let environment = AppEnvironment(
@@ -50,6 +59,7 @@ struct SnapIdeaFixture {
             inbox: environment.mediaInbox,
             keepAlive: keepAlive,
             now: { clock.now },
+            holdToRecord: .zero,
             takeIn: { await environment.takeInMedia() }
         )
         model.appBecameActive()
@@ -78,6 +88,19 @@ struct SnapIdeaFixture {
         }
         await waitFor { session.canTakePicture }
         return session
+    }
+
+    /// Holds the shutter until the camera records, and returns once it does.
+    func holdShutter(in session: SnapIdeaSession) async {
+        session.pressShutter()
+        await waitFor { session.recording.isRecording }
+    }
+
+    /// Records a clip with a hold, and waits until it's saved.
+    func record(in session: SnapIdeaSession) async {
+        await holdShutter(in: session)
+        session.releaseShutter()
+        await waitFor { session.recording == nil && session.shots.allSatisfy(\.isSaved) }
     }
 
     /// Takes `count` pictures, and waits until they're saved.
@@ -123,6 +146,15 @@ extension SnapIdeaSession.Shot {
     }
 }
 
+extension SnapIdeaSession.Recording? {
+    var isRecording: Bool {
+        if case .recording = self {
+            return true
+        }
+        return false
+    }
+}
+
 /// Gives picture 1 the content `1`, and so on, at once unless a test holds it back.
 actor Shutter {
     private var heldNumbers: Set<Int> = []
@@ -138,6 +170,31 @@ actor Shutter {
 
     func fail(_ number: Int) {
         failingNumbers.insert(number)
+    }
+
+    private var clipDurations: [Int: TimeInterval] = [:]
+    private var failingClips: Set<Int> = []
+    /// Where each clip was, by number, though the session deletes it once it's in the inbox.
+    private(set) var clipURLs: [Int: URL] = [:]
+
+    /// Clip `number` lasts `seconds` rather than 3.
+    func setDuration(_ seconds: TimeInterval, ofClip number: Int) {
+        clipDurations[number] = seconds
+    }
+
+    func failClip(_ number: Int) {
+        failingClips.insert(number)
+    }
+
+    /// Gives clip 1 the content `clip 1`, and so on, in a file of its own.
+    func clip(_ number: Int) throws -> CameraClip {
+        if failingClips.contains(number) {
+            throw CameraError.noClip
+        }
+        let url = FileManager.default.temporaryDirectory.appending(path: "Clip-\(UUID().uuidString).mov")
+        try Data("clip \(number)".utf8).write(to: url)
+        clipURLs[number] = url
+        return CameraClip(url: url, duration: clipDurations[number] ?? 3)
     }
 
     func picture(_ number: Int) async throws -> CameraPicture {

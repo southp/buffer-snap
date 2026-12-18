@@ -150,6 +150,12 @@ extension SnapIdeaSession.Notice {
         switch self {
         case .notTaken:
             "The camera didn't take that picture. Try again."
+        case .clipNotRecorded:
+            "The camera didn't record that clip. Try again."
+        case .clipNotSaved:
+            "Couldn't save that clip. Your iPhone may be full."
+        case .noSound:
+            "Recording without sound, as the microphone is off for BufSnap. You can turn it on in Settings."
         case .notSaved:
             "Couldn't save that picture. Your iPhone may be full."
         case .notRemoved:
