@@ -52,9 +52,9 @@ Tick only these two:
 | Location | all | No | The app never asks for it. It removes the location from every picture and video, and sends none that still has one |
 | Sensitive Info | | No | None |
 | Contacts | | No | None |
-| **User Content** | **Photos or Videos** | **Yes** | The pictures taken with Snap an Idea, and the pictures and videos shared to BufSnap, sent to Buffer as part of an idea |
+| **User Content** | **Photos or Videos** | **Yes** | The pictures and clips taken with Snap an Idea, and the pictures and videos shared to BufSnap, sent to Buffer as part of an idea. A clip's sound, like a shared video's, is part of the video |
 | **User Content** | **Other User Content** | **Yes** | The text of captures, sent to Buffer as ideas |
-| User Content | Audio Data | No | Audio goes only to Apple's speech recognition and is never kept or sent anywhere else. Apple's processing isn't the app's collection |
+| User Content | Audio Data | No | A dictation's audio goes only to Apple's speech recognition and is never kept or sent anywhere else. Apple's processing isn't the app's collection. The sound of a clip recorded in Snap an Idea is the soundtrack of a video, sent as part of it, so it's under Photos or Videos, as a shared video's is (`190-record-clips-in-snap.md`) |
 | User Content | Emails or Text Messages, Gameplay Content, Customer Support | No | None |
 | Browsing History | | No | None |
 | Search History | | No | None |
