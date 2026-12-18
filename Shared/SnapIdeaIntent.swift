@@ -24,6 +24,9 @@ struct SnapIdeaIntent: AppIntent {
         [.background, .foreground(.deferred)]
     }
 
+    /// The Snap an Idea widget's kind, on the Home Screen and the Lock Screen.
+    static let widgetKind = "SnapWidget"
+
     /// Set once by the app at launch: `SnapIdeaModel.open()`.
     @MainActor static var onRun: (@MainActor () -> Void)?
 

@@ -1,20 +1,37 @@
 import SwiftUI
 import WidgetKit
 
-/// A small Home Screen widget that's one Snap an Idea button: a press opens BufSnap on its camera, as the control does
-/// (`docs/decisions/187-snap-home-screen-widget.md`).
+/// The Snap an Idea widget: one button that opens BufSnap on its camera, as the control does. A small one on the Home
+/// Screen (`docs/decisions/187-snap-home-screen-widget.md`) and a round one on the Lock Screen.
 ///
-/// This is only the configuration. Its face is `SnapWidgetView`, so another family can get a face of its own here.
+/// This is only the configuration. Each family has a face of its own: `SnapWidgetView` and `SnapLockScreenView`.
 struct SnapWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SnapWidget", provider: UnchangingWidgetProvider()) { _ in
+        StaticConfiguration(kind: SnapIdeaIntent.widgetKind, provider: UnchangingWidgetProvider()) { _ in
+            SnapWidgetFace()
+        }
+        .configurationDisplayName("Snap an Idea")
+        .description("Opens BufSnap's camera. The pictures you take become one idea.")
+        .supportedFamilies([.systemSmall, .accessoryCircular])
+    }
+}
+
+/// The face for the family the widget was placed as.
+private struct SnapWidgetFace: View {
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        if family == .accessoryCircular {
+            // The face draws the Lock Screen's own backdrop, which the system tints with the wallpaper.
+            SnapLockScreenView()
+                .containerBackground(for: .widget) {
+                    Color.clear
+                }
+        } else {
             SnapWidgetView()
                 .containerBackground(for: .widget) {
                     CaptureWidgetBackground()
                 }
         }
-        .configurationDisplayName("Snap an Idea")
-        .description("Opens BufSnap's camera. The pictures you take become one idea.")
-        .supportedFamilies([.systemSmall])
     }
 }
