@@ -16,10 +16,10 @@ enum SnapWidgetActivity {
         let kind = activity.userInfo?[WidgetCenter.UserInfoKey.kind] as? String
         let family = activity.userInfo?[WidgetCenter.UserInfoKey.family].map { String(describing: $0) }
         guard kind == SnapIdeaIntent.widgetKind else {
-            // Only a widget's details, never anything someone wrote.
+            // Another activity's details could hold anything, so only its type is public.
             let details = String(describing: activity.userInfo ?? [:])
             Logger.snapIdea.notice(
-                "Not the widget's activity: \(activity.activityType, privacy: .public) \(details, privacy: .public)")
+                "Not the widget's activity: \(activity.activityType, privacy: .public) \(details, privacy: .private)")
             return
         }
         // Says which way a press reached the app, for a check on an iPhone (#191).
