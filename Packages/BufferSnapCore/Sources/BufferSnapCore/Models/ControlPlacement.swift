@@ -54,14 +54,7 @@ public enum ControlPlacement: CaseIterable, Hashable, Identifiable, Sendable {
                 GuideStep("Search for “\(control.name)” and tap it.", sketch: .searchForTheControl, control: control),
             ]
         case .lockScreen:
-            [
-                GuideStep("Touch and hold the Lock Screen.", sketch: .touchAndHoldLockScreen),
-                GuideStep("Tap Customize, then Lock Screen if iOS asks.", sketch: .tapCustomize),
-                GuideStep("Tap − on one of the bottom buttons.", sketch: .removeABottomButton),
-                GuideStep(
-                    "Tap + in its place, choose \(control.name), then tap Done.", sketch: .addABottomButton,
-                    control: control),
-            ]
+            lockScreenSteps(for: control)
         case .actionButton:
             [
                 GuideStep("Open Settings and tap Action Button.", sketch: .openActionButtonSettings),
@@ -78,5 +71,28 @@ public enum ControlPlacement: CaseIterable, Hashable, Identifiable, Sendable {
                 GuideStep("Tap Add Widget under \(control.name).", sketch: .addTheWidget, control: control),
             ]
         }
+    }
+
+    /// The bottom buttons, for both controls, then, for a control with a Lock Screen widget, the row under the clock
+    /// instead.
+    private func lockScreenSteps(for control: CaptureControl) -> [GuideStep] {
+        var steps = [
+            GuideStep("Touch and hold the Lock Screen.", sketch: .touchAndHoldLockScreen),
+            GuideStep("Tap Customize, then Lock Screen if iOS asks.", sketch: .tapCustomize),
+            GuideStep("Tap − on one of the bottom buttons.", sketch: .removeABottomButton),
+            GuideStep(
+                "Tap + in its place, choose \(control.name), then tap Done.", sketch: .addABottomButton,
+                control: control),
+        ]
+        if control.hasLockScreenWidget {
+            steps.append(
+                GuideStep(
+                    """
+                    Or, after step 2, tap Add Widgets under the clock, choose BufSnap, tap \(control.name), \
+                    then tap Done.
+                    """,
+                    sketch: .addAWidgetUnderTheClock, control: control))
+        }
+        return steps
     }
 }

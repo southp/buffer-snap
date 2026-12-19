@@ -28,6 +28,8 @@ public struct GuideStep: Sendable {
         case tapCustomize
         case removeABottomButton
         case addABottomButton
+        /// Snap an Idea's widget, added to the row under the clock.
+        case addAWidgetUnderTheClock
         case openActionButtonSettings
         case swipeToControls
         case tapChooseAControl
@@ -54,7 +56,8 @@ public struct GuideStep: Sendable {
             case .dragBufSnapToTheTop:
                 .dragUp
             case .tapPlusAtTopLeft, .tapAddAControl, .searchForTheControl, .tapCustomize,
-                .removeABottomButton, .addABottomButton, .openActionButtonSettings, .tapChooseAControl,
+                .removeABottomButton, .addABottomButton, .addAWidgetUnderTheClock, .openActionButtonSettings,
+                .tapChooseAControl,
                 .tapEditThenAddWidget, .chooseBufSnap, .addTheWidget, .tapShare, .shareToBufSnap, .editTheApps,
                 .addBufSnapToTheFavorites:
                 .tap

@@ -43,6 +43,17 @@ struct ControlGuideViewTests {
         assertScreenSnapshot(of: guide(.homeScreen, for: .snapAnIdea), named: "snapAnIdea-homeScreen")
     }
 
+    /// Snap an Idea's Lock Screen steps, all five: after the bottom buttons, its widget under the clock, whose sketch
+    /// shows it added to the row there.
+    @Test func snapAnIdeaLockScreenSteps() {
+        let steps = List {
+            GuideStepRows(steps: ControlPlacement.lockScreen.steps(for: .snapAnIdea), animatesSketches: false)
+        }
+        .paperInkScreen(title: "Snap an Idea")
+        assertScreenSnapshot(of: steps, named: "snapAnIdea-lockScreenSteps")
+        assertScreenSnapshot(of: steps, named: "snapAnIdea-lockScreenSteps-dark", appearance: .dark)
+    }
+
     /// At the largest text size, a step's number stays small enough to see its sketch.
     @Test func stepsLargestText() {
         let steps = List {

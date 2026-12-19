@@ -88,15 +88,37 @@ struct ControlPlacementTests {
         #expect(texts(of: .homeScreen, for: .snapAnIdea).last == "Tap Add Widget under Snap an Idea.")
     }
 
-    /// Both controls have the same steps and sketches, and each step names its own control and no other.
+    /// Both controls have the same steps and sketches, and each step names its own control and no other. Snap an
+    /// Idea's Lock Screen page has one more, after them.
     @Test(arguments: ControlPlacement.allCases)
     func bothControlsShareTheSteps(placement: ControlPlacement) {
         let dictate = texts(of: placement, for: .dictateAnIdea)
-        let snap = texts(of: placement, for: .snapAnIdea)
+        let snap = texts(of: placement, for: .snapAnIdea).prefix(dictate.count)
 
-        #expect(snap == dictate.map { $0.replacingOccurrences(of: "Dictate an Idea", with: "Snap an Idea") })
-        #expect(snap != dictate)
-        #expect(sketches(of: placement, for: .snapAnIdea) == sketches(of: placement, for: .dictateAnIdea))
+        #expect(Array(snap) == dictate.map { $0.replacingOccurrences(of: "Dictate an Idea", with: "Snap an Idea") })
+        #expect(Array(snap) != dictate)
+        #expect(
+            Array(sketches(of: placement, for: .snapAnIdea).prefix(dictate.count))
+                == sketches(of: placement, for: .dictateAnIdea))
+    }
+
+    /// Only Snap an Idea's widget goes under the clock: a Lock Screen tap may only open the app, which is pointless
+    /// for a dictation.
+    @Test func onlySnapAnIdeaHasALockScreenWidget() {
+        #expect(CaptureControl.allCases.filter(\.hasLockScreenWidget) == [.snapAnIdea])
+    }
+
+    /// Snap an Idea's Lock Screen page ends with its widget, under the clock, in place of the bottom buttons.
+    @Test func snapAnIdeasLockScreenStepsEndWithTheWidget() {
+        let steps = ControlPlacement.lockScreen.steps(for: .snapAnIdea)
+
+        #expect(steps.count == 5)
+        #expect(
+            String(localized: steps[4].text)
+                == "Or, after step 2, tap Add Widgets under the clock, choose BufSnap, "
+                + "tap Snap an Idea, then tap Done.")
+        #expect(steps[4].sketch == .addAWidgetUnderTheClock)
+        #expect(steps[4].control == .snapAnIdea)
     }
 
     /// A sketch shows the control of the step it's drawn for: its symbol is all that tells the two apart.
@@ -104,7 +126,10 @@ struct ControlPlacementTests {
     func theSketchesShowTheirOwnControl(control: CaptureControl) {
         let steps = control.placements.flatMap { $0.steps(for: control) }
 
-        for step in steps where [.searchForTheControl, .addABottomButton, .addTheWidget].contains(step.sketch) {
+        let showingTheControl: [GuideStep.Sketch] = [
+            .searchForTheControl, .addABottomButton, .addAWidgetUnderTheClock, .addTheWidget,
+        ]
+        for step in steps where showingTheControl.contains(step.sketch) {
             #expect(step.control == control)
         }
     }
