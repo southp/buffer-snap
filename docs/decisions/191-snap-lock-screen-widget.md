@@ -34,9 +34,9 @@ app. Snap opens the app anyway, so that's no reason here, as long as the app ope
 activity, and the camera was the first thing shown after the launch screen's Doodle Bulb, from a cold start and from
 the background, with no microphone prompt over it. The simulator can't lock, so that was its Lock Screen while unlocked.
 
-**Not verified on an iPhone yet:** whether a tap on a locked iPhone opens the app, with the activity, once it's
-unlocked, from a cold start and from the background. If neither path reaches the camera there, the widget goes
-(#191 says to stop and report first).
+**What an iPhone showed (iPhone 16 Pro, iOS 27.2.1, the owner, 2026-12-18):** a tap on the widget on a locked iPhone
+opened the camera first once it was unlocked, from a cold start and from the background. Which path fired wasn't
+recorded, so the app keeps both.
 
 Rejected: `widgetURL` with a `buffersnap://` link (any app could open it), and a face without a button, which would
-leave the activity as the only path, before an iPhone has shown which one works.
+leave the activity as the only path while nobody knows which one an iPhone takes.
