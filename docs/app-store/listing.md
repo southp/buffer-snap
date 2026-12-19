@@ -25,10 +25,10 @@ Hands-free ideas for Buffer
 ## Promotional text (version page, ≤170, can change without a review)
 
 ```
-Say it, snap it or share it, and it's on its way to Buffer. Pictures and words you capture close together become one idea, ready to turn into a post.
+Say it, snap it or share it, and it's on its way to Buffer. Snap pictures or short clips from a widget or a control. What you capture close together becomes one idea.
 ```
 
-149 characters. It's the first thing under the screenshots, so it says what the app does. #95's "Free and open source"
+166 characters. It's the first thing under the screenshots, so it says what the app does. #95's "Free and open source"
 line was turned down here for not saying that, and it stays in the description.
 
 ## Description (version page, ≤4000)
@@ -40,7 +40,7 @@ SAY IT
 Press "Dictate an Idea" and start talking. The app stays closed: your words show up live on the Lock Screen and in the Dynamic Island. Press again, tap Stop or pause for 3 seconds, and it's saved.
 
 SNAP IT
-Press "Snap an Idea" and BufSnap opens on its camera. Take up to 10 pictures and tap Done. They go to Buffer and aren't saved to your Photos.
+Press "Snap an Idea" and BufSnap opens on its camera. Tap the shutter for a picture, or hold it to record a clip with sound, up to a minute. Take up to 10 and tap Done. They go to Buffer and aren't saved to your Photos.
 
 SHARE IT
 Already have the picture or the video? Select it in Photos or another app, tap Share, then BufSnap.
@@ -49,7 +49,7 @@ PICTURES AND WORDS, ONE IDEA
 Snap a picture, then say what it's about. What you capture within 5 minutes of each other becomes one idea in your Buffer account, ready to turn into a post. You choose how long that time is, or turn it off.
 
 ONE PRESS AWAY
-Add Dictate an Idea and Snap an Idea to Control Center, the Action button or the Lock Screen's bottom buttons. Dictate an Idea is a Home Screen widget too. BufSnap shows you how, step by step.
+Add Dictate an Idea and Snap an Idea to Control Center, the Action button, the Lock Screen's bottom buttons or the Home Screen. Snap an Idea also fits under the Lock Screen's clock. BufSnap shows you how, step by step.
 
 WORKS OFFLINE
 No signal? Captures are kept on your iPhone and sent once you're back online. iOS decides when BufSnap may send in the background, so it can take a while. To send at once, open the app and tap Send now.
@@ -58,7 +58,7 @@ ONE LIST
 Open the app to see everything you've captured and whether it has reached Buffer yet. If something couldn't be sent, it says what would help.
 
 PRIVATE BY DESIGN
-No account of ours, no servers of ours, no analytics, no ads, no tracking. BufSnap removes the location from every picture and video before sending it. Apple's speech recognition turns your voice into text, and no recording is kept. Your ideas go only to your Buffer account.
+No account of ours, no servers of ours, no analytics, no ads, no tracking. BufSnap removes the location from every picture and video before sending it. Apple's speech recognition turns what you dictate into text, and no recording of it is kept. Your ideas go only to your Buffer account.
 
 FREE AND OPEN SOURCE
 BufSnap is free, with no in-app purchases, and its code is open (MIT). Take a look, report a problem or suggest an idea: github.com/southp/buffer-snap
@@ -66,8 +66,9 @@ BufSnap is free, with no in-app purchases, and its code is open (MIT). Take a lo
 Capturing works without an account, and sending ideas to Buffer needs a Buffer account. BufSnap isn't made by Buffer.
 ```
 
-2,046 characters. Written for 1.2: until then it spoke only of dictating. A description belongs to a version, so it goes live
-with 1.2. Not promised, because the app can't: recording video, editing, and sending at a set time with the app closed.
+2,162 characters. Written for 1.2: until then it spoke only of dictating. #192 added clips and the Snap an Idea widgets. A
+description belongs to a version, so it goes live with 1.2. Not promised, because the app can't: recording more than a minute,
+editing, and sending at a set time with the app closed.
 
 ## What's New in This Version (version page, ≤4000, from 1.1)
 
@@ -78,11 +79,12 @@ Write a new one for each version, about what users will notice, not how it's bui
 ```
 Now there are three ways to capture an idea: say it, snap it or share it.
 
-• Snap it: the new Snap an Idea opens BufSnap on its camera with one press. Take up to 10 pictures, then tap Done. Add it to Control Center, the Action button or the Lock Screen.
+• Snap it: the new Snap an Idea opens BufSnap on its camera with one press. Tap for a picture, or hold to record a clip with sound, up to a minute. Take up to 10, then tap Done.
+• Put Snap an Idea in Control Center, on the Action button or the Lock Screen, or add it as a widget on the Home Screen or under the Lock Screen's clock.
 • Share it: send pictures and videos to BufSnap from Photos and other apps.
 • Pictures and words become one idea when you capture them within 5 minutes of each other. Snap a picture, then say what it's about.
 • BufSnap removes the location from every picture and video before sending it.
-• The list shows your pictures and videos, how sending them is going, and what would help if one can't be sent.
+• The list shows your pictures and videos, how sending them is going, and what would help if one can't be sent. An idea made of several captures shows one status.
 • How to Capture, in the account menu, shows all three ways step by step.
 
 ALREADY SIGNED IN? BufSnap asks you to sign in to Buffer again the first time you send a picture or video, because Buffer needs your OK for those. Ideas with only text keep sending as before.
@@ -90,8 +92,8 @@ ALREADY SIGNED IN? BufSnap asks you to sign in to Buffer again the first time yo
 Ideas are sent by themselves, but iOS decides when, so it can take a while. To send at once, open BufSnap and tap Send now.
 ```
 
-1,045 characters. For 1.2 (#167), from the Snap milestone's issues that users can notice: #160, #161, #162, #163, #164,
-#165 and #166.
+1,249 characters. For 1.2 (#167), from the Snap milestone's issues that users can notice: #160, #161, #162, #163, #164,
+#165 and #166, then the feedback round's #187, #189, #190 and #191 (#192).
 
 ### 1.1.1
 
