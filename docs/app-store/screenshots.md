@@ -29,7 +29,7 @@ required for builds on the iOS 27.1 SDK or later from April 2027, not yet.
 | `1-captures.png` | The capture list: three pictures and the words about them, waiting to go as one idea, then a video and words that were sent as one. The account's picture is on the chip | The app on the simulator, with sample captures |
 | `2-guide.png` | "How to Capture": say it, snap it or share it, and that pictures and words become one idea | The app on the simulator |
 | `3-dictate.png` | "Press. Speak. Done.": the Live Activity listening, then saved | Snapshot-test renders on a plain background |
-| `4-widget.png` | "One press away": the Dictate widget | Snapshot-test render on a plain background |
+| `4-widget.png` | "One press away": the Dictate an Idea and Snap an Idea widgets | Snapshot-test renders on a plain background |
 | `5-batching.png` | The batching setting | The app on the simulator |
 
 - **The simulator can't show a Live Activity or a widget with real content,** so 3 and 4 put the snapshot tests'

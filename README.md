@@ -8,7 +8,7 @@ or have an idea? [Open an issue](https://github.com/southp/buffer-snap/issues).
   <img src="docs/screenshots/1-captures.png" width="160" alt="The capture list: three pictures and the words about them, waiting to be sent as one idea">
   <img src="docs/screenshots/2-guide.png" width="160" alt="How to Capture: say it, snap it or share it">
   <img src="docs/screenshots/3-dictate.png" width="160" alt="Press, speak, done: the Live Activity listening, then saved">
-  <img src="docs/screenshots/4-widget.png" width="160" alt="The Dictate widget on the Home Screen">
+  <img src="docs/screenshots/4-widget.png" width="160" alt="The Dictate an Idea and Snap an Idea widgets on the Home Screen">
   <img src="docs/screenshots/5-batching.png" width="160" alt="The batching setting">
 </p>
 
