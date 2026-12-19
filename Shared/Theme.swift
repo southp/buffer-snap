@@ -19,7 +19,8 @@ enum Theme {
     static let muted = Color("Muted")
     /// Lines inside a card.
     static let divider = Color("Divider")
-    /// Primary buttons, Stop and the accent. Put `onColor` text on it, never white.
+    /// Primary buttons, Stop and the accent. Put `onColor` text on it, never white. The one exception is the Delete
+    /// swipe action, whose icon iOS always draws white (`docs/decisions/199-delete-swipe-action-is-tomato.md`).
     static let tomato = Color("Tomato")
     /// The accent as text on paper or a card, such as "Send now".
     static let tomatoText = Color("TomatoText")
