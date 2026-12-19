@@ -550,7 +550,7 @@ store-screenshots: build
     snapshots="AppTests/__Snapshots__"
     # The renders the captions frame. A renamed snapshot test must be renamed here too.
     for render in DictationActivityViewTests/listeningWithWords.listeningWithWords.png \
-        DictationActivityViewTests/saved.saved.png WidgetViewTests/dictate.dictate.png; do
+        DictationActivityViewTests/saved.saved.png WidgetViewTests/dictate.dictate.png WidgetViewTests/snap.snap.png; do
         if [[ ! -f "$snapshots/$render" ]]; then
             echo "error: no $snapshots/$render. Point the recipe at the snapshot that replaced it." >&2
             exit 1
@@ -570,7 +570,8 @@ store-screenshots: build
             "$snapshots/DictationActivityViewTests/saved.saved.png" 88 1
         frame "$width" "$height" "One press away" "Control Center, the Action button, the Lock Screen or the Home Screen." \
             "$dir/4-widget.png" \
-            "$snapshots/WidgetViewTests/dictate.dictate.png" 44 0
+            "$snapshots/WidgetViewTests/dictate.dictate.png" 40 0 \
+            "$snapshots/WidgetViewTests/snap.snap.png" 40 0
 
         # Its own simulator per model and worktree, as for tests, so nothing else's state shows.
         udid="$(SIM_DEVICE="$model" just _sim-udid)"
