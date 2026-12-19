@@ -15,6 +15,10 @@ and the app takes either:
 - **iOS only opens the app**, with an `NSUserActivity` whose type is the widget's kind, `SnapWidget`, and whose
   `WidgetCenter.UserInfoKey.kind` says so too. `SnapWidgetActivity` opens the camera from that, only for that kind.
 
+The How to Capture guide's Lock Screen page for Snap an Idea gets a fifth step after the bottom buttons' four: "Or,
+after step 2, tap Add Widgets under the clock, choose BufSnap, tap Snap an Idea, then tap Done", with a sketch of the
+widget in the row under the clock. Dictate an Idea's page keeps its four. The support page says the same.
+
 This supersedes the part of `81-only-the-dictate-widget.md` that leaves BufSnap without a Lock Screen widget. Dictate
 an Idea still has none: a dictation is pointless if the tap only opens the app.
 

@@ -26,6 +26,12 @@ public enum CaptureControl: CaseIterable, Hashable, Sendable {
         }
     }
 
+    /// Whether its widget also goes in the Lock Screen's row under the clock. Only Snap an Idea's does: a tap there may
+    /// only open the app, which is pointless for a dictation (`docs/decisions/191-snap-lock-screen-widget.md`).
+    public var hasLockScreenWidget: Bool {
+        self == .snapAnIdea
+    }
+
     /// Where it can go, in the guide's order: everywhere, as each one has a Home Screen widget too
     /// (`docs/decisions/187-snap-home-screen-widget.md`).
     public var placements: [ControlPlacement] {

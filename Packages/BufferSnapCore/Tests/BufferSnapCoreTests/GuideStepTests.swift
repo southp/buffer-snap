@@ -30,6 +30,7 @@ struct GuideStepTests {
                 .tapCustomize: .tap,
                 .removeABottomButton: .tap,
                 .addABottomButton: .tap,
+                .addAWidgetUnderTheClock: .tap,
                 .openActionButtonSettings: .tap,
                 .swipeToControls: .swipeLeft,
                 .tapChooseAControl: .tap,

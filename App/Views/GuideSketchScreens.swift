@@ -67,6 +67,15 @@ struct SketchLockScreen: View {
     }
 }
 
+/// The Lock Screen's row of widgets under the clock, as iOS outlines it while it's customized.
+struct SketchWidgetRow: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 5, style: .continuous)
+            .strokeBorder(Theme.ink, style: StrokeStyle(lineWidth: 1, dash: [2.5, 2]))
+            .frame(width: 42, height: 20)
+    }
+}
+
 /// Rows of settings or apps, as an icon and a line each, from `top` down. The `highlighted` one, if any, is Sun, with,
 /// if `showsAppIcon`, BufSnap's bulb as its icon. While `editing`, each has what iOS adds to it.
 struct SketchListRows: View {

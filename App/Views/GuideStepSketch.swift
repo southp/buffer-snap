@@ -84,6 +84,13 @@ struct GuideStepSketch: View {
                 }
                 SketchCircle(diameter: 14).position(x: 37, y: 67)
             }
+        case .addAWidgetUnderTheClock:
+            SketchPhone {
+                SketchLockScreen().opacity(0.35)
+                SketchWidgetRow().position(x: 25, y: 43)
+                control(diameter: 14).position(x: 25, y: 43)
+                touch(x: 32, y: 50)
+            }
         case .openActionButtonSettings:
             SketchPhone(sideButton: true) {
                 SketchListRows(highlighted: 1)
