@@ -144,6 +144,10 @@ struct CaptureListView: View {
                             Button("Delete", systemImage: "trash", role: .destructive) {
                                 onDelete(capture)
                             }
+                            // iOS fills the circle with the tint and always draws the icon white, so it can't
+                            // be RootView's Ink, which is cream in dark mode
+                            // (docs/decisions/199-delete-swipe-action-is-tomato.md).
+                            .tint(Theme.tomato)
                         }
                     }
                 } header: {
