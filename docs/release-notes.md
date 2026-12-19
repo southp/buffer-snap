@@ -20,8 +20,12 @@ Ideas from pictures and videos too, now that
 [Buffer's API takes media uploads](https://buffer.com/resources/api-media-uploads/). There are three ways to capture: say
 it, snap it or share it.
 
-- **Snap an Idea:** a control that opens BufSnap on its camera, for up to 10 pictures at a time
-  ([#165](https://github.com/southp/buffer-snap/issues/165)).
+- **Snap an Idea:** a control that opens BufSnap on its camera, for up to 10 pictures and clips at a time
+  ([#165](https://github.com/southp/buffer-snap/issues/165)). Tap its white shutter for a picture
+  ([#188](https://github.com/southp/buffer-snap/issues/188)), or hold it to record a clip with sound, up to a minute
+  ([#190](https://github.com/southp/buffer-snap/issues/190)).
+- **Snap an Idea widgets** on the Home Screen ([#187](https://github.com/southp/buffer-snap/issues/187)) and under the Lock
+  Screen's clock ([#191](https://github.com/southp/buffer-snap/issues/191)).
 - **Share pictures and videos to BufSnap** from Photos and other apps
   ([#164](https://github.com/southp/buffer-snap/issues/164)). iOS starts BufSnap to send them
   ([#170](https://github.com/southp/buffer-snap/issues/170)).
@@ -30,7 +34,8 @@ it, snap it or share it.
 - **The location is removed** from every picture and video before it's sent, and large ones are made to fit Buffer's
   limits ([#160](https://github.com/southp/buffer-snap/issues/160)).
 - **Pictures and videos in the list,** with how sending them is going and what would help if one can't be sent
-  ([#163](https://github.com/southp/buffer-snap/issues/163)).
+  ([#163](https://github.com/southp/buffer-snap/issues/163)), and one status for an idea made of several captures
+  ([#189](https://github.com/southp/buffer-snap/issues/189)).
 - **Signing in to Buffer again,** once, the first time a picture or video is sent: sign-ins from before 1.2 can't upload
   ([#162](https://github.com/southp/buffer-snap/issues/162)).
 - **How to Capture:** a guide to all three ways, in place of the one to adding Dictate an Idea

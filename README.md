@@ -21,7 +21,7 @@ At least for me, it never comes when I sit still and have all the creation tools
 The goal is the fewest touches between an idea and Buffer Create. There are three ways to capture one. The last two are new in 1.2:
 
 - **Say it:** "Dictate an Idea" listens without opening the app.
-- **Snap it:** "Snap an Idea" opens the app on its camera. Take up to 10 pictures, then tap Done.
+- **Snap it:** "Snap an Idea" opens the app on its camera. Tap the shutter for a picture, or hold it for a clip of up to a minute. Take up to 10, then tap Done.
 - **Share it:** send pictures and videos to BufSnap from Photos or another app.
 
 Pictures and words captured within 5 minutes of each other become one idea. BufSnap removes the location from every picture and video before sending it.
@@ -30,7 +30,7 @@ Pictures and words captured within 5 minutes of each other become one idea. BufS
 
 Capture starts once the phone is unlocked, which with Face ID is usually just a glance. [Testing on a real iPhone](docs/spikes/locked-capture.md) showed what iOS allows on a locked phone, and [why we don't build on it](docs/decisions/10-unlocked-capture.md).
 
-1. Capturing starts outside the app, in one of the three ways above. Both controls go in Control Center, on the Action button or in the Lock Screen's bottom buttons.
+1. Capturing starts outside the app, in one of the three ways above. Both controls go in Control Center, on the Action button or in the Lock Screen's bottom buttons, and both are Home Screen widgets too. Snap an Idea also goes under the Lock Screen's clock.
 2. The main app provides the following.
    1. Authenticate the API access through a Buffer account, when you want ideas sent. Until then the app is in offline mode: everything stays on this iPhone and capturing works the same.
    2. View what's being captured
@@ -46,7 +46,7 @@ Capture starts once the phone is unlocked, which with Face ID is usually just a 
    | Capture | How | When |
    |---|---|---|
    | Dictated text | Press the control or a widget, speak, press again or pause | 1.0 |
-   | Up to 10 pictures at once | Press the "Snap an Idea" control and shoot: each picture joins a strip above the shutter. Then tap Done | 1.2 |
+   | Up to 10 pictures and clips at once | Press "Snap an Idea", as a control or a widget, and shoot: tap the shutter for a picture, or hold it for a clip with sound of up to a minute. Each one joins a strip above the shutter. Then tap Done | 1.2 |
    | Pictures and videos you already have | Share them to BufSnap from Photos or another app | 1.2 |
 
 4. Smart batching: captures with less than 5 minutes between them (configurable) become one Buffer Create idea, pictures and words together. An idea holds up to 10 pictures and videos, so more than that become several.
