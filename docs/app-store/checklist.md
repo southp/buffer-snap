@@ -49,7 +49,8 @@ From 1.1 on, only these steps apply. Age rating, pricing and export compliance c
 unless [listing.md](listing.md) has a new subtitle.
 
 1. **Smoke-test the newest build on TestFlight** on a real iPhone: dictate from the control with the app closed, sign
-   in, snap a picture, share one, and check that each reaches Buffer.
+   in, snap a picture, hold the shutter for a clip, share a picture, and check that each reaches Buffer. **For 1.2,**
+   also open the camera from both Snap an Idea widgets: on the Home Screen, and under the clock of a locked iPhone.
 2. **Retake the screenshots** if what they show changed: `just store-screenshots` ([screenshots.md](screenshots.md)).
 3. **Sign in to the demo Buffer account** once from that build, and send a picture
    ([app-review-notes.md](app-review-notes.md)). Then check that the pages in step 3 at the top are up to date.
@@ -60,7 +61,8 @@ unless [listing.md](listing.md) has a new subtitle.
    - **Screenshots:** replace them only if step 2 retook them.
    - **Build:** pick the newest build of that version.
    - **App Review Information → Notes:** paste [app-review-notes.md](app-review-notes.md)'s, in case they changed.
-     The demo account's sign-in carries over.
+     The demo account's sign-in carries over. **1.2** asks for the camera, and its microphone prompt now also names a
+     clip's sound (`App/target.yml`): the notes' step 7 says when App Review sees each.
    - **Version release:** "Automatically release this version".
 6. **App Privacy:** change and **Publish** only if [app-privacy.md](app-privacy.md) changed. **1.2 does change it:** Photos or
    Videos is new, and "What to change for 1.2" there has the exact answers. Publishing takes effect at once, so do it

@@ -9,7 +9,7 @@ the [privacy policy](https://southp.github.io/buffer-snap/privacy/). Why each on
 **One new data type: Photos or Videos.** Everything else stays as it is in App Store Connect.
 
 1. **App Privacy → Data Types → Edit.** Under **User Content**, tick **Photos or Videos**. Leave **Other User Content**
-   ticked, and everything else unticked. Save.
+   ticked, and everything else unticked, Audio Data too: a clip's sound is part of its video. Save.
 2. **Set up Photos or Videos:**
    - How it's used: tick only **App Functionality**
    - Linked to the user's identity: **Yes**
