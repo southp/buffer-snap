@@ -24,7 +24,9 @@ Your name, phone and email, which only Apple sees.
 
 ## Notes
 
-Paste this into **Notes**. It's 3,953 characters, under the 4,000-character limit, and 3,994 if each line break counts as two.
+Paste this into **Notes**. It's 3,953 characters, under the 4,000-character limit: the fenced block's characters, each
+line break counted as one. If App Store Connect counts each line break as two (CRLF), it's 3,994, so the real margin is
+6 characters. Recount both ways after any edit.
 
 ```
 BufSnap sends ideas to a Buffer account. Capturing works without one, but sending needs one, so please use the demo account above.

@@ -61,8 +61,9 @@ unless [listing.md](listing.md) has a new subtitle.
    - **Screenshots:** replace them only if step 2 retook them.
    - **Build:** pick the newest build of that version.
    - **App Review Information → Notes:** paste [app-review-notes.md](app-review-notes.md)'s, in case they changed.
-     The demo account's sign-in carries over. **1.2** asks for the camera, and its microphone prompt now also names a
-     clip's sound (`App/target.yml`): the notes' step 7 says when App Review sees each.
+     The demo account's sign-in carries over. **1.2** asks for the camera the first time Snap an Idea opens (the
+     notes' step 7). The microphone is still asked for at first launch (step 1), and its prompt now also names a clip's
+     sound (`App/target.yml`).
    - **Version release:** "Automatically release this version".
 6. **App Privacy:** change and **Publish** only if [app-privacy.md](app-privacy.md) changed. **1.2 does change it:** Photos or
    Videos is new, and "What to change for 1.2" there has the exact answers. Publishing takes effect at once, so do it
