@@ -20,8 +20,8 @@ extension isn't in the App Group (`docs/decisions/106-widget-without-app-group.m
 change (`UnchangingWidgetProvider`), so nothing needs to reload a timeline.
 
 Both widgets draw the same face, `CaptureWidgetFace`, with their own symbol and intent. Keep a widget's face
-(`…WidgetView`) apart from its configuration (`…Widget`), so another family, such as a Lock Screen one, gets a face of
-its own without touching the Home Screen's. The bundle lists `DictateWidget` and `SnapWidget` next to each other, which
+(`…WidgetView`) apart from its configuration (`…Widget`), so another family gets a face of its own without touching
+the Home Screen's, as `SnapWidget` picks `SnapLockScreenView` for the Lock Screen. The bundle lists `DictateWidget` and `SnapWidget` next to each other, which
 is what puts them side by side in the gallery.
 
 ## Dictating without opening the app
@@ -42,15 +42,17 @@ is what puts them side by side in the gallery.
 
 ## Opening the camera
 
-`SnapIdeaIntent` is a plain `AppIntent` in `Shared/`, with an `onRun` hook like the dictation's. The control and the
-Home Screen widget both run it, the widget with `Button(intent:)`: never give either a URL, which any other app could
-open too (`docs/decisions/187-snap-home-screen-widget.md`).
+`SnapIdeaIntent` is a plain `AppIntent` in `Shared/`, with an `onRun` hook like the dictation's. The control and both
+of the widget's faces run it, the faces with `Button(intent:)`: never give any of them a URL, which any other app
+could open too (`docs/decisions/187-snap-home-screen-widget.md`).
 
 - **The Lock Screen face may not run the intent.** On the simulator, a tap on it only opened the app, as decision 81
   found on an iPhone, with an `NSUserActivity` whose type and `WidgetCenter.UserInfoKey.kind` are the widget's kind,
-  `SnapIdeaIntent.widgetKind`. `SnapWidgetActivity` opens the camera from that, through the same `onRun`. Keep the
-  kind, or placed widgets and that path both break (`docs/decisions/191-snap-lock-screen-widget.md`). Both paths log
-  which one fired: in Console, `subsystem:me.southp.buffersnap category:snapIdea`.
+  `SnapIdeaIntent.widgetKind`. `SnapWidgetActivity` opens the camera from that, through the same `onRun`. On an
+  iPhone the camera opened first, locked, from a cold start and from the background, but which path fired wasn't
+  recorded, so keep both. Keep the kind too, or placed widgets and that path both break
+  (`docs/decisions/191-snap-lock-screen-widget.md`). Both paths log which one fired: in Console,
+  `subsystem:me.southp.buffersnap category:snapIdea`.
 - **Don't change its `supportedModes`.** `.foreground(.deferred)` is what makes iOS 26 run it before the app is on screen.
   With `openAppWhenRun` alone, which iOS 18 to 25 use, the app drew the list and asked for the microphone first
   (`docs/decisions/165-camera-from-the-control.md`).
@@ -99,7 +101,7 @@ brand (`docs/decisions/103-filled-bulb-dictate-symbol.md`).
 
 ## Seeing it run
 
-`AppTests/WidgetViewTests.swift` snapshots both widgets' faces, and `AppTests/DictationActivityViewTests.swift` each
+`AppTests/WidgetViewTests.swift` snapshots both widgets' faces, Snap an Idea's Lock Screen one included, and `AppTests/DictationActivityViewTests.swift` each
 state of the Live Activity on the Lock Screen. To see them for real, run the app (`just run`) and add the widgets
 from the gallery. The control also works on the simulator: open Control Center, tap the + at the top left, then
 "Add a Control".

@@ -40,8 +40,15 @@ Views live in `App/Views/`. `BufferSnapApp` is the composition root: it builds `
 
 ## The camera
 
-Snap an Idea's control and its Home Screen widget are the only ways to the camera: never add a button for it in the
-app (`docs/decisions/165-camera-from-the-control.md`, `docs/decisions/187-snap-home-screen-widget.md`). `SnapIdeaModel.session` says whether it's open.
+Snap an Idea's control and its widget, on the Home Screen and on the Lock Screen, are the only ways to the camera: never
+add a button for it in the app (`docs/decisions/165-camera-from-the-control.md`,
+`docs/decisions/187-snap-home-screen-widget.md`, `docs/decisions/191-snap-lock-screen-widget.md`).
+`SnapIdeaModel.session` says whether it's open.
+
+- **Two ways in, both to `SnapIdeaModel.open()`:** `SnapIdeaIntent.onRun`, which the control and the widgets run, and
+  `SnapWidgetActivity`, for a Lock Screen tap that only opens the app with an `NSUserActivity` naming the widget's kind
+  (`BufferSnapApp`'s `onContinueUserActivity`). Keep both: on an iPhone the camera opened first from the Lock Screen,
+  but which one fired wasn't recorded. Never open it from a URL, which any other app could open too.
 
 - **Every picture and clip goes through `environment.mediaInbox`**, in `SnapIdeaSession`. Never keep one in memory as if
   it were saved (`docs/decisions/165-camera-session.md`).
