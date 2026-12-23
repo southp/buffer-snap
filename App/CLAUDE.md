@@ -38,6 +38,18 @@ Views live in `App/Views/`. `BufferSnapApp` is the composition root: it builds `
   machine and every day. Snapshot tests count from `Capture.samplesReferenceDate`, the date `Capture.samples()` is
   dated against.
 
+## Texts
+
+Every text someone reads or hears is in one String Catalog, `Shared/Localizable.xcstrings`, for the app, the widget, the
+share extension and Core (`docs/decisions/100-one-string-catalog.md`).
+
+- **Write the English text in the code**, as `Text("…")` or a `LocalizedStringResource`, never as a `String`. For a text
+  that isn't ours, such as the words of an idea, use `Text(verbatim:)`.
+- **Then run `just strings`** and commit the catalog. `just test` fails while the two differ.
+- **Where a `String` is needed**, use `LocalizedStringResource.text(in: locale)` with the environment's locale.
+- **Never assign `? :` to an optional `LocalizedStringResource`:** the compiler leaves its second text out of the catalog.
+- **The permission prompts** are in `App/target.yml` and, in every language, in `App/InfoPlist.xcstrings`. Change both.
+
 ## The camera
 
 Snap an Idea's control and its widget, on the Home Screen and on the Lock Screen, are the only ways to the camera: never
