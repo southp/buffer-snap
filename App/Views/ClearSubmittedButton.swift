@@ -21,7 +21,7 @@ struct ClearSubmittedButton: View {
         .buttonStyle(.paperInkChip)
         // In the toolbar, it was squeezed down to its first letter without this.
         .fixedSize()
-        .confirmationDialog(confirmation.title, isPresented: $isConfirming, titleVisibility: .visible) {
+        .confirmationDialog(Text(confirmation.title), isPresented: $isConfirming, titleVisibility: .visible) {
             Button("Clear", role: .destructive, action: onClear)
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -32,8 +32,8 @@ struct ClearSubmittedButton: View {
 
 /// What Clear Submitted asks before it removes anything, for `ideaCount` ideas.
 struct ClearSubmittedConfirmation: Equatable {
-    let title: String
-    let message: String
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
 
     init(ideaCount: Int) {
         if ideaCount == 1 {

@@ -66,7 +66,7 @@ struct BatchingSettingsView: View {
 
     private func label(for option: TimeInterval) -> String {
         guard option > BatchWindow.off else {
-            return String(localized: "Off")
+            return LocalizedStringResource("Off").text(in: locale)
         }
         return Duration.seconds(option).formatted(.units(allowed: [.minutes], width: .wide).locale(locale))
     }

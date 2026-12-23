@@ -28,7 +28,7 @@ struct DictationLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     // The island is always black, so the system's white and grey stay, in Inter.
-                    Text(status.detail)
+                    status.detail
                         .font(.inter(.body))
                         .foregroundStyle(status.words.isEmpty ? .secondary : .primary)
                         .lineLimit(3)

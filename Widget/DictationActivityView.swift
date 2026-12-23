@@ -22,7 +22,7 @@ struct DictationActivityView: View {
                     DictationStopButton()
                 }
             }
-            Text(status.detail)
+            status.detail
                 .font(.inter(.body))
                 .foregroundStyle(status.words.isEmpty ? Theme.muted : Theme.ink)
                 .lineLimit(3)
@@ -37,8 +37,12 @@ struct DictationTitle: View {
     let status: DictationStatus
 
     var body: some View {
-        Label(status.title, systemImage: status.symbolName)
-            .foregroundStyle(status.tint)
+        Label {
+            Text(status.title)
+        } icon: {
+            Image(systemName: status.symbolName)
+        }
+        .foregroundStyle(status.tint)
     }
 }
 
@@ -84,7 +88,7 @@ struct DictationStopButton: View {
 }
 
 extension DictationStatus {
-    var title: String {
+    var title: LocalizedStringResource {
         switch phase {
         case .listening:
             "Listening"
@@ -103,19 +107,23 @@ extension DictationStatus {
         }
     }
 
-    /// The words, or what to do about it when there are none to show.
-    var detail: String {
+    /// The words as they were heard, or what to do about it when there are none to show.
+    var detail: Text {
         switch phase {
         case .listening, .finishing, .saved:
-            words.isEmpty ? "Say your idea" : words
+            if words.isEmpty {
+                Text("Say your idea")
+            } else {
+                Text(verbatim: words)
+            }
         case .nothingHeard:
-            "Nothing was saved."
+            Text("Nothing was saved.")
         case .needsPermission:
-            "Open BufSnap to allow the microphone and speech recognition, or turn them on in Settings."
+            Text("Open BufSnap to allow the microphone and speech recognition, or turn them on in Settings.")
         case .couldNotListen:
-            "Try again in a moment."
+            Text("Try again in a moment.")
         case .couldNotSave:
-            "Open BufSnap and try again."
+            Text("Open BufSnap and try again.")
         }
     }
 

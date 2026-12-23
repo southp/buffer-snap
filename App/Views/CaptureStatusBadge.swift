@@ -25,7 +25,7 @@ struct CaptureStatusBadge: View {
 
 extension Capture.Status {
     /// What its pill says, and what VoiceOver reads where the pill is part of something else.
-    var displayName: String {
+    var displayName: LocalizedStringResource {
         switch self {
         case .pending:
             "Pending"
