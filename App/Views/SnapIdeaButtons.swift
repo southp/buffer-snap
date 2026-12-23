@@ -64,7 +64,7 @@ struct SnapShutterButton: View {
             .accessibilityElement()
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(isRecording ? "Stop Recording" : "Take Picture")
-            .accessibilityHint(isRecording ? "" : "Hold to record a clip.")
+            .accessibilityHint(isRecording ? Text(verbatim: "") : Text("Hold to record a clip."))
             .accessibilityAction {
                 if isRecording {
                     actions.stopRecording()

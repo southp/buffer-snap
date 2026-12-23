@@ -97,7 +97,7 @@ struct CaptureRow: View {
 
     /// What's in the capture besides its text: "3 pictures, 1 video", or its kind's name.
     private var contents: String {
-        counts.isEmpty ? capture.kind.displayName : counts.text(locale: locale)
+        counts.isEmpty ? capture.kind.displayName.text(in: locale) : counts.text(locale: locale)
     }
 
     private var symbolName: String {
@@ -126,7 +126,7 @@ extension Capture.Kind {
     }
 
     /// The name shown when a capture has no text.
-    fileprivate var displayName: String {
+    fileprivate var displayName: LocalizedStringResource {
         switch self {
         case .text:
             "Text"

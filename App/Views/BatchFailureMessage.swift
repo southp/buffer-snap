@@ -16,10 +16,12 @@ struct BatchFailureMessage: Equatable {
         switch batch.failure {
         case .refused:
             title = "Buffer refused this idea"
-            detail =
-                batch.captures.count > 1
-                ? "Resend will likely fail again. Delete some of its captures, then resend the rest."
-                : "Resend will likely fail again."
+            // Not `? :`: with an optional on the left, the compiler leaves the second text out of the String Catalog.
+            if batch.captures.count > 1 {
+                detail = "Resend will likely fail again. Delete some of its captures, then resend the rest."
+            } else {
+                detail = "Resend will likely fail again."
+            }
         case .serverTrouble:
             title = "Not sent: Buffer kept failing"
             detail = nil

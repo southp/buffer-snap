@@ -10,23 +10,17 @@ extension MediaCounts {
         var parts: [String] = []
         if pictures > 0 {
             parts.append(
-                pictures == 1
-                    ? String(localized: "1 picture", locale: locale)
-                    : String(localized: "\(pictures) pictures", locale: locale)
+                (pictures == 1 ? LocalizedStringResource("1 picture") : "\(pictures) pictures").text(in: locale)
             )
         }
         if gifs > 0 {
             parts.append(
-                gifs == 1
-                    ? String(localized: "1 GIF", locale: locale)
-                    : String(localized: "\(gifs) GIFs", locale: locale)
+                (gifs == 1 ? LocalizedStringResource("1 GIF") : "\(gifs) GIFs").text(in: locale)
             )
         }
         if videos > 0 {
             parts.append(
-                videos == 1
-                    ? String(localized: "1 video", locale: locale)
-                    : String(localized: "\(videos) videos", locale: locale)
+                (videos == 1 ? LocalizedStringResource("1 video") : "\(videos) videos").text(in: locale)
             )
         }
         return parts.formatted(.list(type: .and, width: .narrow).locale(locale))
