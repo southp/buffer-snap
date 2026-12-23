@@ -152,7 +152,7 @@ subtitle), speech and action button.
 | Field | Value |
 |---|---|
 | Copyright | `2026 <your name>` |
-| Version | The version the build carries (`MARKETING_VERSION`): `1.0` for the first version, `1.2` now |
+| Version | The version the build carries (`MARKETING_VERSION`): `1.0` for the first version, `1.2.1` now |
 | What's New | Not shown for a first version. From 1.1, see "What's New in This Version" above |
 | Content Rights | No third-party content |
 | Primary language | English (U.S.) |
