@@ -309,8 +309,8 @@ lsp: gen
         -derivedDataPath {{derived_data}} \
         | xcbeautify
 
-# Check formatting (swift-format) and lint rules (SwiftLint) on every Swift file, and that every text is translated.
-lint: _lint-translations
+# Check formatting (swift-format) and lint rules (SwiftLint) on every Swift file, and that every text and page is translated.
+lint: _lint-translations _lint-site
     #!/usr/bin/env bash
     set -euo pipefail
     files=()
@@ -340,6 +340,10 @@ _lint-translations:
         fi
     done
     exit "$failed"
+
+# Fail on a page of site/ that's missing in a language, or whose languages have different dates.
+_lint-site:
+    .github/scripts/check-site.sh
 
 # Fix formatting in place on every Swift file, then auto-correct what SwiftLint can.
 format:

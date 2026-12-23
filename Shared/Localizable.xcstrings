@@ -2729,6 +2729,16 @@
         }
       }
     },
+    "https://southp.github.io/buffer-snap/support/#report" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://southp.github.io/buffer-snap/zh-Hant/support/#report"
+          }
+        }
+      }
+    },
     "iPhone 15 Pro and later" : {
       "localizations" : {
         "zh-Hant" : {

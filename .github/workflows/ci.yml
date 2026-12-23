@@ -39,6 +39,11 @@ jobs:
           # so two commits of history are enough to list the files the PR changes.
           fetch-depth: 2
 
+      - name: Check the site's languages
+        # Here, since a site-only change skips `ci`. When it fails, `full` stays empty, so `ci` runs, and its
+        # `just lint` fails on the same check. That's what blocks the merge: `ci` is the required check, not this job.
+        run: .github/scripts/check-site.sh
+
       - name: Choose the path
         id: path
         # Skip `ci` (and so `deploy`) only when every changed file is on this allowlist: docs, the PR template,
