@@ -10,12 +10,17 @@ Public pages on GitHub Pages (`https://southp.github.io/buffer-snap/`), publishe
 - **One stylesheet:** every page links `assets/paper-ink.css`, Paper & Ink as in the app
   (`docs/decisions/84-paper-and-ink.md`). No inline `<style>` and no per-page stylesheet: add a class there instead.
   Its colors mirror `Shared/Theme.xcassets`, light and dark; change them in both.
-- **Every language shares it.** The stylesheet holds no text. A page in another language sets `lang` on `<html>`,
+- **Every page is in English and Traditional Chinese** (`zh-Hant/`). Change both in the same PR, with the same date in
+  their `<time datetime>`; the privacy policy's is the day it takes effect. `.github/scripts/check-site.sh` fails otherwise
+  (`docs/decisions/104-pages-in-two-languages.md`). What the Chinese support page quotes from the app in 「」 is the app's
+  Chinese text from `Shared/Localizable.xcstrings`, word for word: `ChineseSupportPageTests` checks it.
+- **Every language shares the stylesheet.** It holds no text. A page in another language sets `lang` on `<html>`,
   links the same file (`../../assets/paper-ink.css` from a folder one level deeper), and if it needs other fallback
   fonts, sets `--font-text` and `--font-hand` under its `:lang()` there. The bundled fonts are Latin only
   (`docs/decisions/101-site-fonts.md`).
-- **A page's markup:** `header.site-header` (the Doodle Bulb, "BufSnap" and the App Store chip), then `main` with the
-  `h1`, a `div.intro` for the paragraphs under it, and one `section.card` per `h2`.
+- **A page's markup:** `header.site-header` (the Doodle Bulb, "BufSnap" and the App Store chip), `nav.languages` with
+  the link to its other language, then `main` with the `h1`, a `div.intro` for the paragraphs under it, and one
+  `section.card` per `h2`.
 - **No JavaScript and no third-party requests:** no CDN, font service, analytics or embeds. Everything a page loads
   comes from this folder. Links out are fine.
 - **Check a change** with a local server (`python3 -m http.server -d site`), in light and dark, at 390 px and desktop

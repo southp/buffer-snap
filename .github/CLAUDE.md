@@ -45,6 +45,7 @@
 
 - `site/` is public at `https://southp.github.io/buffer-snap/`, published when it changes on `main`. It holds what must live at a public URL, such as the OAuth return page. Never put anything private there.
 - `site/privacy/` is the privacy policy that Buffer's app client and the App Store link to. Update it whenever the app starts handling new data, such as pictures.
+- **Every page is in English and Traditional Chinese.** `scripts/check-site.sh` fails when one is missing or their dates differ (`docs/decisions/104-pages-in-two-languages.md`). It runs in `just lint`, in `ci.yml`'s `changes` job, which site-only changes don't skip, and in `pages.yml` before publishing.
 - `site/oauth/` is Buffer's registered redirect URI. Buffer compares it character for character, so moving it means updating the app client too (`docs/decisions/43-oauth-redirect-page.md`).
 
 ## Screenshots and screencasts
