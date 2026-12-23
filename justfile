@@ -21,6 +21,10 @@ scheme := "BufferSnap"
 derived_data := "build/DerivedData"
 app_path := derived_data / "Build/Products/Debug-iphonesimulator/BufferSnap.app"
 bundle_id := "me.southp.buffersnap"
+strings := "Shared/Localizable.xcstrings"
+# Has the compiler write down the texts it finds, for the String Catalog. On the command line rather than in project.yml,
+# whose settings don't reach the Swift package.
+emit_strings := "SWIFT_EMIT_LOC_STRINGS=YES"
 
 # List available recipes.
 default:
@@ -76,6 +80,7 @@ build: gen
         -scheme {{scheme}} \
         -destination "generic/platform=iOS Simulator" \
         -derivedDataPath {{derived_data}} \
+        {{emit_strings}} \
         | xcbeautify
 
 # Run the Core package's unit tests on macOS with `swift test` (no simulator, no Xcode project), for up to 5 minutes.
@@ -100,7 +105,8 @@ test-core:
     trap 'kill "$watchdog" 2>/dev/null || true' EXIT
     swift test --skip-build --package-path Packages/BufferSnapCore
 
-# Run every test: Core's (test-core), then the app's unit and snapshot tests on the pinned simulator.
+# The String Catalog check at the end fails if a text in the code isn't in it, or the other way around: run `just strings`.
+# Run every test: Core's (test-core), the app's unit and snapshot tests on the pinned simulator, and the String Catalog's.
 test: gen test-core
     #!/usr/bin/env bash
     set -euo pipefail
@@ -110,7 +116,41 @@ test: gen test-core
         -scheme {{scheme}} \
         -destination "id=${udid}" \
         -derivedDataPath {{derived_data}} \
+        {{emit_strings}} \
         | xcbeautify
+    # The copy keeps the name: xcstringstool only syncs the texts of the table a catalog is named after.
+    synced="$(mktemp -d)/Localizable.xcstrings"
+    cp {{strings}} "$synced"
+    just _sync-strings "$synced"
+    if ! diff -u {{strings}} "$synced"; then
+        echo "error: {{strings}} doesn't match the code's texts. Run: just strings" >&2
+        exit 1
+    fi
+
+# Update the String Catalog from the texts in the code: adds new ones, and removes or marks stale the ones that are gone.
+strings: build
+    just _sync-strings {{strings}}
+
+# Sync the catalog `file` with the texts the compiler found in the last build (docs/decisions/100-one-string-catalog.md).
+_sync-strings file:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    found=()
+    # arm64 only: a test run builds nothing else, so another architecture's files can be from an older build. The tests'
+    # own texts aren't the app's.
+    while IFS= read -r -d '' f; do
+        # A deleted source file leaves its texts behind in DerivedData.
+        if [[ -f "$(jq -r .source "$f")" ]]; then
+            found+=(--stringsdata "$f")
+        fi
+    done < <(find {{derived_data}}/Build/Intermediates.noindex -name '*.stringsdata' -path '*/arm64/*' \
+        \( -path '*/BufferSnap.build/*' -o -path '*/BufferSnapCore.build/*' \) -not -path '*Tests.build/*' -print0)
+    # An empty list would mark every text stale.
+    if [[ "${#found[@]}" == 0 ]]; then
+        echo "error: the build left no texts in {{derived_data}}" >&2
+        exit 1
+    fi
+    xcrun xcstringstool sync "{{file}}" "${found[@]}"
 
 # Build, then install and launch the app on the pinned simulator.
 run: build

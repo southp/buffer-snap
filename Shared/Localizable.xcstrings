@@ -1,0 +1,869 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@, saving" : {
+
+    },
+    "%lld GIFs" : {
+
+    },
+    "%lld not sent" : {
+
+    },
+    "%lld of %lld are in BufSnap. Missing: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld are in BufSnap. Missing: %3$@."
+          }
+        }
+      }
+    },
+    "%lld pictures" : {
+
+    },
+    "%lld videos" : {
+
+    },
+    "%lld waiting to send" : {
+
+    },
+    "%lld will send when you're back online" : {
+
+    },
+    "**Say it:** add **Dictate an Idea** to Control Center, press it and speak." : {
+
+    },
+    "**Share it:** from Photos or another app." : {
+
+    },
+    "**Snap it:** add **Snap an Idea** there too." : {
+
+    },
+    "1 GIF" : {
+
+    },
+    "1 picture" : {
+
+    },
+    "1 video" : {
+
+    },
+    "A GIF here is too large for Buffer" : {
+
+    },
+    "A picture or video here can't be read" : {
+
+    },
+    "A picture or video here still has its location" : {
+
+    },
+    "A video here is too long for Buffer" : {
+
+    },
+    "Account" : {
+
+    },
+    "Account: %@" : {
+
+    },
+    "Action Button" : {
+
+    },
+    "All sent to Buffer" : {
+
+    },
+    "Anything that's only in iCloud has to download first." : {
+
+    },
+    "Appearance" : {
+
+    },
+    "Asks whether to remove it" : {
+
+    },
+    "Authenticate using your Buffer account" : {
+
+    },
+    "Auto" : {
+
+    },
+    "Back" : {
+
+    },
+    "Batching" : {
+
+    },
+    "Batching is off, so each capture becomes its own idea. Turn it on in the account menu to combine pictures and words." : {
+
+    },
+    "BufSnap %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "BufSnap %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "BufSnap can't read this kind of picture or video." : {
+
+    },
+    "BufSnap can't take pictures. Turn on the camera in Settings, then press Snap an Idea again." : {
+
+    },
+    "BufSnap closed before it was done, or your iPhone is full. The ones before it are in the list." : {
+
+    },
+    "BufSnap needs speech recognition to turn what you say into text. Turn it on in Settings, then press Dictate an Idea again." : {
+
+    },
+    "BufSnap needs the microphone to hear your idea. Turn it on in Settings, then press Dictate an Idea again." : {
+
+    },
+    "BufSnap never sends a location. Share it again from Photos, with Location off under Options." : {
+
+    },
+    "BufSnap shows what it hears and a Stop button in a Live Activity, so it can't listen while they're off." : {
+
+    },
+    "Buffer access wasn't allowed. You're still signed in as before." : {
+
+    },
+    "Buffer access wasn't allowed. Your ideas stay on this iPhone." : {
+
+    },
+    "Buffer asked BufSnap to wait. Trying again in %@" : {
+
+    },
+    "Buffer can't use a picture or video here" : {
+
+    },
+    "Buffer can't use this GIF" : {
+
+    },
+    "Buffer can't use this picture" : {
+
+    },
+    "Buffer can't use this video" : {
+
+    },
+    "Buffer couldn't finish signing you in. Try again." : {
+
+    },
+    "Buffer couldn't finish signing you in. You're still signed in as before." : {
+
+    },
+    "Buffer ended your session. Authenticate again to send your ideas." : {
+
+    },
+    "Buffer may email you a link to confirm it's you. Open it, then come back to BufSnap to finish." : {
+
+    },
+    "Buffer refused this idea" : {
+
+    },
+    "Buffer takes GIFs up to 15 MB. Share a smaller one." : {
+
+    },
+    "Camera is off" : {
+
+    },
+    "Can't listen yet" : {
+
+    },
+    "Can't read your captures right now, so this list may be out of date." : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Cancelled" : {
+
+    },
+    "Captures" : {
+
+    },
+    "Captures this close together become one idea in Buffer. It's sent once this much time has passed since the last one, or the next time you open the app if iOS doesn't wake it before then. Off sends each capture by itself right away." : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear %lld submitted ideas?" : {
+
+    },
+    "Clear 1 submitted idea?" : {
+
+    },
+    "Clear Submitted" : {
+
+    },
+    "Clip %lld of %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Clip %1$lld of %2$lld, %3$@"
+          }
+        }
+      }
+    },
+    "Clip %lld saved" : {
+
+    },
+    "Close" : {
+
+    },
+    "Combine captures made within" : {
+
+    },
+    "Control Center" : {
+
+    },
+    "Couldn't clear your submitted ideas. Try again." : {
+
+    },
+    "Couldn't delete that capture. Try again." : {
+
+    },
+    "Couldn't listen" : {
+
+    },
+    "Couldn't reach Buffer. Check your connection and try again." : {
+
+    },
+    "Couldn't remove that picture. Try again." : {
+
+    },
+    "Couldn't remove your saved sign-in, so the app may sign back in when it reopens." : {
+
+    },
+    "Couldn't resend. Try again." : {
+
+    },
+    "Couldn't save" : {
+
+    },
+    "Couldn't save that clip. Your iPhone may be full." : {
+
+    },
+    "Couldn't save that picture. Your iPhone may be full." : {
+
+    },
+    "Couldn't start sending. Try again." : {
+
+    },
+    "Dark" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Dictate an Idea" : {
+
+    },
+    "Dictate an Idea can't hear you. Turn on the microphone for BufSnap in Settings." : {
+
+    },
+    "Dictate an Idea can't turn what you say into text. Turn on speech recognition for BufSnap in Settings." : {
+
+    },
+    "Dictate an Idea listens without opening BufSnap." : {
+
+    },
+    "Dictate an Idea shows what it hears in a Live Activity, so it can't listen while they're off." : {
+
+    },
+    "Dictation Isn't Allowed" : {
+
+    },
+    "Dictation isn't allowed" : {
+
+    },
+    "Done" : {
+
+    },
+    "Drag BufSnap to the top, then tap ✓." : {
+
+    },
+    "Everything is stored locally on this iPhone. Ideas are only submitted to Buffer once you authenticate your Buffer account." : {
+
+    },
+    "Failed" : {
+
+    },
+    "Finishing…" : {
+
+    },
+    "Flash" : {
+
+    },
+    "Front" : {
+
+    },
+    "GIF" : {
+
+    },
+    "Held at sign-in" : {
+
+    },
+    "Hold to record a clip." : {
+
+    },
+    "Home Screen" : {
+
+    },
+    "How to Capture" : {
+
+    },
+    "If you don't see BufSnap there, or to find it faster, put it at the front:" : {
+
+    },
+    "In Photos, select pictures or videos and tap the Share button." : {
+
+    },
+    "It may be too large, damaged, or a kind of file Buffer doesn't take. Share another version of it." : {
+
+    },
+    "It stays in Buffer, and is only removed from this iPhone." : {
+
+    },
+    "It's deleted from this iPhone, and won't be in your idea." : {
+
+    },
+    "Keep" : {
+
+    },
+    "Light" : {
+
+    },
+    "Listening" : {
+
+    },
+    "Listens and saves what you say as an idea, without opening BufSnap." : {
+
+    },
+    "Live Activities are off" : {
+
+    },
+    "Loading from this app failed. For anything in iCloud, check your connection, then share again." : {
+
+    },
+    "Lock Screen" : {
+
+    },
+    "Microphone is off" : {
+
+    },
+    "Next one sends at %@" : {
+
+    },
+    "No captures yet" : {
+
+    },
+    "Not Now" : {
+
+    },
+    "Not all saved" : {
+
+    },
+    "Not saved" : {
+
+    },
+    "Not sent" : {
+
+    },
+    "Not sent: Buffer kept failing" : {
+
+    },
+    "Nothing heard" : {
+
+    },
+    "Nothing was saved." : {
+
+    },
+    "OK" : {
+
+    },
+    "Off" : {
+
+    },
+    "Offline" : {
+
+    },
+    "Offline mode" : {
+
+    },
+    "On" : {
+
+    },
+    "Only the pictures and videos. BufSnap doesn't take links or text." : {
+
+    },
+    "Open BufSnap and try again." : {
+
+    },
+    "Open BufSnap to allow the microphone and speech recognition, or turn them on in Settings." : {
+
+    },
+    "Open Settings" : {
+
+    },
+    "Open Settings and tap Action Button." : {
+
+    },
+    "Opens BufSnap's camera, to save pictures as an idea." : {
+
+    },
+    "Opens BufSnap's camera. The pictures you take become one idea." : {
+
+    },
+    "Or, after step 2, tap Add Widgets under the clock, choose BufSnap, tap %@, then tap Done." : {
+
+    },
+    "Pending" : {
+
+    },
+    "Photo" : {
+
+    },
+    "Picture %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Picture %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Picture %lld saved" : {
+
+    },
+    "Pictures and videos are waiting" : {
+
+    },
+    "Pictures and videos, from Photos or any other app that shares them." : {
+
+    },
+    "Pictures and words captured within %@ of each other become one idea." : {
+
+    },
+    "Pictures and words made close together become **one idea**." : {
+
+    },
+    "Pictures you've taken are safe. Tap Done, then press Snap an Idea again." : {
+
+    },
+    "Press it and speak. First, put it where it's easy to press." : {
+
+    },
+    "Press it, take pictures and tap Done. First, put it where it's easy to press." : {
+
+    },
+    "Record a Clip" : {
+
+    },
+    "Recording a clip, up to a minute." : {
+
+    },
+    "Recording without sound, as the microphone is off for BufSnap. You can turn it on in Settings." : {
+
+    },
+    "Recording, %@" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove this clip?" : {
+
+    },
+    "Remove this picture?" : {
+
+    },
+    "Report a Problem" : {
+
+    },
+    "Resend" : {
+
+    },
+    "Resend will likely fail again." : {
+
+    },
+    "Resend will likely fail again. Delete some of its captures, then resend the rest." : {
+
+    },
+    "Saved" : {
+
+    },
+    "Saved before this sign-in. Resend sends it to the account signed in now." : {
+
+    },
+    "Saves what you say as an idea, without opening BufSnap." : {
+
+    },
+    "Saves what you say as an idea, without opening BufSnap. Press again to stop." : {
+
+    },
+    "Saving %lld of %lld…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saving %1$lld of %2$lld…"
+          }
+        }
+      }
+    },
+    "Saving your pictures and clips…" : {
+
+    },
+    "Saving your pictures…" : {
+
+    },
+    "Saving…" : {
+
+    },
+    "Say It" : {
+
+    },
+    "Say your idea" : {
+
+    },
+    "Search for BufSnap and tap it." : {
+
+    },
+    "Search for “%@” and tap it." : {
+
+    },
+    "See below for what to do" : {
+
+    },
+    "See below for what to do. %lld more waiting to send" : {
+
+    },
+    "Send" : {
+
+    },
+    "Send %lld ideas to %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Send %1$lld ideas to %2$@?"
+          }
+        }
+      }
+    },
+    "Send %lld ideas to this account?" : {
+
+    },
+    "Send 1 idea to %@?" : {
+
+    },
+    "Send 1 idea to this account?" : {
+
+    },
+    "Send now" : {
+
+    },
+    "Send pictures and videos from Photos or another app." : {
+
+    },
+    "Sending %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sending %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Sending…" : {
+
+    },
+    "Sends as one idea at %@" : {
+
+    },
+    "Sends as soon as it can" : {
+
+    },
+    "Sends at %@" : {
+
+    },
+    "Sends once you sign in again" : {
+
+    },
+    "Sent as one idea" : {
+
+    },
+    "Share It" : {
+
+    },
+    "Share to BufSnap" : {
+
+    },
+    "Show Me How" : {
+
+    },
+    "Sign Out" : {
+
+    },
+    "Sign in again" : {
+
+    },
+    "Sign-in cancelled. You're still signed in as before." : {
+
+    },
+    "Sign-in cancelled. Your ideas stay on this iPhone." : {
+
+    },
+    "Snap It" : {
+
+    },
+    "Snap an Idea" : {
+
+    },
+    "Snap an Idea opens BufSnap on its camera. Tap for a picture, hold for a clip." : {
+
+    },
+    "Something else is using the camera. It comes back by itself." : {
+
+    },
+    "Something went wrong at the end. Check what's in BufSnap before you share again." : {
+
+    },
+    "Something went wrong. Try sharing again." : {
+
+    },
+    "Source Code on GitHub" : {
+
+    },
+    "Speech recognition is off" : {
+
+    },
+    "Stop" : {
+
+    },
+    "Stop Dictating" : {
+
+    },
+    "Stop Recording" : {
+
+    },
+    "Stored on this iPhone" : {
+
+    },
+    "Submitted" : {
+
+    },
+    "Swipe down from the top-right corner." : {
+
+    },
+    "Swipe the row of apps to the left and tap More." : {
+
+    },
+    "Swipe to Controls." : {
+
+    },
+    "Switch Camera" : {
+
+    },
+    "Sync now" : {
+
+    },
+    "Syncing…" : {
+
+    },
+    "System" : {
+
+    },
+    "Take Picture" : {
+
+    },
+    "Tap + at the top left." : {
+
+    },
+    "Tap + in its place, choose %@, then tap Done." : {
+
+    },
+    "Tap + next to BufSnap." : {
+
+    },
+    "Tap Add Widget under %@." : {
+
+    },
+    "Tap Add a Control." : {
+
+    },
+    "Tap BufSnap. It says “Saved” and closes." : {
+
+    },
+    "Tap Choose a Control." : {
+
+    },
+    "Tap Customize, then Lock Screen if iOS asks." : {
+
+    },
+    "Tap Edit, then Add Widget." : {
+
+    },
+    "Tap Edit." : {
+
+    },
+    "Tap Resend below to try again" : {
+
+    },
+    "Tap Resend below. %lld more waiting to send" : {
+
+    },
+    "Tap a picture or clip to remove it." : {
+
+    },
+    "Tap a picture to remove it." : {
+
+    },
+    "Tap for a picture, hold for a clip. They become one idea." : {
+
+    },
+    "Tap − on one of the bottom buttons." : {
+
+    },
+    "Text" : {
+
+    },
+    "That's %lld pictures and clips, the most one idea holds." : {
+
+    },
+    "That's %lld pictures, the most one idea holds." : {
+
+    },
+    "The camera didn't record that clip. Try again." : {
+
+    },
+    "The camera didn't take that picture. Try again." : {
+
+    },
+    "The camera isn't allowed" : {
+
+    },
+    "The camera isn't working" : {
+
+    },
+    "The file may be damaged. Share it again, or use another one." : {
+
+    },
+    "Then delete its capture here, and resend the rest." : {
+
+    },
+    "Then delete this capture. That deletes its other files too, so share those again." : {
+
+    },
+    "Then delete this one." : {
+
+    },
+    "They stay in Buffer, and are only removed from this iPhone." : {
+
+    },
+    "This GIF can't be read" : {
+
+    },
+    "This GIF is too large for Buffer" : {
+
+    },
+    "This GIF still has its location" : {
+
+    },
+    "This iPhone doesn't let BufSnap use the camera, for example because of Screen Time. Whoever manages it can change that." : {
+
+    },
+    "This iPhone doesn't let BufSnap use the microphone or speech recognition, for example because of Screen Time. Whoever manages it can change that." : {
+
+    },
+    "This picture can't be read" : {
+
+    },
+    "This picture still has its location" : {
+
+    },
+    "This video can't be read" : {
+
+    },
+    "This video is too long for Buffer" : {
+
+    },
+    "This video still has its location" : {
+
+    },
+    "To send them, sign in to Buffer again and allow BufSnap to upload files. Ideas with only text still send." : {
+
+    },
+    "Touch and hold an empty spot on the Home Screen." : {
+
+    },
+    "Touch and hold the Lock Screen." : {
+
+    },
+    "Trim it in Photos, then share it again. About 10 minutes fits." : {
+
+    },
+    "Try again in a moment." : {
+
+    },
+    "Turn On Live Activities" : {
+
+    },
+    "Turn On Speech Recognition" : {
+
+    },
+    "Turn On the Microphone" : {
+
+    },
+    "Viewfinder" : {
+
+    },
+    "Waiting for you to sign in again" : {
+
+    },
+    "Waiting to send" : {
+
+    },
+    "Waiting to send as one idea" : {
+
+    },
+    "Where to Add It" : {
+
+    },
+    "You saved them before signing in. If you choose Not Now, they stay on this iPhone, with Resend on each." : {
+
+    },
+    "Your iPhone is full. Free up some space, then share again." : {
+
+    },
+    "Your last picture wasn't saved" : {
+
+    },
+    "Your pictures are safe, but couldn't become an idea yet. Your iPhone may be full. Try Done again." : {
+
+    },
+    "iPhone 15 Pro and later" : {
+
+    }
+  },
+  "version" : "1.0"
+}

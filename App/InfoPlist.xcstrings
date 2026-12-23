@@ -1,0 +1,39 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap takes pictures and short videos when you press Snap an Idea, to send them to your Buffer account as an idea."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap listens while you dictate an idea, to turn what you say into text, and keeps no recording of it. It also records the sound of the short videos you take with Snap an Idea."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap turns what you say into text with Apple's speech recognition, which may send the audio to Apple. BufSnap doesn't keep it."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

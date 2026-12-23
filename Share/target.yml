@@ -12,8 +12,10 @@ targets:
         excludes:
           - "target.yml"
           - "**/*.md"
-      # The Paper & Ink theme, its color sets and its fonts with their licenses. Not all of Shared/: its intents need
+      # Every text (docs/decisions/100-one-string-catalog.md), and the Paper & Ink theme, its color sets and its fonts
+      # with their licenses. Not all of Shared/: its intents need
       # BufferSnapCore, and nothing of that may be in here.
+      - path: Shared/Localizable.xcstrings
       - path: Shared/Theme.swift
       - path: Shared/ThemeStyles.swift
       - path: Shared/Theme.xcassets

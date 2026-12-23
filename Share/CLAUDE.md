@@ -16,7 +16,8 @@ Keep it that way: what's in `BufferSnapInbox` is tested on macOS in seconds, and
 
 ## Rules
 
-- **Never link the `BufferSnapCore` product, or compile all of `Shared/`.** Only `BufferSnapInbox` and the theme, so that
+- **Never link the `BufferSnapCore` product, or compile all of `Shared/`.** Only `BufferSnapInbox`, the theme and
+  the String Catalog, so that
   nothing which signs in, talks to Buffer or writes the captures is even in the binary
   (`docs/decisions/164-the-extension-links-only-the-inbox.md`, `164-wake-the-app-with-a-download.md`).
 - **Never say "Saved" unless every file is whole in the inbox and its entry is complete**
