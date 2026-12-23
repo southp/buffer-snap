@@ -9,6 +9,12 @@
             "state" : "translated",
             "value" : "BufSnap takes pictures and short videos when you press Snap an Idea, to send them to your Buffer account as an idea."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當你按下「拍下點子」時，BufSnap 會拍攝圖片和短片，並作為點子傳送到你的 Buffer 帳號。"
+          }
         }
       }
     },
@@ -20,6 +26,12 @@
             "state" : "translated",
             "value" : "BufSnap listens while you dictate an idea, to turn what you say into text, and keeps no recording of it. It also records the sound of the short videos you take with Snap an Idea."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap 會在你說出點子時聆聽，將你說的話轉成文字，且不會保留錄音。用「拍下點子」錄製短片時，也會錄下聲音。"
+          }
         }
       }
     },
@@ -30,6 +42,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "BufSnap turns what you say into text with Apple's speech recognition, which may send the audio to Apple. BufSnap doesn't keep it."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap 使用 Apple 的語音辨識將你說的話轉成文字，過程中可能會將音訊傳送給 Apple。BufSnap 不會保留音訊。"
           }
         }
       }

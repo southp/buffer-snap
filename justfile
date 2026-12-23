@@ -22,6 +22,8 @@ derived_data := "build/DerivedData"
 app_path := derived_data / "Build/Products/Debug-iphonesimulator/BufferSnap.app"
 bundle_id := "me.southp.buffersnap"
 strings := "Shared/Localizable.xcstrings"
+# What every text is translated to, besides English, separated by spaces.
+languages := "zh-Hant"
 # Has the compiler write down the texts it finds, for the String Catalog. On the command line rather than in project.yml,
 # whose settings don't reach the Swift package.
 emit_strings := "SWIFT_EMIT_LOC_STRINGS=YES"
@@ -307,14 +309,37 @@ lsp: gen
         -derivedDataPath {{derived_data}} \
         | xcbeautify
 
-# Check formatting (swift-format) and lint rules (SwiftLint) on every Swift file; fails on any violation.
-lint:
+# Check formatting (swift-format) and lint rules (SwiftLint) on every Swift file, and that every text is translated.
+lint: _lint-translations
     #!/usr/bin/env bash
     set -euo pipefail
     files=()
     while IFS= read -r -d '' f; do files+=("$f"); done < <(just _swift-files)
     swift format lint --strict "${files[@]}"
     swiftlint lint --strict --quiet "${files[@]}"
+
+# Fail on a text without a finished translation in one of the app's languages, or one that's no longer in the code.
+_lint-translations:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    failed=0
+    for catalog in {{strings}} App/InfoPlist.xcstrings; do
+        # Every unit: a text can have several, such as one per plural.
+        problems="$(jq -r --arg languages "{{languages}}" '
+            .strings | to_entries[]
+            | select(.value.shouldTranslate != false) as $text
+            | if $text.value.extractionState == "stale" then "stale: \($text.key)" else empty end,
+              ($languages | split(" ")[]) as $language
+            | [$text.value.localizations[$language] | .. | objects | .stringUnit? // empty] as $units
+            | if ($units | length) == 0 or any($units[]; .state != "translated" or .value == "")
+              then "no \($language): \($text.key)" else empty end' "$catalog")"
+        if [[ -n "$problems" ]]; then
+            echo "error: $catalog" >&2
+            echo "$problems" >&2
+            failed=1
+        fi
+    done
+    exit "$failed"
 
 # Fix formatting in place on every Swift file, then auto-correct what SwiftLint can.
 format:
