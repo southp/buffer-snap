@@ -125,6 +125,16 @@ struct SnapIdeaViewTests {
             named: "refusedLargeText")
     }
 
+    /// In Traditional Chinese.
+    @Test func traditionalChinese() {
+        assertScreenSnapshot(of: screen(), named: "ready-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: screen(shots: Self.saved(10), isFull: true), named: "full-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: screen(camera: .notAllowed(canOpenSettings: true)), named: "refused-zh-Hant",
+            locale: .traditionalChinese)
+    }
+
     /// iOS ends an app that turns the camera on without saying why it needs it.
     @Test func theAppSaysWhyItNeedsTheCamera() {
         #expect(Bundle.main.object(forInfoDictionaryKey: "NSCameraUsageDescription") is String)

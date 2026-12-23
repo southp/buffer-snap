@@ -38,6 +38,12 @@ struct AccountMenuItemsTests {
         assertScreenSnapshot(of: items(isSignedIn: true, account: .mock, appearance: .dark), named: "darkChosen")
     }
 
+    /// In Traditional Chinese.
+    @Test func traditionalChinese() {
+        assertScreenSnapshot(
+            of: items(isSignedIn: true, account: .mock), named: "signedIn-zh-Hant", locale: .traditionalChinese)
+    }
+
     private func items(isSignedIn: Bool, account: BufferAccount? = nil, appearance: Appearance = .system) -> some View {
         List {
             AccountMenuItems(

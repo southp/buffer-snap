@@ -48,6 +48,10 @@ share extension and Core (`docs/decisions/100-one-string-catalog.md`).
 - **Then run `just strings`** and commit the catalog. `just test` fails while the two differ.
 - **Where a `String` is needed**, use `LocalizedStringResource.text(in: locale)` with the environment's locale.
 - **Never assign `? :` to an optional `LocalizedStringResource`:** the compiler leaves its second text out of the catalog.
+- **Then translate it** to Traditional Chinese (`zh-Hant`) in the catalog, with `"state" : "translated"`. `just lint`
+  fails on a text without one. Name iOS's own buttons as iOS does in Chinese, such as 加入控制項目 for Add a Control.
+  A bold part can't end in full-width punctuation: Markdown then shows the `**`, so put the colon after it.
+- **Look at it in Chinese:** pass `locale: .traditionalChinese` to `assertScreenSnapshot`.
 - **The permission prompts** are in `App/target.yml` and, in every language, in `App/InfoPlist.xcstrings`. Change both.
 
 ## The camera

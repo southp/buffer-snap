@@ -316,6 +316,20 @@ struct CaptureListViewTests {
 /// Shared fixtures, out of the struct's body so the tests themselves stay within its length limit.
 extension CaptureListViewTests {
     /// An open batch of two notes, a failed one and a sent one.
+    /// In Traditional Chinese: ideas in every state, nothing yet, and signed out.
+    @Test func traditionalChinese() {
+        assertScreenSnapshot(
+            of: listScreen(Capture.samples()), named: "fiveSamples-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: listScreen(Capture.samples()), named: "fiveSamples-dark-zh-Hant", appearance: .dark,
+            locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: listScreen(batchesOfSeveral), named: "batchesOfSeveral-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(of: listScreen([]), named: "empty-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: listScreen([], signInPrompt: signedOut), named: "offlineModeEmpty-zh-Hant", locale: .traditionalChinese)
+    }
+
     private var batchesOfSeveral: [Capture] {
         let now = Capture.samplesReferenceDate
         func capture(_ text: String, minutesAgo: TimeInterval, status: Capture.Status, batch: UUID?) -> Capture {

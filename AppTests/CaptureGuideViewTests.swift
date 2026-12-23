@@ -20,6 +20,14 @@ struct CaptureGuideViewTests {
         assertScreenSnapshot(of: guide(batchWindow: BatchWindow.off), named: "batchingOff")
     }
 
+    /// In Traditional Chinese.
+    @Test func traditionalChinese() {
+        assertScreenSnapshot(of: guide(), named: "threeWays-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: guide().dynamicTypeSize(.accessibility5), named: "threeWays-accessibility5-zh-Hant",
+            locale: .traditionalChinese)
+    }
+
     private func guide(batchWindow: TimeInterval = BatchWindow.standard) -> some View {
         NavigationStack {
             CaptureGuideView(batchWindow: batchWindow, onChoose: { _ in }, onDone: {})

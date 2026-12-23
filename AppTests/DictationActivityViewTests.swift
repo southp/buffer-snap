@@ -53,6 +53,16 @@ struct DictationActivityViewTests {
         assertScreenSnapshot(of: activity(.couldNotSave), named: "couldNotSave")
     }
 
+    /// In Traditional Chinese: before the first words, with some, and with something to do.
+    @Test func traditionalChinese() {
+        assertScreenSnapshot(
+            of: activity(.listening, pausedAfter: 2), named: "listening-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: activity(.saved, words: "週五貼文的點子"), named: "saved-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: activity(.needsPermission), named: "needsPermission-zh-Hant", locale: .traditionalChinese)
+    }
+
     /// A Lock Screen Live Activity on iPhone 16 is the screen's width less 16 points each side.
     private func activity(
         _ phase: DictationStatus.Phase,

@@ -51,6 +51,8 @@ struct CaptureRow: View {
 
     private var symbol: some View {
         Image(systemName: symbolName)
+            // The Latin "Aa" everywhere: in Chinese, iOS swaps it for characters that say "format".
+            .environment(\.locale, Locale(identifier: "en"))
             .font(.inter(.subheadline, weight: .semibold))
             .foregroundStyle(Theme.muted)
             .accessibilityLabel(contents)

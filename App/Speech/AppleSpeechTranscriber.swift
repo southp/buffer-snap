@@ -55,7 +55,7 @@ actor AppleSpeechTranscriber: BufferSnapCore.SpeechTranscriber {
 
     func start() async throws -> AsyncThrowingStream<String, any Error> {
         cancel()
-        // Not `Locale.current`: this app only has English strings, so that's English on a phone set to Chinese.
+        // Not `Locale.current`: that's a language the app is translated to, so English on a phone set to Japanese.
         let language = Locale.preferredLanguages.first ?? "en-US"
         guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language)), recognizer.isAvailable else {
             throw SpeechTranscriberError.unavailable
