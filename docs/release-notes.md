@@ -5,14 +5,17 @@ What each version of BufSnap brought, newest first, and what's next. Every versi
 
 | Version | Milestone | Status |
 |---|---|---|
-| 1.2 | [Snap](https://github.com/southp/buffer-snap/milestone/6) | 📦 Ready to submit |
+| 1.2.1 | [1.2.1](https://github.com/southp/buffer-snap/milestone/7) | 🚧 In progress |
+| 1.2 | [Snap](https://github.com/southp/buffer-snap/milestone/6) | ✅ Live on Dec. 23, 2026 |
 | 1.1.1 | [Smoother](https://github.com/southp/buffer-snap/milestone/5) | ✅ Live on Nov. 18, 2026 |
 | 1.1 | [Polishing](https://github.com/southp/buffer-snap/milestone/4) | ✅ Live on Nov. 17, 2026 |
 | 1.0 | [v1](https://github.com/southp/buffer-snap/milestone/3) | ✅ Live on Nov. 11, 2026, and entered in Buffer Commit the same day |
 
 ## What's next
 
-The [open issues](https://github.com/southp/buffer-snap/issues).
+**1.2.1:** BufSnap in Traditional Chinese ([#100](https://github.com/southp/buffer-snap/issues/100)), with its support and
+privacy pages ([#104](https://github.com/southp/buffer-snap/issues/104)). After that, the
+[open issues](https://github.com/southp/buffer-snap/issues).
 
 ## 1.2, Snap
 
