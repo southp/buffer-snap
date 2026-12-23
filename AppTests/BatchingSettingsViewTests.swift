@@ -18,6 +18,12 @@ struct BatchingSettingsViewTests {
         assertScreenSnapshot(of: screen(window: BatchWindow.off), named: "off")
     }
 
+    /// In Traditional Chinese.
+    @Test func traditionalChinese() {
+        assertScreenSnapshot(
+            of: screen(window: BatchWindow.standard), named: "fiveMinutes-zh-Hant", locale: .traditionalChinese)
+    }
+
     private func screen(window: TimeInterval) -> some View {
         NavigationStack {
             BatchingSettingsView(window: window, options: BatchWindow.options) { _ in }

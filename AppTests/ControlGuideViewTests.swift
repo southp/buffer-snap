@@ -63,6 +63,17 @@ struct ControlGuideViewTests {
         assertScreenSnapshot(of: steps.dynamicTypeSize(.accessibility5), named: "steps-accessibility5")
     }
 
+    /// In Traditional Chinese, with the names iOS uses for its own buttons.
+    @Test func traditionalChinese() {
+        assertScreenSnapshot(of: guide(.controlCenter), named: "controlCenter-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: guide(.lockScreen, for: .snapAnIdea), named: "snapAnIdea-lockScreen-zh-Hant",
+            locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: guide(.homeScreen, for: .snapAnIdea), named: "snapAnIdea-homeScreen-zh-Hant",
+            locale: .traditionalChinese)
+    }
+
     private func assertGuide(
         showing placement: ControlPlacement,
         named name: String,

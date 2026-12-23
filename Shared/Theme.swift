@@ -62,7 +62,7 @@ extension Font {
     }
 
     /// Caveat Bold. Only `View.caveat(_:)` sets it, since text in Caveat needs room to draw past its frame.
-    /// `.weight(.bold)` picks the font's own Bold instance (wght 700), not a synthesized one.
+    /// `.weight(.bold)` picks the font's own Bold instance (wght 700), not a synthesized one. It has no Chinese.
     fileprivate static func caveat(_ style: Font.TextStyle) -> Font {
         .custom("Caveat", size: style.caveatSize, relativeTo: style).weight(.bold)
     }
@@ -71,6 +71,9 @@ extension Font {
 extension View {
     /// Sets text in Caveat Bold, the handwritten face, for large titles and big headings only. Grows with Dynamic Type
     /// like `style`.
+    ///
+    /// Caveat has no Chinese, so in Chinese it's Inter Bold at its own size, whose missing characters iOS draws in bold
+    /// PingFang (`docs/decisions/100-chinese-type.md`).
     ///
     /// Caveat's letters reach past their advance width (the last "s" of "Captures" by 0.09 em), and SwiftUI clips a
     /// `Text`'s drawing at its frame, which cut that "s" off (#97). So this also lets the text draw past its frame on
@@ -87,6 +90,7 @@ private struct CaveatText: ViewModifier {
     private static let overhangInEms: CGFloat = 1.0 / 3.0
 
     let style: Font.TextStyle
+    @Environment(\.locale) private var locale
     /// The overhang at this style's size, scaled with Dynamic Type like the font.
     @ScaledMetric private var overhang: CGFloat
 
@@ -97,7 +101,7 @@ private struct CaveatText: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .font(.caveat(style))
+            .font(locale.language.languageCode == .chinese ? .inter(style, weight: .bold) : .caveat(style))
             .textRenderer(OverhangingText(overhang: overhang))
     }
 }

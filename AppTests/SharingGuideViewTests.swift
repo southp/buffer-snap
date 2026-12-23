@@ -20,6 +20,12 @@ struct SharingGuideViewTests {
         assertScreenSnapshot(of: lastSteps, named: "lastSteps-dark", appearance: .dark)
     }
 
+    /// In Traditional Chinese.
+    @Test func traditionalChinese() {
+        assertScreenSnapshot(of: page, named: "sharing-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(of: lastSteps, named: "lastSteps-zh-Hant", locale: .traditionalChinese)
+    }
+
     private var page: some View {
         NavigationStack {
             SharingGuideView(animatesSketches: false, onDone: {})

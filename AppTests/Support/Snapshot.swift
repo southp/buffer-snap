@@ -9,8 +9,9 @@ import UIKit
 /// Every snapshot test goes through this helper, so they all share one configuration:
 /// - the screen of the pinned `SIM_DEVICE` (iPhone 16, portrait), in light mode unless `appearance` says dark. Name a
 ///   dark variant after its light one, with `-dark` (`named: "fiveSamples-dark"`);
-/// - an en_US locale and a Gregorian calendar in GMT, so dates render the same on every machine. The test host's own
-///   language is pinned too, by the scheme's test arguments in `project.yml`, since text layout can follow it;
+/// - an en_US locale, unless `locale` says `.traditionalChinese`, and a Gregorian calendar in GMT, so dates render
+///   the same on every machine. The test host's own language is pinned too, by the scheme's test arguments in
+///   `project.yml`, since text layout can follow it;
 /// - a perceptual precision of 0.98, which absorbs antialiasing noise but not visible changes;
 /// - record mode only when `SNAPSHOT_RECORD=1` (`just snapshots-record`). Otherwise a missing
 ///   reference fails the test instead of being recorded silently.
@@ -21,6 +22,7 @@ func assertScreenSnapshot(
     of view: some View,
     named name: String,
     appearance: UIUserInterfaceStyle = .light,
+    locale: Locale = .unitedStates,
     fileID: StaticString = #fileID,
     filePath: StaticString = #filePath,
     testName: String = #function,
@@ -30,9 +32,9 @@ func assertScreenSnapshot(
     let isRecording = ProcessInfo.processInfo.environment["SNAPSHOT_RECORD"] == "1"
     let pinnedView =
         view
-        .environment(\.locale, ScreenSnapshot.locale)
+        .environment(\.locale, locale)
         .environment(\.timeZone, ScreenSnapshot.timeZone)
-        .environment(\.calendar, ScreenSnapshot.calendar)
+        .environment(\.calendar, ScreenSnapshot.calendar(locale))
     let failure = withSnapshotTesting(record: isRecording ? .all : .never, diffTool: .referenceAndActual) {
         verifySnapshot(
             of: pinnedView,
@@ -82,6 +84,13 @@ private struct SnapshotFailure: Error, CustomStringConvertible {
     }
 }
 
+extension Locale {
+    /// What every snapshot is in, unless it says otherwise.
+    static let unitedStates = Locale(identifier: "en_US")
+    /// Taiwan's. Name a snapshot in it after its English one, with `-zh-Hant` (`named: "empty-zh-Hant"`).
+    static let traditionalChinese = Locale(identifier: "zh-Hant_TW")
+}
+
 /// The shared snapshot configuration. Change it here, never per test.
 @MainActor
 private enum ScreenSnapshot {
@@ -90,15 +99,15 @@ private enum ScreenSnapshot {
     /// How swift-snapshot-testing starts the message when record mode writes a snapshot.
     static let recordedMessagePrefix = "Record mode is on."
 
-    /// Dates and number formats don't follow the Mac's or the simulator's settings.
-    static let locale = Locale(identifier: "en_US")
     static let timeZone = TimeZone.gmt
-    static let calendar: Calendar = {
+
+    /// Dates and number formats don't follow the Mac's or the simulator's settings.
+    static func calendar(_ locale: Locale) -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = locale
         calendar.timeZone = timeZone
         return calendar
-    }()
+    }
 
     /// The pinned simulator's display, in light mode or dark.
     static func traits(_ appearance: UIUserInterfaceStyle) -> UITraitCollection {
