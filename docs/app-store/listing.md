@@ -74,6 +74,14 @@ editing, and sending at a set time with the app closed.
 
 Write a new one for each version, about what users will notice, not how it's built. Paste the newest one.
 
+### 1.2.1
+
+```
+BufSnap now speaks Traditional Chinese: the app, the controls, the widgets, the share sheet, and the support and privacy pages. It follows your iPhone's language.
+```
+
+For 1.2.1 (#202), from #100 and #104.
+
 ### 1.2
 
 ```
@@ -145,6 +153,8 @@ subtitle), speech and action button.
 |---|---|
 | Privacy Policy URL (App Information) | `https://southp.github.io/buffer-snap/privacy/` |
 | Support URL (version page) | `https://southp.github.io/buffer-snap/support/` |
+| Privacy Policy URL, Traditional Chinese | `https://southp.github.io/buffer-snap/zh-Hant/privacy/` |
+| Support URL, Traditional Chinese | `https://southp.github.io/buffer-snap/zh-Hant/support/` |
 | Marketing URL (version page, optional) | `https://github.com/southp/buffer-snap` |
 
 ## Other fields
@@ -156,3 +166,74 @@ subtitle), speech and action button.
 | What's New | Not shown for a first version. From 1.1, see "What's New in This Version" above |
 | Content Rights | No third-party content |
 | Primary language | English (U.S.) |
+
+## Traditional Chinese (繁體中文)
+
+From 1.2.1. In App Store Connect, add **Chinese (Traditional)** in the language menu of App Information and of the version
+page, then paste these. The name stays `BufSnap`, the URLs are above, and everything else is shared with English. The pages
+must be live before the version is submitted. Names of BufSnap's own controls and buttons follow
+`Shared/Localizable.xcstrings`: when one changes there, change it here.
+
+### Subtitle (≤30)
+
+```
+動口動手，點子直達 Buffer
+```
+
+### Promotional text (≤170)
+
+```
+用說的、用拍的，或用分享的，點子就會傳送到 Buffer。按一下小工具或控制項目，就能拍照或錄製短片。時間相近的內容會合併成一個點子。
+```
+
+### Description (≤4000)
+
+```
+點子不會等你坐下來才出現。運動到一半、散步途中、兩手都沒空的時候，它就來了。用 BufSnap，趁點子溜走前把它存進 Buffer：用說的、用拍的，或用分享的。
+
+用說的
+按下「說出點子」就能開始說，不必打開 App。你說的話會即時顯示在鎖定畫面和動態島上。再按一次、點一下「停止」，或停頓 3 秒，就會儲存。
+
+用拍的
+按下「拍下點子」，BufSnap 的相機就會打開。點一下快門拍照，或按住快門錄製有聲音的短片，最長一分鐘。最多拍 10 個，然後點一下「完成」。它們會傳送到 Buffer，不會存到你的「照片」。
+
+用分享的
+已經有圖片或影片了嗎？在「照片」或其他 App 中選取，點一下「分享」，再點一下 BufSnap。
+
+圖片和文字，合併成一個點子
+先拍張照片，再說說它的內容。間隔在 5 分鐘內的記錄，會在 Buffer 帳號中合併成一個點子，隨時可以寫成貼文。這段時間的長短由你決定，也可以關閉。
+
+按一下就好
+把「說出點子」和「拍下點子」加到控制中心、動作按鈕、鎖定畫面底部的按鈕或主畫面。「拍下點子」也能放在鎖定畫面的時鐘下方。BufSnap 會一步一步教你怎麼做。
+
+離線也能用
+沒有訊號？記錄會留在 iPhone 上，恢復連線後就會傳送。何時能在背景傳送由 iOS 決定，因此可能需要一些時間。若要立即傳送，請打開 App，點一下「立即傳送」。
+
+一份列表，一目瞭然
+打開 App，就能看到所有記錄，以及是否已傳送到 Buffer。如果有內容無法傳送，也會說明該怎麼處理。
+
+重視隱私
+不需要註冊我們的帳號，沒有我們的伺服器，沒有分析、廣告或追蹤。BufSnap 會先移除每張圖片和每部影片的位置資訊，再進行傳送。Apple 的語音辨識會將你說的話轉成文字，錄音不會保留。你的點子只會傳送到你的 Buffer 帳號。
+
+免費且開放原始碼
+BufSnap 完全免費，沒有 App 內購買，程式碼也是公開的（MIT）。歡迎閱讀原始碼、回報問題或提出建議：github.com/southp/buffer-snap
+
+不需要帳號也能記錄；要將點子傳送到 Buffer，則需要 Buffer 帳號。BufSnap 並非由 Buffer 製作。
+```
+
+### What's New in This Version: 1.2.1
+
+```
+BufSnap 現在支援繁體中文，包括 App、控制項目、小工具、分享畫面，以及支援和隱私權頁面。BufSnap 會跟隨 iPhone 的語言。
+```
+
+### Keywords (≤100)
+
+```
+語音,聽寫,口述,筆記,備忘,靈感,拍照,影片,短片,相機,分享,社群,貼文,創作者,小編,內容,排程,小工具,錄音
+```
+
+### Screenshots
+
+Not taken yet. `just store-screenshots` makes the English set only. The Chinese set comes with the submission (#202), once
+the owner has settled the wording.
