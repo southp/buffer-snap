@@ -8,17 +8,44 @@
             "state" : "new",
             "value" : "%1$@ %2$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@"
+          }
         }
       }
     },
     "%@, saving" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，儲存中"
+          }
+        }
+      }
     },
     "%lld GIFs" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld個GIF"
+          }
+        }
+      }
     },
     "%lld not sent" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個未傳送"
+          }
+        }
+      }
     },
     "%lld of %lld are in BufSnap. Missing: %@." : {
       "localizations" : {
@@ -27,86 +54,274 @@
             "state" : "new",
             "value" : "%1$lld of %2$lld are in BufSnap. Missing: %3$@."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld 個中有 %1$lld 個已存入 BufSnap。缺少：%3$@。"
+          }
         }
       }
     },
     "%lld pictures" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld張圖片"
+          }
+        }
+      }
     },
     "%lld videos" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld部影片"
+          }
+        }
+      }
     },
     "%lld waiting to send" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個等待傳送"
+          }
+        }
+      }
     },
     "%lld will send when you're back online" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢復連線後會傳送 %lld 個"
+          }
+        }
+      }
     },
     "**Say it:** add **Dictate an Idea** to Control Center, press it and speak." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**用說的**：將**說出點子**加入控制中心，按下後開始說。"
+          }
+        }
+      }
     },
     "**Share it:** from Photos or another app." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**用分享的**：從「照片」或其他 App 分享。"
+          }
+        }
+      }
     },
     "**Snap it:** add **Snap an Idea** there too." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**用拍的**：將**拍下點子**也加進去。"
+          }
+        }
+      }
     },
     "1 GIF" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1個GIF"
+          }
+        }
+      }
     },
     "1 picture" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1張圖片"
+          }
+        }
+      }
     },
     "1 video" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1部影片"
+          }
+        }
+      }
     },
     "A GIF here is too large for Buffer" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡有 GIF 超過 Buffer 的大小上限"
+          }
+        }
+      }
     },
     "A picture or video here can't be read" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡有圖片或影片無法讀取"
+          }
+        }
+      }
     },
     "A picture or video here still has its location" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡有圖片或影片仍帶有位置資訊"
+          }
+        }
+      }
     },
     "A video here is too long for Buffer" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡有影片超過 Buffer 的長度上限"
+          }
+        }
+      }
     },
     "Account" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號"
+          }
+        }
+      }
     },
     "Account: %@" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號：%@"
+          }
+        }
+      }
     },
     "Action Button" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動作按鈕"
+          }
+        }
+      }
     },
     "All sent to Buffer" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已全部傳送到 Buffer"
+          }
+        }
+      }
     },
     "Anything that's only in iCloud has to download first." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只存放在 iCloud 的項目必須先下載。"
+          }
+        }
+      }
     },
     "Appearance" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外觀"
+          }
+        }
+      }
     },
     "Asks whether to remove it" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "會先詢問是否移除"
+          }
+        }
+      }
     },
     "Authenticate using your Buffer account" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Buffer 帳號登入"
+          }
+        }
+      }
     },
     "Auto" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動"
+          }
+        }
+      }
     },
     "Back" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後置鏡頭"
+          }
+        }
+      }
     },
     "Batching" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合併"
+          }
+        }
+      }
     },
     "Batching is off, so each capture becomes its own idea. Turn it on in the account menu to combine pictures and words." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「合併」已關閉，因此每筆記錄都會成為獨立的點子。若要結合圖片和文字，請在帳號選單中開啟。"
+          }
+        }
+      }
     },
     "BufSnap %@ (%@)" : {
       "localizations" : {
@@ -115,101 +330,324 @@
             "state" : "new",
             "value" : "BufSnap %1$@ (%2$@)"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap %1$@（%2$@）"
+          }
         }
       }
     },
     "BufSnap can't read this kind of picture or video." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap 無法讀取這種圖片或影片。"
+          }
+        }
+      }
     },
     "BufSnap can't take pictures. Turn on the camera in Settings, then press Snap an Idea again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap 無法拍照。請在「設定」中開啟相機，然後再按一次「拍下點子」。"
+          }
+        }
+      }
     },
     "BufSnap closed before it was done, or your iPhone is full. The ones before it are in the list." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap 在完成前就關閉了，或是 iPhone 的空間已滿。先前拍的都在列表中。"
+          }
+        }
+      }
     },
     "BufSnap needs speech recognition to turn what you say into text. Turn it on in Settings, then press Dictate an Idea again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap 需要語音辨識才能把你說的話轉成文字。請在「設定」中開啟，然後再按一次「說出點子」。"
+          }
+        }
+      }
     },
     "BufSnap needs the microphone to hear your idea. Turn it on in Settings, then press Dictate an Idea again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap 需要麥克風才能聽到你的點子。請在「設定」中開啟，然後再按一次「說出點子」。"
+          }
+        }
+      }
     },
     "BufSnap never sends a location. Share it again from Photos, with Location off under Options." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap 絕不會傳送位置。請從「照片」重新分享，並在「選項」中關閉「位置」。"
+          }
+        }
+      }
     },
     "BufSnap shows what it hears and a Stop button in a Live Activity, so it can't listen while they're off." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap 會在「即時動態」中顯示聽到的內容和停止按鈕，因此關閉「即時動態」時無法聆聽。"
+          }
+        }
+      }
     },
     "Buffer access wasn't allowed. You're still signed in as before." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未允許取用 Buffer。你仍維持原本的登入狀態。"
+          }
+        }
+      }
     },
     "Buffer access wasn't allowed. Your ideas stay on this iPhone." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未允許取用 Buffer。你的點子會留在這部 iPhone 上。"
+          }
+        }
+      }
     },
     "Buffer asked BufSnap to wait. Trying again in %@" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 要求 BufSnap 稍候。%@後再試一次"
+          }
+        }
+      }
     },
     "Buffer can't use a picture or video here" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 無法使用這裡的某張圖片或某部影片"
+          }
+        }
+      }
     },
     "Buffer can't use this GIF" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 無法使用這個 GIF"
+          }
+        }
+      }
     },
     "Buffer can't use this picture" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 無法使用這張圖片"
+          }
+        }
+      }
     },
     "Buffer can't use this video" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 無法使用這部影片"
+          }
+        }
+      }
     },
     "Buffer couldn't finish signing you in. Try again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 無法完成登入。請再試一次。"
+          }
+        }
+      }
     },
     "Buffer couldn't finish signing you in. You're still signed in as before." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 無法完成登入。你仍維持原本的登入狀態。"
+          }
+        }
+      }
     },
     "Buffer ended your session. Authenticate again to send your ideas." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 已結束你的登入狀態。請重新登入以傳送點子。"
+          }
+        }
+      }
     },
     "Buffer may email you a link to confirm it's you. Open it, then come back to BufSnap to finish." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 可能會寄一封含有連結的電子郵件，確認是你本人。打開連結後，再回到 BufSnap 完成登入。"
+          }
+        }
+      }
     },
     "Buffer refused this idea" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 拒絕了這個點子"
+          }
+        }
+      }
     },
     "Buffer takes GIFs up to 15 MB. Share a smaller one." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffer 接受的 GIF 上限為 15 MB。請分享較小的檔案。"
+          }
+        }
+      }
     },
     "Camera is off" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機已關閉"
+          }
+        }
+      }
     },
     "Can't listen yet" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還無法聆聽"
+          }
+        }
+      }
     },
     "Can't read your captures right now, so this list may be out of date." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前無法讀取你的記錄，因此這份列表可能不是最新的。"
+          }
+        }
+      }
     },
     "Cancel" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
     },
     "Cancelled" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取消"
+          }
+        }
+      }
     },
     "Captures" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄"
+          }
+        }
+      }
     },
     "Captures this close together become one idea in Buffer. It's sent once this much time has passed since the last one, or the next time you open the app if iOS doesn't wake it before then. Off sends each capture by itself right away." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "間隔在這段時間內的記錄，會在 Buffer 中合併成一個點子。最後一筆記錄經過這段時間後就會傳送；如果 iOS 沒有及時喚醒 App，則會在你下次打開 App 時傳送。選擇「關閉」時，每筆記錄都會立即個別傳送。"
+          }
+        }
+      }
     },
     "Clear" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
+        }
+      }
     },
     "Clear %lld submitted ideas?" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要清除 %lld 個已傳送的點子嗎？"
+          }
+        }
+      }
     },
     "Clear 1 submitted idea?" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要清除 1 個已傳送的點子嗎？"
+          }
+        }
+      }
     },
     "Clear Submitted" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除已傳送"
+          }
+        }
+      }
     },
     "Clip %lld of %lld, %@" : {
       "localizations" : {
@@ -218,227 +656,744 @@
             "state" : "new",
             "value" : "Clip %1$lld of %2$lld, %3$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 段短片，共 %2$lld 個，%3$@"
+          }
         }
       }
     },
     "Clip %lld saved" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存第 %lld 段短片"
+          }
+        }
+      }
     },
     "Close" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
+        }
+      }
     },
     "Combine captures made within" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合併多久以內的記錄"
+          }
+        }
+      }
     },
     "Control Center" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制中心"
+          }
+        }
+      }
     },
     "Couldn't clear your submitted ideas. Try again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法清除已傳送的點子。請再試一次。"
+          }
+        }
+      }
     },
     "Couldn't delete that capture. Try again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法刪除該筆記錄。請再試一次。"
+          }
+        }
+      }
     },
     "Couldn't listen" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法聆聽"
+          }
+        }
+      }
     },
     "Couldn't reach Buffer. Check your connection and try again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連線到 Buffer。請檢查網路連線後再試一次。"
+          }
+        }
+      }
     },
     "Couldn't remove that picture. Try again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法移除該張圖片。請再試一次。"
+          }
+        }
+      }
     },
     "Couldn't remove your saved sign-in, so the app may sign back in when it reopens." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法移除已儲存的登入資訊，因此 App 重新打開時可能會再次登入。"
+          }
+        }
+      }
     },
     "Couldn't resend. Try again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法重新傳送。請再試一次。"
+          }
+        }
+      }
     },
     "Couldn't save" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存"
+          }
+        }
+      }
     },
     "Couldn't save that clip. Your iPhone may be full." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存該段短片。iPhone 的空間可能已滿。"
+          }
+        }
+      }
     },
     "Couldn't save that picture. Your iPhone may be full." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存該張圖片。iPhone 的空間可能已滿。"
+          }
+        }
+      }
     },
     "Couldn't start sending. Try again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開始傳送。請再試一次。"
+          }
+        }
+      }
     },
     "Dark" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色"
+          }
+        }
+      }
     },
     "Delete" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除"
+          }
+        }
+      }
     },
     "Dictate an Idea" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "說出點子"
+          }
+        }
+      }
     },
     "Dictate an Idea can't hear you. Turn on the microphone for BufSnap in Settings." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「說出點子」聽不到你的聲音。請在「設定」中為 BufSnap 開啟麥克風。"
+          }
+        }
+      }
     },
     "Dictate an Idea can't turn what you say into text. Turn on speech recognition for BufSnap in Settings." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「說出點子」無法把你說的話轉成文字。請在「設定」中為 BufSnap 開啟語音辨識。"
+          }
+        }
+      }
     },
     "Dictate an Idea listens without opening BufSnap." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「說出點子」不必打開 BufSnap 就能聆聽。"
+          }
+        }
+      }
     },
     "Dictate an Idea shows what it hears in a Live Activity, so it can't listen while they're off." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「說出點子」會在「即時動態」中顯示聽到的內容，因此關閉「即時動態」時無法聆聽。"
+          }
+        }
+      }
     },
     "Dictation Isn't Allowed" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不允許聽寫"
+          }
+        }
+      }
     },
     "Dictation isn't allowed" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不允許聽寫"
+          }
+        }
+      }
     },
     "Done" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
     },
     "Drag BufSnap to the top, then tap ✓." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 BufSnap 拖到最上方，然後點一下 ✓。"
+          }
+        }
+      }
     },
     "Everything is stored locally on this iPhone. Ideas are only submitted to Buffer once you authenticate your Buffer account." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有內容都儲存在這部 iPhone 上。登入 Buffer 帳號後，點子才會傳送到 Buffer。"
+          }
+        }
+      }
     },
     "Failed" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失敗"
+          }
+        }
+      }
     },
     "Finishing…" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即將完成⋯"
+          }
+        }
+      }
     },
     "Flash" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閃光燈"
+          }
+        }
+      }
     },
     "Front" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前置鏡頭"
+          }
+        }
+      }
     },
     "GIF" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GIF"
+          }
+        }
+      }
     },
     "Held at sign-in" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入時已保留"
+          }
+        }
+      }
     },
     "Hold to record a clip." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住即可錄製短片。"
+          }
+        }
+      }
     },
     "Home Screen" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主畫面"
+          }
+        }
+      }
     },
     "How to Capture" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何記錄"
+          }
+        }
+      }
     },
     "If you don't see BufSnap there, or to find it faster, put it at the front:" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果沒看到 BufSnap，或想更快找到它，請把它移到最前面："
+          }
+        }
+      }
     },
     "In Photos, select pictures or videos and tap the Share button." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「照片」中選取圖片或影片，然後點一下「分享」按鈕。"
+          }
+        }
+      }
     },
     "It may be too large, damaged, or a kind of file Buffer doesn't take. Share another version of it." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案可能太大、已損壞，或是 Buffer 不接受的類型。請分享另一個版本。"
+          }
+        }
+      }
     },
     "It stays in Buffer, and is only removed from this iPhone." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點子會保留在 Buffer 中，只會從這部 iPhone 移除。"
+          }
+        }
+      }
     },
     "It's deleted from this iPhone, and won't be in your idea." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它會從這部 iPhone 刪除，也不會出現在你的點子中。"
+          }
+        }
+      }
     },
     "Keep" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留"
+          }
+        }
+      }
     },
     "Light" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淺色"
+          }
+        }
+      }
     },
     "Listening" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聆聽中"
+          }
+        }
+      }
     },
     "Listens and saves what you say as an idea, without opening BufSnap." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聆聽你說的話並存成點子，不必打開 BufSnap。"
+          }
+        }
+      }
     },
     "Live Activities are off" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「即時動態」已關閉"
+          }
+        }
+      }
     },
     "Loading from this app failed. For anything in iCloud, check your connection, then share again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法從這個 App 載入。如果項目存放在 iCloud，請檢查網路連線，然後重新分享。"
+          }
+        }
+      }
     },
     "Lock Screen" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎖定畫面"
+          }
+        }
+      }
     },
     "Microphone is off" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麥克風已關閉"
+          }
+        }
+      }
     },
     "Next one sends at %@" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個將於%@傳送"
+          }
+        }
+      }
     },
     "No captures yet" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有記錄"
+          }
+        }
+      }
     },
     "Not Now" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍後再說"
+          }
+        }
+      }
     },
     "Not all saved" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未全部儲存"
+          }
+        }
+      }
     },
     "Not saved" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未儲存"
+          }
+        }
+      }
     },
     "Not sent" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未傳送"
+          }
+        }
+      }
     },
     "Not sent: Buffer kept failing" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未傳送：Buffer 持續發生錯誤"
+          }
+        }
+      }
     },
     "Nothing heard" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有聽到聲音"
+          }
+        }
+      }
     },
     "Nothing was saved." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未儲存任何內容。"
+          }
+        }
+      }
     },
     "OK" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
+        }
+      }
     },
     "Off" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
+        }
+      }
     },
     "Offline" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線"
+          }
+        }
+      }
     },
     "Offline mode" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線模式"
+          }
+        }
+      }
     },
     "On" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟"
+          }
+        }
+      }
     },
     "Only the pictures and videos. BufSnap doesn't take links or text." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只存了圖片和影片。BufSnap 不接收連結或文字。"
+          }
+        }
+      }
     },
     "Open BufSnap and try again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請打開 BufSnap 再試一次。"
+          }
+        }
+      }
     },
     "Open BufSnap to allow the microphone and speech recognition, or turn them on in Settings." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請打開 BufSnap 以允許使用麥克風和語音辨識，或在「設定」中開啟。"
+          }
+        }
+      }
     },
     "Open Settings" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「設定」"
+          }
+        }
+      }
     },
     "Open Settings and tap Action Button." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「設定」，然後點一下「動作按鈕」。"
+          }
+        }
+      }
     },
     "Opens BufSnap's camera, to save pictures as an idea." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 BufSnap 的相機，將圖片存成點子。"
+          }
+        }
+      }
     },
     "Opens BufSnap's camera. The pictures you take become one idea." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 BufSnap 的相機。你拍的圖片會合併成一個點子。"
+          }
+        }
+      }
     },
     "Or, after step 2, tap Add Widgets under the clock, choose BufSnap, tap %@, then tap Done." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "或者在步驟 2 之後，點一下時鐘下方的「加入小工具」，選擇 BufSnap，點一下「%@」，然後點一下「完成」。"
+          }
+        }
+      }
     },
     "Pending" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待中"
+          }
+        }
+      }
     },
     "Photo" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片"
+          }
+        }
+      }
     },
     "Picture %lld of %lld" : {
       "localizations" : {
@@ -447,77 +1402,244 @@
             "state" : "new",
             "value" : "Picture %1$lld of %2$lld"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 張圖片，共 %2$lld 個"
+          }
         }
       }
     },
     "Picture %lld saved" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存第 %lld 張圖片"
+          }
+        }
+      }
     },
     "Pictures and videos are waiting" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖片和影片正在等待傳送"
+          }
+        }
+      }
     },
     "Pictures and videos, from Photos or any other app that shares them." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從「照片」或任何能分享的 App 傳來圖片和影片。"
+          }
+        }
+      }
     },
     "Pictures and words captured within %@ of each other become one idea." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "間隔%@以內的圖片和文字，會合併成一個點子。"
+          }
+        }
+      }
     },
     "Pictures and words made close together become **one idea**." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間相近的圖片和文字會合併成**一個點子**。"
+          }
+        }
+      }
     },
     "Pictures you've taken are safe. Tap Done, then press Snap an Idea again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你拍的圖片都還在。點一下「完成」，然後再按一次「拍下點子」。"
+          }
+        }
+      }
     },
     "Press it and speak. First, put it where it's easy to press." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按下後開始說。請先把它放在方便按的位置。"
+          }
+        }
+      }
     },
     "Press it, take pictures and tap Done. First, put it where it's easy to press." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按下後拍照，再點一下「完成」。請先把它放在方便按的位置。"
+          }
+        }
+      }
     },
     "Record a Clip" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錄製短片"
+          }
+        }
+      }
     },
     "Recording a clip, up to a minute." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在錄製短片，最長一分鐘。"
+          }
+        }
+      }
     },
     "Recording without sound, as the microphone is off for BufSnap. You can turn it on in Settings." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BufSnap 的麥克風已關閉，因此錄製時沒有聲音。你可以在「設定」中開啟。"
+          }
+        }
+      }
     },
     "Recording, %@" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錄製中，%@"
+          }
+        }
+      }
     },
     "Remove" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        }
+      }
     },
     "Remove this clip?" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除這段短片嗎？"
+          }
+        }
+      }
     },
     "Remove this picture?" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除這張圖片嗎？"
+          }
+        }
+      }
     },
     "Report a Problem" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回報問題"
+          }
+        }
+      }
     },
     "Resend" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新傳送"
+          }
+        }
+      }
     },
     "Resend will likely fail again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新傳送很可能還是會失敗。"
+          }
+        }
+      }
     },
     "Resend will likely fail again. Delete some of its captures, then resend the rest." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新傳送很可能還是會失敗。請刪除其中幾筆記錄，再重新傳送其餘的。"
+          }
+        }
+      }
     },
     "Saved" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存"
+          }
+        }
+      }
     },
     "Saved before this sign-in. Resend sends it to the account signed in now." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是在本次登入前儲存的。「重新傳送」會將它傳送到目前登入的帳號。"
+          }
+        }
+      }
     },
     "Saves what you say as an idea, without opening BufSnap." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將你說的話存成點子，不必打開 BufSnap。"
+          }
+        }
+      }
     },
     "Saves what you say as an idea, without opening BufSnap. Press again to stop." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將你說的話存成點子，不必打開 BufSnap。再按一次即可停止。"
+          }
+        }
+      }
     },
     "Saving %lld of %lld…" : {
       "localizations" : {
@@ -526,38 +1648,114 @@
             "state" : "new",
             "value" : "Saving %1$lld of %2$lld…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在儲存第 %1$lld 個，共 %2$lld 個⋯"
+          }
         }
       }
     },
     "Saving your pictures and clips…" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在儲存圖片和短片⋯"
+          }
+        }
+      }
     },
     "Saving your pictures…" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在儲存圖片⋯"
+          }
+        }
+      }
     },
     "Saving…" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存中⋯"
+          }
+        }
+      }
     },
     "Say It" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用說的"
+          }
+        }
+      }
     },
     "Say your idea" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "說出你的點子"
+          }
+        }
+      }
     },
     "Search for BufSnap and tap it." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋 BufSnap，然後點一下。"
+          }
+        }
+      }
     },
     "Search for “%@” and tap it." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋「%@」，然後點一下。"
+          }
+        }
+      }
     },
     "See below for what to do" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請查看下方的處理方式"
+          }
+        }
+      }
     },
     "See below for what to do. %lld more waiting to send" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請查看下方的處理方式。另有 %lld 個等待傳送"
+          }
+        }
+      }
     },
     "Send" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送"
+          }
+        }
+      }
     },
     "Send %lld ideas to %@?" : {
       "localizations" : {
@@ -566,23 +1764,64 @@
             "state" : "new",
             "value" : "Send %1$lld ideas to %2$@?"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要將 %1$lld 個點子傳送到「%2$@」嗎？"
+          }
         }
       }
     },
     "Send %lld ideas to this account?" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要將 %lld 個點子傳送到這個帳號嗎？"
+          }
+        }
+      }
     },
     "Send 1 idea to %@?" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要將 1 個點子傳送到「%@」嗎？"
+          }
+        }
+      }
     },
     "Send 1 idea to this account?" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要將 1 個點子傳送到這個帳號嗎？"
+          }
+        }
+      }
     },
     "Send now" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即傳送"
+          }
+        }
+      }
     },
     "Send pictures and videos from Photos or another app." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從「照片」或其他 App 傳送圖片和影片。"
+          }
+        }
+      }
     },
     "Sending %lld of %lld" : {
       "localizations" : {
@@ -591,278 +1830,914 @@
             "state" : "new",
             "value" : "Sending %1$lld of %2$lld"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在傳送第 %1$lld 個，共 %2$lld 個"
+          }
         }
       }
     },
     "Sending…" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送中⋯"
+          }
+        }
+      }
     },
     "Sends as one idea at %@" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將於%@合併成一個點子傳送"
+          }
+        }
+      }
     },
     "Sends as soon as it can" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "會盡快傳送"
+          }
+        }
+      }
     },
     "Sends at %@" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將於%@傳送"
+          }
+        }
+      }
     },
     "Sends once you sign in again" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新登入後就會傳送"
+          }
+        }
+      }
     },
     "Sent as one idea" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已合併成一個點子傳送"
+          }
+        }
+      }
     },
     "Share It" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用分享的"
+          }
+        }
+      }
     },
     "Share to BufSnap" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享到 BufSnap"
+          }
+        }
+      }
     },
     "Show Me How" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "教我怎麼做"
+          }
+        }
+      }
     },
     "Sign Out" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登出"
+          }
+        }
+      }
     },
     "Sign in again" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新登入"
+          }
+        }
+      }
     },
     "Sign-in cancelled. You're still signed in as before." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取消登入。你仍維持原本的登入狀態。"
+          }
+        }
+      }
     },
     "Sign-in cancelled. Your ideas stay on this iPhone." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取消登入。你的點子會留在這部 iPhone 上。"
+          }
+        }
+      }
     },
     "Snap It" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用拍的"
+          }
+        }
+      }
     },
     "Snap an Idea" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拍下點子"
+          }
+        }
+      }
     },
     "Snap an Idea opens BufSnap on its camera. Tap for a picture, hold for a clip." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「拍下點子」會打開 BufSnap 的相機。點一下拍照，按住錄製短片。"
+          }
+        }
+      }
     },
     "Something else is using the camera. It comes back by itself." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機正由其他程式使用，稍後會自動恢復。"
+          }
+        }
+      }
     },
     "Something went wrong at the end. Check what's in BufSnap before you share again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後發生了問題。重新分享前，請先查看 BufSnap 中已有的內容。"
+          }
+        }
+      }
     },
     "Something went wrong. Try sharing again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發生問題。請重新分享。"
+          }
+        }
+      }
     },
     "Source Code on GitHub" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 上的原始碼"
+          }
+        }
+      }
     },
     "Speech recognition is off" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語音辨識已關閉"
+          }
+        }
+      }
     },
     "Stop" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        }
+      }
     },
     "Stop Dictating" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止聽寫"
+          }
+        }
+      }
     },
     "Stop Recording" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止錄製"
+          }
+        }
+      }
     },
     "Stored on this iPhone" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存在這部 iPhone 上"
+          }
+        }
+      }
     },
     "Submitted" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已傳送"
+          }
+        }
+      }
     },
     "Swipe down from the top-right corner." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從右上角向下滑動。"
+          }
+        }
+      }
     },
     "Swipe the row of apps to the left and tap More." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 App 列向左滑動，然後點一下「更多」。"
+          }
+        }
+      }
     },
     "Swipe to Controls." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑動到「控制項目」。"
+          }
+        }
+      }
     },
     "Switch Camera" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換鏡頭"
+          }
+        }
+      }
     },
     "Sync now" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即同步"
+          }
+        }
+      }
     },
     "Syncing…" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步中⋯"
+          }
+        }
+      }
     },
     "System" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統"
+          }
+        }
+      }
     },
     "Take Picture" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拍照"
+          }
+        }
+      }
     },
     "Tap + at the top left." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下左上角的 +。"
+          }
+        }
+      }
     },
     "Tap + in its place, choose %@, then tap Done." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下原位置的 +，選擇「%@」，然後點一下「完成」。"
+          }
+        }
+      }
     },
     "Tap + next to BufSnap." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下 BufSnap 旁的 +。"
+          }
+        }
+      }
     },
     "Tap Add Widget under %@." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下「%@」下方的「加入小工具」。"
+          }
+        }
+      }
     },
     "Tap Add a Control." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下「加入控制項目」。"
+          }
+        }
+      }
     },
     "Tap BufSnap. It says “Saved” and closes." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下 BufSnap。它會顯示「已儲存」，然後關閉。"
+          }
+        }
+      }
     },
     "Tap Choose a Control." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下「選擇控制項目」。"
+          }
+        }
+      }
     },
     "Tap Customize, then Lock Screen if iOS asks." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下「自訂」，如果 iOS 詢問，再點一下「鎖定畫面」。"
+          }
+        }
+      }
     },
     "Tap Edit, then Add Widget." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下「編輯」，然後點一下「加入小工具」。"
+          }
+        }
+      }
     },
     "Tap Edit." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下「編輯」。"
+          }
+        }
+      }
     },
     "Tap Resend below to try again" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用下方的「重新傳送」再試一次"
+          }
+        }
+      }
     },
     "Tap Resend below. %lld more waiting to send" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用下方的「重新傳送」再試一次。另有 %lld 個等待傳送"
+          }
+        }
+      }
     },
     "Tap a picture or clip to remove it." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下圖片或短片即可移除。"
+          }
+        }
+      }
     },
     "Tap a picture to remove it." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下圖片即可移除。"
+          }
+        }
+      }
     },
     "Tap for a picture, hold for a clip. They become one idea." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下拍照，按住錄製短片。它們會合併成一個點子。"
+          }
+        }
+      }
     },
     "Tap − on one of the bottom buttons." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下底部其中一個按鈕上的 −。"
+          }
+        }
+      }
     },
     "Text" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字"
+          }
+        }
+      }
     },
     "That's %lld pictures and clips, the most one idea holds." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有 %lld 個圖片和短片，達到一個點子的上限。"
+          }
+        }
+      }
     },
     "That's %lld pictures, the most one idea holds." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有 %lld 張圖片，達到一個點子的上限。"
+          }
+        }
+      }
     },
     "The camera didn't record that clip. Try again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機沒有錄到該段短片。請再試一次。"
+          }
+        }
+      }
     },
     "The camera didn't take that picture. Try again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機沒有拍到該張圖片。請再試一次。"
+          }
+        }
+      }
     },
     "The camera isn't allowed" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不允許使用相機"
+          }
+        }
+      }
     },
     "The camera isn't working" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機無法運作"
+          }
+        }
+      }
     },
     "The file may be damaged. Share it again, or use another one." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案可能已損壞。請重新分享，或改用其他檔案。"
+          }
+        }
+      }
     },
     "Then delete its capture here, and resend the rest." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "然後在這裡刪除該筆記錄，再重新傳送其餘的。"
+          }
+        }
+      }
     },
     "Then delete this capture. That deletes its other files too, so share those again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "然後刪除這筆記錄。其中的其他檔案也會一併刪除，因此請重新分享那些檔案。"
+          }
+        }
+      }
     },
     "Then delete this one." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "然後刪除這一筆。"
+          }
+        }
+      }
     },
     "They stay in Buffer, and are only removed from this iPhone." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點子會保留在 Buffer 中，只會從這部 iPhone 移除。"
+          }
+        }
+      }
     },
     "This GIF can't be read" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取這個 GIF"
+          }
+        }
+      }
     },
     "This GIF is too large for Buffer" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個 GIF 超過 Buffer 的大小上限"
+          }
+        }
+      }
     },
     "This GIF still has its location" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個 GIF 仍帶有位置資訊"
+          }
+        }
+      }
     },
     "This iPhone doesn't let BufSnap use the camera, for example because of Screen Time. Whoever manages it can change that." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部 iPhone 不允許 BufSnap 使用相機，可能是因為「螢幕使用時間」的限制。管理這部 iPhone 的人可以更改此設定。"
+          }
+        }
+      }
     },
     "This iPhone doesn't let BufSnap use the microphone or speech recognition, for example because of Screen Time. Whoever manages it can change that." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部 iPhone 不允許 BufSnap 使用麥克風或語音辨識，可能是因為「螢幕使用時間」的限制。管理這部 iPhone 的人可以更改此設定。"
+          }
+        }
+      }
     },
     "This picture can't be read" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取這張圖片"
+          }
+        }
+      }
     },
     "This picture still has its location" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這張圖片仍帶有位置資訊"
+          }
+        }
+      }
     },
     "This video can't be read" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取這部影片"
+          }
+        }
+      }
     },
     "This video is too long for Buffer" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部影片超過 Buffer 的長度上限"
+          }
+        }
+      }
     },
     "This video still has its location" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部影片仍帶有位置資訊"
+          }
+        }
+      }
     },
     "To send them, sign in to Buffer again and allow BufSnap to upload files. Ideas with only text still send." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若要傳送，請重新登入 Buffer 並允許 BufSnap 上傳檔案。只有文字的點子仍會照常傳送。"
+          }
+        }
+      }
     },
     "Touch and hold an empty spot on the Home Screen." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住主畫面上的空白處。"
+          }
+        }
+      }
     },
     "Touch and hold the Lock Screen." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住鎖定畫面。"
+          }
+        }
+      }
     },
     "Trim it in Photos, then share it again. About 10 minutes fits." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在「照片」中剪輯，然後重新分享。長度約 10 分鐘以內即可。"
+          }
+        }
+      }
     },
     "Try again in a moment." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請稍後再試一次。"
+          }
+        }
+      }
     },
     "Turn On Live Activities" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟「即時動態」"
+          }
+        }
+      }
     },
     "Turn On Speech Recognition" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟語音辨識"
+          }
+        }
+      }
     },
     "Turn On the Microphone" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟麥克風"
+          }
+        }
+      }
     },
     "Viewfinder" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "觀景窗"
+          }
+        }
+      }
     },
     "Waiting for you to sign in again" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待你重新登入"
+          }
+        }
+      }
     },
     "Waiting to send" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待傳送"
+          }
+        }
+      }
     },
     "Waiting to send as one idea" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待合併成一個點子傳送"
+          }
+        }
+      }
     },
     "Where to Add It" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入位置"
+          }
+        }
+      }
     },
     "You saved them before signing in. If you choose Not Now, they stay on this iPhone, with Resend on each." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些是你在登入前儲存的。如果選擇「稍後再說」，它們會留在這部 iPhone 上，每個都可以「重新傳送」。"
+          }
+        }
+      }
     },
     "Your iPhone is full. Free up some space, then share again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 的空間已滿。請釋出一些空間，然後重新分享。"
+          }
+        }
+      }
     },
     "Your last picture wasn't saved" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後一張圖片未儲存"
+          }
+        }
+      }
     },
     "Your pictures are safe, but couldn't become an idea yet. Your iPhone may be full. Try Done again." : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的圖片都還在，但還無法存成點子。iPhone 的空間可能已滿。請再點一次「完成」。"
+          }
+        }
+      }
     },
     "iPhone 15 Pro and later" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 15 Pro 和後續機型"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
