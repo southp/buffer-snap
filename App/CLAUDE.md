@@ -51,6 +51,8 @@ share extension and Core (`docs/decisions/100-one-string-catalog.md`).
 - **Then translate it** to Traditional Chinese (`zh-Hant`) in the catalog, with `"state" : "translated"`. `just lint`
   fails on a text without one. Name iOS's own buttons as iOS does in Chinese, such as 加入控制項目 for Add a Control.
   A bold part can't end in full-width punctuation: Markdown then shows the `**`, so put the colon after it.
+- **An idea is 靈感** in Chinese, as in Buffer's own app, counted with 則: never 點子. Leave the noun out or say 內容 where
+  it's awkward (`docs/decisions/104-idea-in-chinese.md`).
 - **Look at it in Chinese:** pass `locale: .traditionalChinese` to `assertScreenSnapshot`.
 - **The permission prompts** are in `App/target.yml` and, in every language, in `App/InfoPlist.xcstrings`. Change both.
 
