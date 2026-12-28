@@ -108,7 +108,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**用說的**：將**說出點子**加入控制中心，按下後開始說。"
+            "value" : "**用說的**：將**說出靈感**加入控制中心，按下後開始說。"
           }
         }
       }
@@ -128,7 +128,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**用拍的**：將**拍下點子**也加進去。"
+            "value" : "**用拍的**：將**拍下靈感**也加進去。"
           }
         }
       }
@@ -318,7 +318,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「合併」已關閉，因此每筆記錄都會成為獨立的點子。若要結合圖片和文字，請在帳號選單中開啟。"
+            "value" : "「合併」已關閉，因此每筆記錄都會各自成為一則靈感。若要結合圖片和文字，請在帳號選單中開啟。"
           }
         }
       }
@@ -354,7 +354,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BufSnap 無法拍照。請在「設定」中開啟相機，然後再按一次「拍下點子」。"
+            "value" : "BufSnap 無法拍照。請在「設定」中開啟相機，然後再按一次「拍下靈感」。"
           }
         }
       }
@@ -374,7 +374,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BufSnap 需要語音辨識才能把你說的話轉成文字。請在「設定」中開啟，然後再按一次「說出點子」。"
+            "value" : "BufSnap 需要語音辨識才能把你說的話轉成文字。請在「設定」中開啟，然後再按一次「說出靈感」。"
           }
         }
       }
@@ -384,7 +384,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BufSnap 需要麥克風才能聽到你的點子。請在「設定」中開啟，然後再按一次「說出點子」。"
+            "value" : "BufSnap 需要麥克風才能聽到你說的話。請在「設定」中開啟，然後再按一次「說出靈感」。"
           }
         }
       }
@@ -424,7 +424,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未允許取用 Buffer。你的點子會留在這部 iPhone 上。"
+            "value" : "未允許取用 Buffer。你的靈感會留在這部 iPhone 上。"
           }
         }
       }
@@ -504,7 +504,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buffer 已結束你的登入狀態。請重新登入以傳送點子。"
+            "value" : "Buffer 已結束你的登入狀態。請重新登入以傳送靈感。"
           }
         }
       }
@@ -524,7 +524,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buffer 拒絕了這個點子"
+            "value" : "Buffer 未接受這則內容"
           }
         }
       }
@@ -604,7 +604,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "間隔在這段時間內的記錄，會在 Buffer 中合併成一個點子。最後一筆記錄經過這段時間後就會傳送；如果 iOS 沒有及時喚醒 App，則會在你下次打開 App 時傳送。選擇「關閉」時，每筆記錄都會立即個別傳送。"
+            "value" : "間隔在這段時間內的記錄，會在 Buffer 中合併成一則靈感。最後一筆記錄經過這段時間後就會傳送；如果 iOS 沒有及時喚醒 App，則會在你下次打開 App 時傳送。選擇「關閉」時，每筆記錄都會立即個別傳送。"
           }
         }
       }
@@ -624,7 +624,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要清除 %lld 個已傳送的點子嗎？"
+            "value" : "要清除 %lld 則已傳送的靈感嗎？"
           }
         }
       }
@@ -634,7 +634,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要清除 1 個已傳送的點子嗎？"
+            "value" : "要清除 1 則已傳送的靈感嗎？"
           }
         }
       }
@@ -710,7 +710,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法清除已傳送的點子。請再試一次。"
+            "value" : "無法清除已傳送的靈感。請再試一次。"
           }
         }
       }
@@ -840,7 +840,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "說出點子"
+            "value" : "說出靈感"
           }
         }
       }
@@ -850,7 +850,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「說出點子」聽不到你的聲音。請在「設定」中為 BufSnap 開啟麥克風。"
+            "value" : "「說出靈感」聽不到你的聲音。請在「設定」中為 BufSnap 開啟麥克風。"
           }
         }
       }
@@ -860,7 +860,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「說出點子」無法把你說的話轉成文字。請在「設定」中為 BufSnap 開啟語音辨識。"
+            "value" : "「說出靈感」無法把你說的話轉成文字。請在「設定」中為 BufSnap 開啟語音辨識。"
           }
         }
       }
@@ -870,7 +870,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「說出點子」不必打開 BufSnap 就能聆聽。"
+            "value" : "「說出靈感」不必打開 BufSnap 就能聆聽。"
           }
         }
       }
@@ -880,7 +880,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「說出點子」會在「即時動態」中顯示聽到的內容，因此關閉「即時動態」時無法聆聽。"
+            "value" : "「說出靈感」會在「即時動態」中顯示聽到的內容，因此關閉「即時動態」時無法聆聽。"
           }
         }
       }
@@ -930,7 +930,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有內容都儲存在這部 iPhone 上。登入 Buffer 帳號後，點子才會傳送到 Buffer。"
+            "value" : "所有內容都儲存在這部 iPhone 上。登入 Buffer 帳號後，靈感才會傳送到 Buffer。"
           }
         }
       }
@@ -1060,7 +1060,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點子會保留在 Buffer 中，只會從這部 iPhone 移除。"
+            "value" : "靈感會保留在 Buffer 中，只會從這部 iPhone 移除。"
           }
         }
       }
@@ -1070,7 +1070,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它會從這部 iPhone 刪除，也不會出現在你的點子中。"
+            "value" : "它會從這部 iPhone 刪除，也不會出現在你的靈感中。"
           }
         }
       }
@@ -1110,7 +1110,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "聆聽你說的話並存成點子，不必打開 BufSnap。"
+            "value" : "聆聽你說的話並存成靈感，不必打開 BufSnap。"
           }
         }
       }
@@ -1350,7 +1350,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打開 BufSnap 的相機，將圖片存成點子。"
+            "value" : "打開 BufSnap 的相機，將圖片存成靈感。"
           }
         }
       }
@@ -1360,7 +1360,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打開 BufSnap 的相機。你拍的圖片會合併成一個點子。"
+            "value" : "打開 BufSnap 的相機。你拍的圖片會合併成一則靈感。"
           }
         }
       }
@@ -1446,7 +1446,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "間隔%@以內的圖片和文字，會合併成一個點子。"
+            "value" : "間隔%@以內的圖片和文字，會合併成一則靈感。"
           }
         }
       }
@@ -1456,7 +1456,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "時間相近的圖片和文字會合併成**一個點子**。"
+            "value" : "時間相近的圖片和文字會合併成**一則靈感**。"
           }
         }
       }
@@ -1466,7 +1466,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你拍的圖片都還在。點一下「完成」，然後再按一次「拍下點子」。"
+            "value" : "你拍的圖片都還在。點一下「完成」，然後再按一次「拍下靈感」。"
           }
         }
       }
@@ -1626,7 +1626,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將你說的話存成點子，不必打開 BufSnap。"
+            "value" : "將你說的話存成靈感，不必打開 BufSnap。"
           }
         }
       }
@@ -1636,7 +1636,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將你說的話存成點子，不必打開 BufSnap。再按一次即可停止。"
+            "value" : "將你說的話存成靈感，不必打開 BufSnap。再按一次即可停止。"
           }
         }
       }
@@ -1702,7 +1702,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "說出你的點子"
+            "value" : "說出你的靈感"
           }
         }
       }
@@ -1768,7 +1768,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要將 %1$lld 個點子傳送到「%2$@」嗎？"
+            "value" : "要將 %1$lld 則靈感傳送到「%2$@」嗎？"
           }
         }
       }
@@ -1778,7 +1778,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要將 %lld 個點子傳送到這個帳號嗎？"
+            "value" : "要將 %lld 則靈感傳送到這個帳號嗎？"
           }
         }
       }
@@ -1788,7 +1788,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要將 1 個點子傳送到「%@」嗎？"
+            "value" : "要將 1 則靈感傳送到「%@」嗎？"
           }
         }
       }
@@ -1798,7 +1798,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要將 1 個點子傳送到這個帳號嗎？"
+            "value" : "要將 1 則靈感傳送到這個帳號嗎？"
           }
         }
       }
@@ -1854,7 +1854,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將於%@合併成一個點子傳送"
+            "value" : "將於%@合併傳送"
           }
         }
       }
@@ -1894,7 +1894,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已合併成一個點子傳送"
+            "value" : "已合併傳送"
           }
         }
       }
@@ -1964,7 +1964,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已取消登入。你的點子會留在這部 iPhone 上。"
+            "value" : "已取消登入。你的靈感會留在這部 iPhone 上。"
           }
         }
       }
@@ -1984,7 +1984,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拍下點子"
+            "value" : "拍下靈感"
           }
         }
       }
@@ -1994,7 +1994,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「拍下點子」會打開 BufSnap 的相機。點一下拍照，按住錄製短片。"
+            "value" : "「拍下靈感」會打開 BufSnap 的相機。點一下拍照，按住錄製短片。"
           }
         }
       }
@@ -2324,7 +2324,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下拍照，按住錄製短片。它們會合併成一個點子。"
+            "value" : "點一下拍照，按住錄製短片。它們會合併成一則靈感。"
           }
         }
       }
@@ -2354,7 +2354,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已有 %lld 個圖片和短片，達到一個點子的上限。"
+            "value" : "已有 %lld 個圖片和短片，達到一則靈感的上限。"
           }
         }
       }
@@ -2364,7 +2364,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已有 %lld 張圖片，達到一個點子的上限。"
+            "value" : "已有 %lld 張圖片，達到一則靈感的上限。"
           }
         }
       }
@@ -2454,7 +2454,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點子會保留在 Buffer 中，只會從這部 iPhone 移除。"
+            "value" : "靈感會保留在 Buffer 中，只會從這部 iPhone 移除。"
           }
         }
       }
@@ -2564,7 +2564,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "若要傳送，請重新登入 Buffer 並允許 BufSnap 上傳檔案。只有文字的點子仍會照常傳送。"
+            "value" : "若要傳送，請重新登入 Buffer 並允許 BufSnap 上傳檔案。只有文字的靈感仍會照常傳送。"
           }
         }
       }
@@ -2674,7 +2674,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "等待合併成一個點子傳送"
+            "value" : "等待合併傳送"
           }
         }
       }
@@ -2724,7 +2724,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的圖片都還在，但還無法存成點子。iPhone 的空間可能已滿。請再點一次「完成」。"
+            "value" : "你的圖片都還在，但還無法存成靈感。iPhone 的空間可能已滿。請再點一次「完成」。"
           }
         }
       }

@@ -13,7 +13,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當你按下「拍下點子」時，BufSnap 會拍攝圖片和短片，並作為點子傳送到你的 Buffer 帳號。"
+            "value" : "當你按下「拍下靈感」時，BufSnap 會拍攝圖片和短片，並作為靈感傳送到你的 Buffer 帳號。"
           }
         }
       }
@@ -30,7 +30,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BufSnap 會在你說出點子時聆聽，將你說的話轉成文字，且不會保留錄音。用「拍下點子」錄製短片時，也會錄下聲音。"
+            "value" : "BufSnap 會在你說出靈感時聆聽，將你說的話轉成文字，且不會保留錄音。用「拍下靈感」錄製短片時，也會錄下聲音。"
           }
         }
       }
