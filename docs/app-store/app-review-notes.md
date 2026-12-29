@@ -31,7 +31,7 @@ line break counted as one. If App Store Connect counts each line break as two (C
 ```
 BufSnap sends ideas to a Buffer account. Capturing works without one, but sending needs one, so please use the demo account above.
 
-NEW IN 1.2: pictures and clips from Snap an Idea, a control or widget (step 7), and sharing pictures and videos (step 8).
+NEW IN 1.2.1: the app is also in Traditional Chinese, following the iPhone's language. These steps use the English names.
 
 The app opens on its list of captures. Every capture starts outside the app, with a control, a widget or the share sheet, so the list has no button for it.
 

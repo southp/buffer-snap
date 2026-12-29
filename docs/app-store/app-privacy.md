@@ -4,7 +4,11 @@ App Store Connect → the app → **App Privacy**. These match the app's privacy
 the [privacy policy](https://southp.github.io/buffer-snap/privacy/). Why each one:
 [`164-privacy-manifest.md`](../decisions/164-privacy-manifest.md).
 
-## What to change for 1.2
+## What to change for 1.2.1
+
+**Nothing.** Add the Traditional Chinese privacy policy URL below, and leave the data types as they are.
+
+## What changed for 1.2
 
 **One new data type: Photos or Videos.** Everything else stays as it is in App Store Connect.
 
@@ -24,6 +28,12 @@ The sections below have every answer, and why.
 
 ```
 https://southp.github.io/buffer-snap/privacy/
+```
+
+Traditional Chinese, from 1.2.1:
+
+```
+https://southp.github.io/buffer-snap/zh-Hant/privacy/
 ```
 
 ## Data collection

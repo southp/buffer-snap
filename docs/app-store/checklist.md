@@ -49,25 +49,29 @@ From 1.1 on, only these steps apply. Age rating, pricing and export compliance c
 unless [listing.md](listing.md) has a new subtitle.
 
 1. **Smoke-test the newest build on TestFlight** on a real iPhone: dictate from the control with the app closed, sign
-   in, snap a picture, hold the shutter for a clip, share a picture, and check that each reaches Buffer. **For 1.2,**
-   also open the camera from both Snap an Idea widgets: on the Home Screen, and under the clock of a locked iPhone.
-2. **Retake the screenshots** if what they show changed: `just store-screenshots` ([screenshots.md](screenshots.md)).
+   in, snap a picture, hold the shutter for a clip, share a picture, and check that each reaches Buffer. Also open the
+   camera from both Snap an Idea widgets: on the Home Screen, and under the clock of a locked iPhone. **For 1.2.1,** use it
+   in Traditional Chinese too: read the wording, the permission prompts and the names in Control Center and the widget
+   gallery, and dictate in Mandarin.
+2. **Retake the screenshots** if what they show changed: `just store-screenshots`, and `just store-screenshots zh-Hant`
+   for the Chinese ones ([screenshots.md](screenshots.md)).
 3. **Sign in to the demo Buffer account** once from that build, and send a picture
    ([app-review-notes.md](app-review-notes.md)). Then check that the pages in step 3 at the top are up to date.
 4. **App Store Connect → BufSnap → + (next to iOS App) → the new version number.** It must match `MARKETING_VERSION`.
 5. **On the new version page:**
    - **What's New in This Version**, and the description, keywords and promotional text if they changed:
      [listing.md](listing.md).
+   - **Traditional Chinese:** **1.2.1 adds it.** Choose Chinese (Traditional) in the language menu, here and in App
+     Information, and paste everything under "Traditional Chinese" in [listing.md](listing.md), with its own screenshots.
+     From then on, What's New is needed in both languages.
    - **Screenshots:** replace them only if step 2 retook them.
    - **Build:** pick the newest build of that version.
    - **App Review Information → Notes:** paste [app-review-notes.md](app-review-notes.md)'s, in case they changed.
-     The demo account's sign-in carries over. **1.2** asks for the camera the first time Snap an Idea opens (the
-     notes' step 7). The microphone is still asked for at first launch (step 1), and its prompt now also names a clip's
-     sound (`App/target.yml`).
+     The demo account's sign-in carries over.
    - **Version release:** "Automatically release this version".
-6. **App Privacy:** change and **Publish** only if [app-privacy.md](app-privacy.md) changed. **1.2 does change it:** Photos or
-   Videos is new, and "What to change for 1.2" there has the exact answers. Publishing takes effect at once, so do it
-   right before step 7.
+6. **App Privacy:** change and **Publish** only if [app-privacy.md](app-privacy.md) changed. **1.2.1 only adds
+   the Traditional Chinese privacy policy URL,** and no answers change. Publishing takes effect at once, so do it right
+   before step 7.
 7. **Add for Review**, then **Submit to App Review**.
 8. **Once it's live,** raise `MARKETING_VERSION` in `project.yml` before the next merge: App Store Connect refuses more
    builds of a version once it's approved.
