@@ -235,5 +235,5 @@ BufSnap 現在支援繁體中文，包括 App、控制項目、小工具、分�
 
 ### Screenshots
 
-Not taken yet. `just store-screenshots` makes the English set only. The Chinese set comes with the submission (#202), once
-the owner has settled the wording.
+`just store-screenshots zh-Hant` makes them, in `build/store-screenshots/zh-Hant/` ([screenshots.md](screenshots.md)). Upload
+them on the version page with **Chinese (Traditional)** selected.

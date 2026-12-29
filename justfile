@@ -402,14 +402,60 @@ control-symbol:
     swift docs/design/control-symbol.swift docs/design/snap-symbol.svg \
         Shared/Theme.xcassets/bufsnap.snap.symbolset/bufsnap.snap.svg
 
-# App Store screenshots at both sizes App Store Connect takes, into build/store-screenshots/. Needs Google Chrome,
-# ffmpeg and AXe. What each one shows and how to upload: docs/app-store/screenshots.md.
-store-screenshots: build
+# Needs Google Chrome, ffmpeg and AXe. What each screenshot shows and how to upload: docs/app-store/screenshots.md.
+# App Store screenshots at both sizes, in English (en) or Traditional Chinese (zh-Hant), in build/store-screenshots/.
+store-screenshots language="en": build
     #!/usr/bin/env bash
     set -euo pipefail
-    out="build/store-screenshots"
+    language="{{language}}"
+    out="build/store-screenshots/$language"
+    # The captions, the sample captures' words and the renders with words in them, in the language asked for.
+    case "$language" in
+        en)
+            app_language="en-US" app_locale="en_US"
+            # Caveat, as the app's titles.
+            title_style="font-family:Caveat,cursive;font-size:14vw;line-height:1"
+            dictate_title="Press. Speak. Done."
+            dictate_subtitle="Your idea goes to Buffer, without opening the app."
+            widget_title="One press away"
+            widget_subtitle="Control Center, the Action button, the Lock Screen or the Home Screen."
+            trail_words="Post idea: I tripped on the trail and found this view"
+            latte_words="Reel: the perfect latte, start to finish"
+            monday_words="Hook for Monday: the best ideas show up when your hands are full"
+            listening="DictationActivityViewTests/listeningWithWords.listeningWithWords.png"
+            saved="DictationActivityViewTests/saved.saved.png"
+            ;;
+        zh-Hant)
+            app_language="zh-Hant-TW" app_locale="zh_TW"
+            # Bold PingFang TC, as the app's Chinese titles (docs/decisions/100-chinese-type.md).
+            title_style="font-family:Inter,'PingFang TC',sans-serif;font-size:11vw;line-height:1.2"
+            dictate_title="按一下，說出來"
+            dictate_subtitle="不必打開 App，靈感就會傳送到 Buffer。"
+            widget_title="按一下就好"
+            widget_subtitle="放在控制中心、動作按鈕、鎖定畫面或主畫面。"
+            trail_words="貼文靈感：在步道上絆了一跤，抬頭就看到這片風景"
+            latte_words="短影音：一杯完美的拿鐵是怎麼做的"
+            monday_words="週一貼文開頭：最好的靈感，總在兩手都沒空時出現"
+            listening="DictationActivityViewTests/traditionalChinese.listeningWithWords-zh-Hant.png"
+            saved="DictationActivityViewTests/traditionalChinese.saved-zh-Hant.png"
+            ;;
+        *)
+            echo "error: no screenshots in '$language'. Use en or zh-Hant." >&2
+            exit 1
+            ;;
+    esac
+    # A text of the app in that language, by its key in the String Catalog. English is the key itself.
+    label() {
+        jq -er --arg key "$1" --arg language "$language" \
+            '.strings[$key] | if . == null then error("no such text") else . end
+                | .localizations[$language].stringUnit.value // $key' Shared/Localizable.xcstrings
+    }
     # The account chip's accessibility label: "Account: " and the mocked account's name (BufferAccount.mock).
-    chip="Account: Ada Lovelace"
+    chip="$(label "Account: %@")"
+    chip="${chip/\%@/Ada Lovelace}"
+    guide="$(label "How to Capture")"
+    batching="$(label "Batching")"
+    done_button="$(label "Done")"
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT
     chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -435,7 +481,7 @@ store-screenshots: build
 
     # A caption over the snapshot tests' renders, for what the simulator can't show: the Live Activity and the widget.
     # Each render is cropped to what differs from its corner, so only the activity or the widget is kept. The frame is
-    # Paper & Ink, in the app's own fonts (docs/decisions/84-paper-and-ink.md): a Caveat title on paper, and each render
+    # Paper & Ink, in the app's own fonts (docs/decisions/84-paper-and-ink.md): a title on paper, and each render
     # with an ink shadow, and an ink outline unless it draws its own (the third value, 1 or 0).
     frame() {
         local width="$1" height="$2" title="$3" subtitle="$4" target="$5"
@@ -446,15 +492,15 @@ store-screenshots: build
             shift 3
         done
         cat > "$tmp/frame.html" <<HTML
-    <!doctype html><meta charset="utf-8">
+    <!doctype html><html lang="${language}"><meta charset="utf-8">
     <style>
     @font-face{font-family:Caveat;src:url("file://{{justfile_directory()}}/Shared/Fonts/Caveat.ttf")}
     @font-face{font-family:Inter;src:url("file://{{justfile_directory()}}/Shared/Fonts/Inter.ttf")}
     html,body{margin:0;width:${width}px;height:${height}px;overflow:hidden}
     body{box-sizing:border-box;padding:12vh 6vw 0;background:#FBF7EE;color:#1A1A1A;
       font-family:Inter,sans-serif;text-align:center;display:flex;flex-direction:column;align-items:center}
-    h1{margin:0;font-family:Caveat,cursive;font-size:14vw;font-weight:700;line-height:1;text-wrap:balance}
-    p{margin:3vw 0 0;font-size:4.4vw;line-height:1.35;color:#57534C;text-wrap:balance}
+    h1{margin:0;${title_style};font-weight:700;text-wrap:balance}
+    p{margin:3vw 0 0;font-size:4.4vw;line-height:1.35;color:#57534C;text-wrap:balance;word-break:keep-all}
     div{margin-top:9vh;width:100%;display:flex;flex-direction:column;align-items:center;gap:7vw}
     </style>
     <h1>${title}</h1><p>${subtitle}</p><div id="shots"></div>
@@ -548,30 +594,30 @@ store-screenshots: build
         cat > "$container/captures-v2.json" <<JSON
     [
       {"id":"6F1C2A10-0000-4000-8000-000000000001","kind":"text","status":"pending","createdAt":$((now - 40)),
-       "text":"Post idea: I tripped on the trail and found this view"},
+       "text":"$trail_words"},
       {"id":"6F1C2A10-0000-4000-8000-000000000002","kind":"photo","status":"pending","createdAt":$((now - 130)),
        "media":[{"fileName":"flower.jpg","kind":"picture","byteCount":2400000},
         {"fileName":"trail.jpg","kind":"picture","byteCount":3100000},
         {"fileName":"sunset.jpg","kind":"picture","byteCount":2700000}]},
       {"id":"6F1C2A10-0000-4000-8000-000000000003","kind":"text","status":"submitted","createdAt":$((now - 3700)),
        "batchID":"6F1C2A10-0000-4000-8000-0000000000B1",
-       "text":"Reel: the perfect latte, start to finish"},
+       "text":"$latte_words"},
       {"id":"6F1C2A10-0000-4000-8000-000000000004","kind":"photo","status":"submitted","createdAt":$((now - 3900)),
        "batchID":"6F1C2A10-0000-4000-8000-0000000000B1",
        "media":[{"fileName":"latte.mov","kind":"video","byteCount":48000000,"duration":24}]},
       {"id":"6F1C2A10-0000-4000-8000-000000000005","kind":"text","status":"submitted","createdAt":$((now - 93600)),
        "batchID":"6F1C2A10-0000-4000-8000-0000000000B2",
-       "text":"Hook for Monday: the best ideas show up when your hands are full"}
+       "text":"$monday_words"}
     ]
     JSON
     }
 
     launch() {
         xcrun simctl terminate "$1" {{bundle_id}} 2>/dev/null || true
-        # -batchWindow 300 is the standard window, whatever an earlier run chose. English, whatever the Mac's language.
+        # -batchWindow 300 is the standard window, whatever an earlier run chose. The language asked for, not the Mac's.
         # -skipPermissionPrompt keeps the system's prompts off the screenshots.
         xcrun simctl launch "$1" {{bundle_id}} -mockAuth signedIn -batchWindow 300 -skipPermissionPrompt YES \
-            -AppleLanguages "(en-US)" -AppleLocale en_US > /dev/null
+            -AppleLanguages "($app_language)" -AppleLocale "$app_locale" > /dev/null
         sleep 4
     }
 
@@ -618,8 +664,7 @@ store-screenshots: build
 
     snapshots="AppTests/__Snapshots__"
     # The renders the captions frame. A renamed snapshot test must be renamed here too.
-    for render in DictationActivityViewTests/listeningWithWords.listeningWithWords.png \
-        DictationActivityViewTests/saved.saved.png WidgetViewTests/dictate.dictate.png WidgetViewTests/snap.snap.png; do
+    for render in "$listening" "$saved" WidgetViewTests/dictate.dictate.png WidgetViewTests/snap.snap.png; do
         if [[ ! -f "$snapshots/$render" ]]; then
             echo "error: no $snapshots/$render. Point the recipe at the snapshot that replaced it." >&2
             exit 1
@@ -633,11 +678,11 @@ store-screenshots: build
         mkdir -p "$dir"
         echo "→ $inches\" on $model (${width}×${height})"
 
-        frame "$width" "$height" "Press. Speak. Done." "Your idea goes to Buffer, without opening the app." \
+        frame "$width" "$height" "$dictate_title" "$dictate_subtitle" \
             "$dir/3-dictate.png" \
-            "$snapshots/DictationActivityViewTests/listeningWithWords.listeningWithWords.png" 88 1 \
-            "$snapshots/DictationActivityViewTests/saved.saved.png" 88 1
-        frame "$width" "$height" "One press away" "Control Center, the Action button, the Lock Screen or the Home Screen." \
+            "$snapshots/$listening" 88 1 \
+            "$snapshots/$saved" 88 1
+        frame "$width" "$height" "$widget_title" "$widget_subtitle" \
             "$dir/4-widget.png" \
             "$snapshots/WidgetViewTests/dictate.dictate.png" 40 0 \
             "$snapshots/WidgetViewTests/snap.snap.png" 40 0
@@ -661,13 +706,13 @@ store-screenshots: build
         wait_for_list "$udid"
         shoot "$udid" "$dir/1-captures.png"
         tap "$udid" "$chip" PopUpButton
-        tap "$udid" "How to Capture"
+        tap "$udid" "$guide"
         sleep 2
         shoot "$udid" "$dir/2-guide.png"
-        tap "$udid" Done
+        tap "$udid" "$done_button"
         sleep 1
         tap "$udid" "$chip" PopUpButton
-        tap "$udid" Batching
+        tap "$udid" "$batching"
         sleep 2
         shoot "$udid" "$dir/5-batching.png"
         xcrun simctl terminate "$udid" {{bundle_id}} 2>/dev/null || true
