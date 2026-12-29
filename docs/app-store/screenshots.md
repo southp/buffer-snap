@@ -1,11 +1,13 @@
 # Screenshots
 
 ```sh
-just store-screenshots
+just store-screenshots          # English
+just store-screenshots zh-Hant  # Traditional Chinese
 ```
 
-It builds the app, then saves every screenshot, at both sizes, in `build/store-screenshots/`. Upload them in App Store
-Connect → the version page → **Previews and Screenshots** → iPhone, in the order of their file names.
+Each builds the app, then saves that language's screenshots, at both sizes, in `build/store-screenshots/<language>/`.
+Upload them in App Store Connect → the version page → that language → **Previews and Screenshots** → iPhone, in the order
+of their file names. Run one at a time: both use the same simulators.
 
 ## Sizes
 
@@ -40,22 +42,24 @@ required for builds on the iOS 27.1 SDK or later from April 2027, not yet.
   a good one to add by hand.
 - **The pictures in the list are drawings,** made for this: `docs/app-store/sample-pictures/`. They're nobody's photos, so
   there are no rights to clear. To change one, edit its SVG, or add one and name it in the recipe's `seed`.
-- **The frame is Paper & Ink,** like the app: a Caveat caption on paper, set in the app's own font files from
-  `Shared/Fonts/`, with each render outlined in ink and given an ink offset shadow.
+- **The frame is Paper & Ink,** like the app: a caption on paper, in Caveat, or in bold PingFang TC for Chinese, with each
+  render outlined in ink and given an ink offset shadow. Caveat and Inter are the app's own font files from
+  `Shared/Fonts/`.
 - **The app runs its Debug build** with `-mockAuth signedIn`, so it's past sign-in without a Buffer account, and with
   the mocked Buffer that goes with it, so nothing is sent anywhere. Sample captures are written into the App Group
   file before launch, dated from the moment it runs.
 - **The account is made up too:** the chip shows the mocked account's picture, a sun over a hill drawn on the device
-  (`MockAvatarPicture`). The recipe finds the chip by its label, "Account: Ada Lovelace" (its `chip`, from
-  `BufferAccount.mock`): if the mocked name changes, change `chip` too.
-- **Each size has its own simulator** (`iPhone 17 Pro Max (worktree: …)` in a worktree), in light mode, in English,
-  with full bars and the status bar showing the real time, so it agrees with the list's "Sends at".
+  (`MockAvatarPicture`). The recipe finds the chip by its label, "Account: Ada Lovelace" (its `chip`; the
+  name is from `BufferAccount.mock`): if the mocked name changes, change `chip` too.
+- **Each size has its own simulator** (`iPhone 17 Pro Max (worktree: …)` in a worktree), in light mode, in the language
+  asked for, with full bars and the status bar showing the real time, so it agrees with the list's "Sends at".
 - PNGs have no alpha channel, which App Store Connect rejects.
 
 ## Retaking them
 
-Run the command again after any change to what these screens show, such as #46's list and empty state. Captions are in
-the `store-screenshots` recipe in `justfile`, and the sample captures in its `seed` function.
+Run the command again after any change to what these screens show, such as #46's list and empty state. Captions and the
+sample captures' words are at the top of the `store-screenshots` recipe in `justfile`, per language, and the captures
+themselves in its `seed` function. The buttons it taps are looked up in `Shared/Localizable.xcstrings`.
 
 The recipe needs Google Chrome and ffmpeg, as `just app-icon` does, and AXe to tap through the app: the one
 XcodeBuildMCP bundles (`App/CLAUDE.md`), or `brew install cameroncooke/axe/axe`. Right after a simulator's first boot,
@@ -64,5 +68,5 @@ AXe can time out: the recipe retries, and running it again works once the machin
 The README shows the 6.3" ones too, scaled down in `docs/screenshots/`. Refresh them after a retake:
 
 ```sh
-for f in build/store-screenshots/6.3-inch/*.png; do sips -Z 1200 "$f" --out docs/screenshots/; done
+for f in build/store-screenshots/en/6.3-inch/*.png; do sips -Z 1200 "$f" --out docs/screenshots/; done
 ```

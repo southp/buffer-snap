@@ -54,11 +54,19 @@ struct DictationActivityViewTests {
     }
 
     /// In Traditional Chinese: before the first words, with some, and with something to do.
+    ///
+    /// The test host is in English, so the ones with words name the language they're drawn in. Then "，" is in the
+    /// middle, as on an iPhone in Chinese. The App Store screenshots show these.
     @Test func traditionalChinese() {
         assertScreenSnapshot(
             of: activity(.listening, pausedAfter: 2), named: "listening-zh-Hant", locale: .traditionalChinese)
         assertScreenSnapshot(
-            of: activity(.saved, words: "週五貼文的點子"), named: "saved-zh-Hant", locale: .traditionalChinese)
+            of: activity(.listening, words: "貼文靈感：在全城最高級的餐廳，吃到這輩子最難吃的豆腐", pausedAfter: 18)
+                .typesettingLanguage(.taiwanese),
+            named: "listeningWithWords-zh-Hant", locale: .traditionalChinese)
+        assertScreenSnapshot(
+            of: activity(.saved, words: "貼文靈感：這輩子最難吃的豆腐").typesettingLanguage(.taiwanese),
+            named: "saved-zh-Hant", locale: .traditionalChinese)
         assertScreenSnapshot(
             of: activity(.needsPermission), named: "needsPermission-zh-Hant", locale: .traditionalChinese)
     }
@@ -79,4 +87,9 @@ struct DictationActivityViewTests {
             .frame(width: 361)
             .background(Theme.paper, in: .rect(cornerRadius: 22))
     }
+}
+
+extension Locale.Language {
+    /// Traditional Chinese, as written in Taiwan.
+    fileprivate static let taiwanese = Self(languageCode: .chinese, script: .hanTraditional, region: .taiwan)
 }
