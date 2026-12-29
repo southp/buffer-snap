@@ -13,9 +13,18 @@ What each version of BufSnap brought, newest first, and what's next. Every versi
 
 ## What's next
 
-**1.2.1:** BufSnap in Traditional Chinese ([#100](https://github.com/southp/buffer-snap/issues/100)), with its support and
-privacy pages ([#104](https://github.com/southp/buffer-snap/issues/104)). After that, the
-[open issues](https://github.com/southp/buffer-snap/issues).
+After 1.2.1, the [open issues](https://github.com/southp/buffer-snap/issues).
+
+## 1.2.1
+
+BufSnap in Traditional Chinese.
+
+- **The whole app,** its controls, widgets, permission prompts and share sheet, following the iPhone's language
+  ([#100](https://github.com/southp/buffer-snap/issues/100)).
+- **The support and privacy pages,** and the App Store listing
+  ([#104](https://github.com/southp/buffer-snap/issues/104)).
+- **Tried, and not built:** Done in Snap an Idea can't take you back to where you pressed it, as iOS has no way to do that
+  ([#186](https://github.com/southp/buffer-snap/issues/186), [the spike](spikes/capture-return.md)).
 
 ## 1.2, Snap
 
