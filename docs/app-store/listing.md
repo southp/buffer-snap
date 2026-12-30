@@ -177,7 +177,7 @@ must be live before the version is submitted. Names of BufSnap's own controls an
 ### Subtitle (≤30)
 
 ```
-動口動手，靈感直達 Buffer
+動動口、動動手，捕捉靈感，直達 Buffer
 ```
 
 ### Promotional text (≤170)
