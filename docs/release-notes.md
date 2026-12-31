@@ -5,7 +5,7 @@ What each version of BufSnap brought, newest first, and what's next. Every versi
 
 | Version | Milestone | Status |
 |---|---|---|
-| 1.2.1 | [1.2.1](https://github.com/southp/buffer-snap/milestone/7) | 🚧 In progress |
+| 1.2.1 | [1.2.1](https://github.com/southp/buffer-snap/milestone/7) | ✅ Live on Dec. 31, 2026 |
 | 1.2 | [Snap](https://github.com/southp/buffer-snap/milestone/6) | ✅ Live on Dec. 23, 2026 |
 | 1.1.1 | [Smoother](https://github.com/southp/buffer-snap/milestone/5) | ✅ Live on Nov. 18, 2026 |
 | 1.1 | [Polishing](https://github.com/southp/buffer-snap/milestone/4) | ✅ Live on Nov. 17, 2026 |
@@ -13,7 +13,7 @@ What each version of BufSnap brought, newest first, and what's next. Every versi
 
 ## What's next
 
-After 1.2.1, the [open issues](https://github.com/southp/buffer-snap/issues).
+The [open issues](https://github.com/southp/buffer-snap/issues).
 
 ## 1.2.1
 
@@ -23,6 +23,7 @@ BufSnap in Traditional Chinese.
   ([#100](https://github.com/southp/buffer-snap/issues/100)).
 - **The support and privacy pages,** and the App Store listing
   ([#104](https://github.com/southp/buffer-snap/issues/104)).
+- **Evenly spaced icons** on the empty list ([#209](https://github.com/southp/buffer-snap/issues/209)).
 - **Tried, and not built:** Done in Snap an Idea can't take you back to where you pressed it, as iOS has no way to do that
   ([#186](https://github.com/southp/buffer-snap/issues/186), [the spike](spikes/capture-return.md)).
 
